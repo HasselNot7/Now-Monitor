@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="9" fill="#3884ff"/>
-  <path d="M5 16h6l4-10 4 20 3-10h5" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" color="#fff">
+  <title>Now Monitor</title>
+  <defs>
+    <linearGradient id="blue" x2=".6" y2="1">
+      <stop stop-color="#499aff"/>
+      <stop offset="1" stop-color="#2365f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="25" fill="url(#blue)"/>
+  <path id="wave" d="M16 61h7q2 0 3-3l8-30q1-4 3-1l22 42q2 3 3-1l8-30q1-3 3-3h7" fill="none" stroke="currentColor"
+        stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

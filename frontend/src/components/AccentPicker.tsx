@@ -24,6 +24,7 @@ function applyAccent(input: string) {
   const darkText = lum > .18;
   const root = document.documentElement.style;
   root.setProperty("--accent",color);
+  root.setProperty("--brand-ink",lum > .35 ? "#101624" : "#fff");
   root.setProperty("--accent-hsl",[(h*60+360)%360, s*100+"%",l*100+"%"].join(" "));
   root.setProperty("--accent-on-hsl", darkText ? "220 45% 5%" : "0 0% 100%");
   // 深色面板上的小字和选框用较亮的同色调，按钮保留用户输入的原色。

@@ -47,7 +47,11 @@ button:focus-visible, a:focus-visible,summary:focus-visible {outline:2px solid v
 .brand-row {height:94px;padding:0 9px;flex-shrink:0;justify-content:space-between}
 .brand {gap:10px;white-space:nowrap;font:600 17px var(--sans);letter-spacing:-.6px}
 .brand strong {font-weight:600}
-.brand-logo {display:grid;place-items:center;width:33px;height:33px;color:var(--accent-on);background:var(--accent);border-radius:10px}
+.brand-logo {
+  width:33px;height:33px;flex:none;border-radius:26%;
+  color:var(--brand-ink,white);
+  background:linear-gradient(149deg,#ffffff24,transparent 48%,#001f712e),var(--accent);
+}
 .nav-label {font-size:12px;font-weight:500;color:#848c99;letter-spacing:.08em;margin:14px 13px}
 .nav-link,.auto-row {gap:13px;min-height:43px;padding:0 14px;color:#adb5c3;font-size:14px;border-radius:9px;width:100%;margin:4px 0;text-align:left}
 .nav-link span {flex:1}

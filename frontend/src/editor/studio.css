@@ -17,7 +17,7 @@
 .studio-btn[aria-pressed=true] {color:var(--accent-ink);background:var(--accent-soft)}
 .studio-head {height:60px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--surface);border-bottom:1px solid var(--stroke);flex:none;padding:0 18px 0 10px;position:relative;z-index:60}
 .studio-head .studio-home {gap:10px;height:40px}
-.studio-home svg:last-child {background:var(--accent);color:var(--accent-on);padding:5px;border-radius:9px;width:30px;height:30px}
+.studio-home .brand-logo {width:30px;height:30px}
 .studio-head .doc-title {font-size:15px;font-weight:640;letter-spacing:.015em;color:#f1f4f9;padding:0 5px;gap:7px}
 .doc-title svg {color:var(--quiet)}
 .doc-state {display:flex;align-items:center;gap:6px;color:var(--quiet);font-size:12px;white-space:nowrap;margin-left:5px}
@@ -197,7 +197,7 @@
   .studio-status>div:last-child {margin-left:auto}
 }
 @media(max-width:420px) {
-  .studio-home svg:last-child {display:none}
+  .studio-home .brand-logo {display:none}
   .studio-head .studio-btn {min-width:25px;padding:0 4px}
 }
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="336" viewBox="0 0 1280 336" fill="none">
   <title>Now Monitor · Hardware overlays for OBS Studio</title>
-  <desc>Blue pulse logo and three sample instruments for CPU, GPU and RAM.</desc>
+  <desc>Waveform N logo and three sample instruments for CPU, GPU and RAM.</desc>
   <defs>
     <linearGradient id="base" x2="1" y2=".3">
       <stop stop-color="#0b101b"/><stop offset="1" stop-color="#101d38"/>
@@ -11,8 +11,8 @@
     <linearGradient id="tile" x2="0" y2="1">
       <stop stop-color="#192943"/><stop offset="1" stop-color="#101b2e"/>
     </linearGradient>
-    <linearGradient id="brand" x2=".8" y2="1">
-      <stop stop-color="#6cb3ff"/><stop offset="1" stop-color="#236aff"/>
+    <linearGradient id="brand" x2=".6" y2="1">
+      <stop stop-color="#499aff"/><stop offset="1" stop-color="#2365f5"/>
     </linearGradient>
     <linearGradient id="area" x2="0" y2="1">
       <stop stop-color="#53acff" stop-opacity=".50"/><stop offset="1" stop-color="#3884ff" stop-opacity=".03"/>
@@ -33,8 +33,10 @@
     <ellipse cx="935" cy="206" rx="495" ry="300" fill="url(#light)"/>
     <path d="M0 0h1280v336H0z" fill="url(#dots)"/>
     <g transform="translate(65 73)">
-      <rect width="56" height="56" rx="16" fill="url(#brand)"/>
-      <path d="M9 28h10l7-17 7 34 6-17h9" stroke="white" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <svg width="56" height="56" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="25" fill="url(#brand)"/>
+        <path d="M16 61h7q2 0 3-3l8-30q1-4 3-1l22 42q2 3 3-1l8-30q1-3 3-3h7" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
       <text x="77" y="35" class="mono" style="font-size:18px;letter-spacing:3px;fill:#92bfff">OBS STUDIO × AIDA64</text>
       <text y="143" x="-4" font-weight="700" font-size="80" letter-spacing="-4">Now Monitor</text>
       <text y="193" font-size="25" style="fill:#acbdd7">Real-time hardware overlays for your stream</text>

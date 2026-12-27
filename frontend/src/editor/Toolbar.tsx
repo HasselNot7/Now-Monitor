@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Activity, ArrowLeft, Box, CheckCircle2, ChevronDown, CircleAlert, Eye, Focus, Grid3X3,
+  ArrowLeft, Box, CheckCircle2, ChevronDown, CircleAlert, Eye, Focus, Grid3X3,
   Hand, History, Keyboard, LayoutTemplate, Magnet, Maximize, Minus, MousePointer2,
   PanelLeft, PanelRight, Plus, Redo2, Scan, Send, Trash2, Undo2, Ungroup, X,
 } from "lucide-react";
 import { AccentPicker } from "../components/AccentPicker";
+import { BrandMark } from "../components/BrandMark";
 import { ProfileSwitcher } from "../widgets";
 import { zoomStep } from "./geometry";
 
@@ -36,7 +37,7 @@ export function EditorToolbar(p: {
   return <header className="studio-head">
     <div className="studio-line">
       <Link to="/status" title="返回状态总览" aria-label="返回状态总览" className="studio-home">
-        <ArrowLeft size={16}/><Activity size={20} strokeWidth={2.5}/>
+        <ArrowLeft size={16}/><BrandMark/>
       </Link>
       <div className="relative" ref={menu.ref}>
         <button className="studio-btn doc-title" aria-expanded={menu.open} onClick={() => menu.setOpen(!menu.open)}>

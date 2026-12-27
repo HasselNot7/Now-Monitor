@@ -1,77 +1,41 @@
-"""生成应用图标 assets/app.ico —— 与 frontend/public/favicon.svg 同款设计：
-CPU 芯片轮廓 + 监控心跳线，HeroUI 蓝描在深色圆角底上。
+"""从管理页 SVG 导出多尺寸 Windows 图标和透明背景 PNG。
 
+仅重新生成图标时需要安装渲染工具。
+    python -m pip install resvg-py
     python scripts/make_icon.py
-
-Pillow 直接按 24 格设计稿画（1 单位 = 88px，超采样后缩到各尺寸抗锯齿）。
 """
 
+import struct
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from resvg_py import svg_to_bytes
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "app.ico"
-
-# 设计稿坐标按 24x24 网格给，S 是每格像素数（超采样）
-S = 88
-BLUE = (56, 132, 255, 255)      # text-primary，与侧栏品牌色一致
-BG_TOP = (30, 33, 40, 255)      # 深色底，微渐变到 BG_BOT
-BG_BOT = (18, 19, 23, 255)
-N = 24 * S
+SVG = ROOT / "frontend/public/favicon.svg"
+ASSETS = ROOT / "assets"
+SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 
 
-def seg(d, p1, p2, w):
-    """带圆头的线段：直线 + 两端圆帽（PIL 的 line 不画圆帽）。"""
-    d.line([p1, p2], fill=BLUE, width=int(w))
-    r = w / 2
-    for x, y in (p1, p2):
-        d.ellipse([x - r, y - r, x + r, y + r], fill=BLUE)
-
-
-def build() -> Image.Image:
-    img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    # 圆角底 + 纵向渐变
-    mask = Image.new("L", (N, N), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, N - 1, N - 1], radius=int(5.2 * S), fill=255)
-    grad = Image.new("RGBA", (N, N))
-    gd = ImageDraw.Draw(grad)
-    for y in range(N):
-        t = y / N
-        gd.line([(0, y), (N, y)],
-                fill=tuple(int(a + (b - a) * t) for a, b in zip(BG_TOP, BG_BOT)))
-    img.paste(grad, (0, 0), mask)
-    # 极淡的描边，让图标在深色任务栏上有个边界
-    d.rounded_rectangle([S * 0.2, S * 0.2, N - S * 0.2, N - S * 0.2],
-                        radius=int(5.0 * S), outline=(56, 132, 255, 60), width=int(0.5 * S))
-
-    lw = 1.9 * S
-    u = lambda v: v * S  # noqa: E731 设计稿坐标换算
-
-    # 芯片本体
-    d.rounded_rectangle([u(6.5), u(6.5), u(17.5), u(17.5)],
-                        radius=u(2.6), outline=BLUE, width=int(lw))
-    # 引脚：每边三根
-    for c in (9.5, 12, 14.5):
-        seg(d, (u(c), u(6.5)), (u(c), u(3.6)), lw)
-        seg(d, (u(c), u(17.5)), (u(c), u(20.4)), lw)
-        seg(d, (u(6.5), u(c)), (u(3.6), u(c)), lw)
-        seg(d, (u(17.5), u(c)), (u(20.4), u(c)), lw)
-    # 心跳线
-    pulse = [(8.7, 12), (10.0, 12), (11.1, 9.6), (12.8, 14.3), (13.9, 12), (15.4, 12)]
-    for a, b in zip(pulse, pulse[1:]):
-        seg(d, (u(a[0]), u(a[1])), (u(b[0]), u(b[1])), 1.7 * S)
-    return img
+def render(size):
+    return svg_to_bytes(svg_path=str(SVG), width=size, height=size)
 
 
 def main():
-    OUT.parent.mkdir(exist_ok=True)
-    img = build().resize((256, 256), Image.LANCZOS)
-    img.save(OUT, format="ICO", sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
-    # 顺手存一张 PNG 预览，方便肉眼检查
-    img.save(OUT.parent / "app_preview.png")
-    print(f"已生成 {OUT}")
+    ASSETS.mkdir(exist_ok=True)
+    # ICO 支持直接嵌入 PNG。各档分别从矢量原稿渲染，256 在目录中编码为 0。
+    entries = bytearray(struct.pack("<HHH", 0, 1, len(SIZES)))
+    payload = bytearray()
+    start = 6 + 16 * len(SIZES)
+    for size in SIZES:
+        png = render(size)
+        dimension = size % 256
+        entries.extend(struct.pack("<BBBBHHII", dimension, dimension, 0, 0,
+                                   1, 32, len(png), start + len(payload)))
+        payload.extend(png)
+
+    (ASSETS / "app.ico").write_bytes(entries + payload)
+    (ASSETS / "app_preview.png").write_bytes(render(256))
+    (ASSETS / "now-monitor.png").write_bytes(render(1024))
 
 
 if __name__ == "__main__":

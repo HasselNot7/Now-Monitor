@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Activity, BookOpen, ChevronRight, ExternalLink, LayoutDashboard, Menu,
+import { BookOpen, ChevronRight, ExternalLink, LayoutDashboard, Menu,
   PanelsTopLeft, PlusCircle, Power, Table2, X } from "lucide-react";
 import { Switch } from "@heroui/switch";
 import { AccentPicker } from "./AccentPicker";
+import { BrandMark } from "./BrandMark";
 import { ProfileSwitcher } from "../widgets";
 import { useShared } from "../shared";
 import { overlayUrl } from "../api";
@@ -29,7 +30,7 @@ export function Sidebar({onQuit}: { onQuit: () => void }) {
     return () => window.removeEventListener("keydown", escape);
   }, []);
   const brand = <Link to="/status" className="brand" title="Now Monitor">
-    <span className="brand-logo"><Activity size={23} strokeWidth={2.5}/></span>
+    <BrandMark/>
     <strong>Now Monitor</strong>
   </Link>;
   return <>
