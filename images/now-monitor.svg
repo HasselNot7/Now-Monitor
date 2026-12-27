@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="336" viewBox="0 0 1280 336" fill="none">
+  <title>Now Monitor · Hardware overlays for OBS Studio</title>
+  <desc>Blue pulse logo and three sample instruments for CPU, GPU and RAM.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".3">
+      <stop stop-color="#0b101b"/><stop offset="1" stop-color="#101d38"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#2453a6" stop-opacity=".65"/><stop offset="1" stop-color="#2453a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#192943"/><stop offset="1" stop-color="#101b2e"/>
+    </linearGradient>
+    <linearGradient id="brand" x2=".8" y2="1">
+      <stop stop-color="#6cb3ff"/><stop offset="1" stop-color="#236aff"/>
+    </linearGradient>
+    <linearGradient id="area" x2="0" y2="1">
+      <stop stop-color="#53acff" stop-opacity=".50"/><stop offset="1" stop-color="#3884ff" stop-opacity=".03"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#b1ccff" opacity=".18"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1280" height="336" rx="24"/></clipPath>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill:#f4f8ff }
+      .mono {font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace}
+      .name {font-size:18px;letter-spacing:2px;font-weight:600;fill:#b4c8e6}
+      .value {font-size:32px;font-weight:700;letter-spacing:-1px}
+    </style>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="336" fill="url(#base)"/>
+    <ellipse cx="935" cy="206" rx="495" ry="300" fill="url(#light)"/>
+    <path d="M0 0h1280v336H0z" fill="url(#dots)"/>
+    <g transform="translate(65 73)">
+      <rect width="56" height="56" rx="16" fill="url(#brand)"/>
+      <path d="M9 28h10l7-17 7 34 6-17h9" stroke="white" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="77" y="35" class="mono" style="font-size:18px;letter-spacing:3px;fill:#92bfff">OBS STUDIO × AIDA64</text>
+      <text y="143" x="-4" font-weight="700" font-size="80" letter-spacing="-4">Now Monitor</text>
+      <text y="193" font-size="25" style="fill:#acbdd7">Real-time hardware overlays for your stream</text>
+    </g>
+    <g transform="translate(665 58)">
+      <rect x="-12" y="-12" width="566" height="244" rx="5" stroke="#6eabff" stroke-opacity=".75" stroke-dasharray="5 5"/>
+      <g fill="#e1efff" stroke="#3884ff" stroke-width="2">
+        <rect x="-18" y="-18" width="12" height="12" rx="3"/><rect x="548" y="-18" width="12" height="12" rx="3"/>
+        <rect x="-18" y="226" width="12" height="12" rx="3"/><rect x="548" y="226" width="12" height="12" rx="3"/>
+      </g>
+      <g stroke="#385376" fill="url(#tile)">
+        <rect width="344" height="125" rx="16"/><rect y="137" width="344" height="83" rx="16"/>
+        <rect x="356" width="186" height="220" rx="16"/>
+      </g>
+      <text x="21" y="39" class="name mono">CPU</text>
+      <text x="322" y="42" text-anchor="end" class="value mono">36%</text>
+      <path d="M22 66H322M22 87H322M22 108H322" stroke="#354969" stroke-dasharray="3 5"/>
+      <path d="M22 98L42 93 62 96 82 83 102 90 122 80 142 85 162 62 182 74 202 71 222 89 242 82 262 87 282 69 302 74 322 63V109H22Z" fill="url(#area)"/>
+      <path d="M22 98L42 93 62 96 82 83 102 90 122 80 142 85 162 62 182 74 202 71 222 89 242 82 262 87 282 69 302 74 322 63" stroke="#65b9ff" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="322" cy="63" r="8" fill="#5eaeff" opacity=".24"/><circle cx="322" cy="63" r="4" fill="#a3daff"/>
+      <text x="21" y="171" class="name mono">RAM</text>
+      <text x="322" y="174" text-anchor="end" class="value mono">52%</text>
+      <path d="M22 196H322" stroke="#2b4059" stroke-width="13" stroke-dasharray="9 3"/>
+      <path d="M22 196H178" stroke="#5be0c1" stroke-width="13" stroke-dasharray="9 3"/>
+      <text x="449" y="40" class="name mono" text-anchor="middle">GPU</text>
+      <circle cx="449" cy="125" r="59" stroke="#2b4059" stroke-width="13"/>
+      <circle cx="449" cy="125" r="59" stroke="#ae96ff" stroke-width="13" stroke-dasharray="252 371" stroke-linecap="round" transform="rotate(-90 449 125)"/>
+      <text x="449" y="136" class="value mono" text-anchor="middle">68%</text>
+    </g>
+  </g>
+</svg>

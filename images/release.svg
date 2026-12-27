@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="42" viewBox="0 0 112 42">
+  <title>Release notes</title>
+  <rect x=".5" y=".5" width="111" height="41" rx="9" fill="#182338" stroke="#405574"/>
+  <path d="M15 14h7m-7 6h10m-10 6h10m3-15h4v4m-6 2 6-6" fill="none" stroke="#d9e7ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text font-family="Segoe UI,Microsoft YaHei,Arial,sans-serif" font-size="13" font-weight="600" x="69.5" text-anchor="middle" y="26" fill="#d9e7ff">更新说明</text>
+</svg>

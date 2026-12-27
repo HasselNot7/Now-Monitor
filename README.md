@@ -1,90 +1,97 @@
-# Now Monitor
+<p align="center">
+  <img src="images/now-monitor.svg" width="100%" alt="Now Monitor · OBS Studio × AIDA64 硬件监控叠加层">
+</p>
 
-把 AIDA64 的 CPU、GPU、内存和网速读数放进 OBS 直播画面。在本地浏览器里拖放 23 种部件，或从 8 套内置模板开始。编辑草稿时，直播画面继续显示上一次发布的版式。
+<h3 align="center">为 OBS 直播设计的实时硬件监控叠加层</h3>
+<p align="center">23 种部件 · 8 套模板 · 本地编辑 · 实时预览</p>
 
-**[下载 Windows 64 位整合包](https://github.com/HasselNot7/Now-Monitor/releases/download/v0.4.4/Now-Monitor-0.4.4-win64.zip)** · [v0.4.4 更新说明](https://github.com/HasselNot7/Now-Monitor/releases/tag/v0.4.4) · [所有版本](https://github.com/HasselNot7/Now-Monitor/releases)
+<p align="center">
+  <a href="https://github.com/HasselNot7/Now-Monitor/releases/download/v0.4.4/Now-Monitor-0.4.4-win64.zip"><img src="images/download.svg" height="42" alt="下载 Windows x64 整合包 v0.4.4"></a>
+  &nbsp;
+  <a href="https://github.com/HasselNot7/Now-Monitor/releases/tag/v0.4.4"><img src="images/release.svg" height="42" alt="查看 v0.4.4 更新说明"></a>
+</p>
 
-![极光横幅，显示时钟和 CPU、GPU、RAM 趋势](images/horizon.png)
+<p align="center">
+  <a href="#快速开始">快速开始</a> · <a href="#模板画廊">模板画廊</a> · <a href="#版式编辑器">版式编辑器</a> · <a href="#开发与参考">开发与参考</a>
+</p>
+
+![极光横幅 · 时钟与 CPU、GPU、RAM 实时趋势](images/horizon.png)
 
 ## 快速开始
 
-需要 Windows 10 或 11（64 位）、OBS Studio 和支持共享内存的 [AIDA64](https://www.aida64.com/)。整合包已包含运行环境。
+准备好 Windows 10 或 11（64 位）、OBS Studio 和支持共享内存的 [AIDA64](https://www.aida64.com/)。整合包已包含运行环境。
 
-1. **启动服务**。将 ZIP 完整解压，双击 `Now-Monitor.exe`，浏览器会自动打开管理页。使用叠加层期间请保持程序运行。
-2. **连接 AIDA64**。在 Sensor Data 设置中开启 Shared Memory，勾选要导出的传感器。回到管理页的「开始使用」检查连接和共享内存预算。
-3. **选择模板**。打开「版式编辑 → 模板库」，例如选择 628 × 190 的「温控面板」。载入时会按需补齐默认指标。缺少读数时，在「指标总表」筛选无数据的项目，或到「自定义指标」注册本机传感器。
-4. **发布到 OBS**。点击「保存并发布」，从「状态总览」复制叠加层地址。在 OBS 中添加「浏览器」源，取消勾选「本地文件」，粘贴地址，按管理页显示的画布尺寸填写宽度和高度。
+1. **启动程序**　[下载整合包](https://github.com/HasselNot7/Now-Monitor/releases/download/v0.4.4/Now-Monitor-0.4.4-win64.zip)并完整解压，运行 `Now-Monitor.exe`。管理页会自动打开，直播时请保持程序运行。
+2. **连接传感器**　在 AIDA64 → Sensor Data 开启 Shared Memory，勾选传感器。在「开始使用」检查连接和内存预算。
+3. **设计版式**　打开「版式编辑 → 模板库」，选择一套模板。预览满意后点击「保存并发布」。
+4. **接入 OBS**　发布后从总览复制地址。在 OBS 新建「浏览器」源，取消「本地文件」，粘贴地址并填写画布宽高。
 
-默认叠加层地址为 `http://127.0.0.1:8765/`，管理页为 `http://127.0.0.1:8765/admin/`。端口被占用时以程序显示的地址为准。改过画布尺寸后，请同步修改 OBS 浏览器源的宽高。
+> 默认叠加层地址为 `http://127.0.0.1:8765/`，管理页为 `http://127.0.0.1:8765/admin/`。端口被占用时以实际地址为准。更改画布尺寸后，请同步修改 OBS 浏览器源的宽高。
 
 <details>
-<summary>查看 AIDA64 共享内存设置截图</summary>
+<summary><strong>查看 AIDA64 共享内存设置截图</strong></summary>
+
+缺少读数时，在「指标总表」筛选无数据的项目，或到「自定义指标」注册本机传感器。
 
 ![AIDA64 共享内存设置](images/aida64.png)
 
 </details>
 
-### 从旧版本升级
+<details>
+<summary><strong>从旧版本升级与恢复草稿</strong></summary>
 
-退出旧版服务，将新版解压到单独目录再启动。整合包继续使用 `%LOCALAPPDATA%\Now-Monitor` 下的配置，源码运行则读取项目目录。切换运行方式前，可在模板库中导出当前版式。
+退出旧版服务，从[所有版本](https://github.com/HasselNot7/Now-Monitor/releases)下载新版，解压到单独目录再启动。整合包继续使用 `%LOCALAPPDATA%\Now-Monitor` 下的配置，源码运行则读取项目目录。切换运行方式前，可在模板库中导出当前版式。
 
 如果 OBS 仍显示旧版画面，请先刷新一次浏览器源。之后发布、切换档位或回滚时，叠加页会自动更新。未发布的草稿保存在原浏览器的同一服务地址下。另一窗口先发布时，旧草稿会被拦截，可先导出草稿再重新载入。
 
-## v0.4.4 使用指南
+</details>
 
-### 挑选模板
+## 模板画廊
 
-| 场景 | 模板和画布尺寸 |
-| --- | --- |
-| 直播底栏 | 实况底栏 1120 × 132、极光横幅 1160 × 148 |
-| 侧边监控 | 紧凑侧栏 312 × 348、日光侧屏 320 × 412 |
-| 局部叠加 | 透明角标 590 × 74、三环仪表 480 × 180 |
-| 温度或带宽 | 温控面板 628 × 190、双向网速 380 × 242 |
+游戏画面只留了一个角落？试试「透明角标」。想让观众看到温度波动？「温控面板」会把当前温度、分段仪表和最近一分钟的统计放在一起。
 
-模板库支持按名称或尺寸搜索，可将自己的版式存为模板，或导入、导出 JSON 文件。缩略图使用示例数据，图片和 HTML 显示为占位符。点击模板只载入草稿，可撤销。
+<p align="center">
+  <img src="images/thermal-en.png" width="76%" alt="温控面板的英文版，显示 CPU 和 GPU 当前温度及最低、平均、最高值">
+</p>
+
+| 直播场景 | 模板 | 画布尺寸 |
+| :--- | :--- | :--- |
+| 横屏底栏 | 实况底栏 · 极光横幅 | `1120 × 132` · `1160 × 148` |
+| 竖屏侧栏 | 紧凑侧栏 · 日光侧屏 | `312 × 348` · `320 × 412` |
+| 局部叠加 | 透明角标 · 三环仪表 | `590 × 74` · `480 × 180` |
+| 温度与带宽 | 温控面板 · 双向网速 | `628 × 190` · `380 × 242` |
+
+可按名称或尺寸搜索 8 套内置模板，也能把自己的版式存为模板，或导入、导出 JSON 文件。载入模板会按需补齐默认指标，只修改草稿，支持撤销。
+
+<details>
+<summary><strong>展开查看全部 8 套模板</strong></summary>
 
 ![模板库中的 8 套内置版式](images/templates.png)
 
-### 用名称插入实时指标
-
-在自定义文字、徽章或 HTML 正文中输入 `{`，也可以点击「插入指标」。搜索「温度」后选中「CPU 温度」，编辑器会在光标处填入 `{cpu.temp}`。选中已有内容再插入即可替换。支持 ↑ ↓ 选择、Enter 确认、Esc 关闭。
-
-![在编辑器中按温度搜索指标](images/metric-picker.png)
-
-### 切换叠加层标签语言
-
-点击画布空白处，在「画布属性 → 标签语言」选择中文或 English。区间统计、表头和时钟的星期会一起切换。选中单个部件后，还可指定独立语言或跟随画布。手写标题、指标名称和管理页语言保持原样。
-
-![使用 Min、Avg、Max 标签的温控面板](images/thermal-en.png)
-
-### 自定义 HTML
-
-选中 HTML 部件后可试用「动态圆环」和「60 秒曲线」。在脚本中点「插入指标」可插入原始值、带单位的文字或历史序列。下面的示例每秒更新一次读数。
-
-```html
-<strong></strong>
-<script>
-  const label = HWOB.root.querySelector('strong')
-  HWOB.onTick(() => {
-    label.textContent = HWOB.text('cpu.usage')
-  })
-</script>
-```
-
-`HWOB.get('cpu.usage')` 返回原始值，`HWOB.history('cpu.usage', 60)` 提供最近的采样序列。每个动态部件在独立的同源 iframe 中运行，预览会显示脚本错误。**脚本具有同源访问权限，请只加载可信的代码和模板。**
-
-<details>
-<summary>查看动态圆环示例</summary>
-
-![自定义 HTML 动态圆环](images/html-ring.png)
+缩略图使用示例数据，图片和 HTML 显示为占位符。
 
 </details>
 
-### 状态总览
+## 版式编辑器
 
-总览显示最近 60 秒的实际样本。移动指针可以对照同一时间的四项读数。服务重启后，历史会重新积累。暂停管理页的自动刷新不影响 OBS。
+在左侧部件库挑选 **23 种部件**，拖到画布上定位，右侧调整数据和外观。按 `P` 预览，满意后再发布。
 
-### 版式编辑器
+![版式编辑器 · 搜索温度指标并插入正文](images/metric-picker.png)
+
+### 搜索一下，插入实时读数
+
+在自定义文字、徽章或 HTML 正文里输入 `{`，或点「插入指标」。搜索「温度」，选择「CPU 温度」，编辑器就会填入 `{cpu.temp}`。选中已有内容再插入即可替换。
+
+| 输入 | 显示示例 |
+| :--- | :--- |
+| `CPU {cpu.usage}` | CPU 36% |
+| `显卡 {gpu.temp}` | 显卡 63 °C |
+| `{date} · {time}` | 2026-12-27 · 20:30:15 |
+
+**中英文标签**　点击画布空白处，在「画布属性 → 标签语言」选择中文或 English。区间统计、表头和时钟的星期会一起切换。单个部件也可以指定语言，手写标题、指标名称和管理页语言保持原样。
+
+<details>
+<summary><strong>快捷键、图层与界面强调色</strong></summary>
 
 管理界面的默认强调色为经典蓝（`#3884FF`）。在侧栏点击「界面强调色」，或点击编辑器右上角的调色板，可选择预设、打开取色器或输入六位 HEX 色值。颜色会在同一浏览器的同一服务地址下保存，随时可以恢复默认蓝色。此设置不写入版式。
 
@@ -94,7 +101,10 @@
 - 右侧可设置画布尺寸、主题和透明背景。选中部件后在「属性」里调整位置、对齐和数据，在「外观」里调整样式。单选时相对画布对齐，多选时相对选区对齐。
 - 点击左上角「版式编辑器」菜单可切换已发布档位、拆解经典部件、还原上一版或放弃草稿。管理界面内置 Inter 和 Noto Sans SC，叠加层字体保持不变。
 
-### 部件类型
+</details>
+
+<details>
+<summary><strong>查看 23 种部件与版式字段</strong></summary>
 
 | type | 说明 |
 |:---:|:---|
@@ -114,13 +124,44 @@
 | `icon` / `dynicon` / `light` | 固定图标、条件图标和状态灯 |
 | `badge` / `image` / `panel` / `divider` | 徽章、图片、背景面板和分隔线 |
 
-## 与 Now Playing 搭配
+</details>
+
+<details>
+<summary><strong>自定义 HTML · 动态圆环与 HWOB 示例</strong></summary>
+
+选中 HTML 部件后可试用「动态圆环」和「60 秒曲线」。在脚本中点「插入指标」可插入原始值、带单位的文字或历史序列。下面的示例每秒更新一次读数。
+
+```html
+<strong></strong>
+<script>
+  const label = HWOB.root.querySelector('strong')
+  HWOB.onTick(() => {
+    label.textContent = HWOB.text('cpu.usage')
+  })
+</script>
+```
+
+`HWOB.get('cpu.usage')` 返回原始值，`HWOB.history('cpu.usage', 60)` 提供最近的采样序列。每个动态部件在独立的同源 iframe 中运行，预览会显示脚本错误。**脚本具有同源访问权限，请只加载可信的代码和模板。**
+
+![自定义 HTML 动态圆环](images/html-ring.png)
+
+</details>
+
+<details>
+<summary><strong>状态总览与 Now Playing 搭配示例</strong></summary>
+
+总览显示最近 60 秒的实际样本。移动指针可以对照同一时间的四项读数。服务重启后，历史会重新积累。暂停管理页的自动刷新不影响 OBS。
 
 可将 [Now Playing](https://github.com/Widdit/now-playing-service) 的 Shell 风格浏览器源与 Now Monitor 一起放进 OBS 场景。打开画布的「透明背景」，即可在游戏画面上同时显示硬件读数和正在播放的曲目。
 
 ![OBS 场景示例](images/obs.png)
 
-## 从源码运行
+</details>
+
+## 开发与参考
+
+<details>
+<summary><strong>从源码运行、测试与打包</strong></summary>
 
 在 Windows 上安装 Python、Node.js 和 npm，在仓库根目录执行以下命令。
 
@@ -133,8 +174,6 @@ cd ..
 python -m hwobs --open
 ```
 
-## 开发引导
-
 | 操作 | 命令 |
 |:---:|:---|
 | 起后端 | `python -m hwobs`（127.0.0.1:8765） |
@@ -145,9 +184,10 @@ python -m hwobs --open
 
 前端构建支持 Node.js 18、20 或 22 及以上版本。
 
----
+</details>
 
-## 程序原理
+<details>
+<summary><strong>服务架构与数据流</strong></summary>
 
 ```
 浏览器 ──HTTP──> FastAPI (uvicorn, 127.0.0.1:8765)
@@ -161,8 +201,10 @@ python -m hwobs --open
 管理页"自定义指标"视图会把未注册的传感器列出来，点"做成指标"填名字单位即可，
 存 `metrics.user.json`（用户数据目录），不需要重启。
 
+</details>
+
 <details>
-<summary>点击展开：版式 schema、API、注册表模型与限制</summary>
+<summary><strong>版式格式、API 与 AIDA64 限制</strong></summary>
 
 ### 自定义版式（schema v2）
 
@@ -219,8 +261,6 @@ python -m hwobs --open
    计数器对拍标定。流量不足会明确说"区分不开"。
 
 </details>
-
----
 
 ## 参与和致谢
 
