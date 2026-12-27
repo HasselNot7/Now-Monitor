@@ -30,7 +30,7 @@ def pick(sensors, ids, zero_is_na=False):
         if sid not in sensors:
             continue
         val = num(sensors[sid][1])
-        if zero_is_na and val == 0:
+        if val is None or (zero_is_na and val == 0):
             continue
         return sid, val
     return None, None

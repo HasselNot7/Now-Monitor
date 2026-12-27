@@ -22,7 +22,15 @@ import { makeStackbar } from './widgets/stackbar.js';
 import { makeDynIcon } from './widgets/dynicon.js';
 import { makeTable } from './widgets/table.js';
 
+import { makeClock } from './widgets/clock.js';
+import { makeTrend } from './widgets/trend.js';
+import { makeSegments } from './widgets/segments.js';
+import { makeRange } from './widgets/range.js';
 export const WIDGET_TYPES = {
+  range: makeRange,
+  segments: makeSegments,
+  trend: makeTrend,
+  clock: makeClock,
   cards: makeCards, chips: makeChips, text: makeText,
   stat: makeStat, progress: makeProgress, html: makeHtml,
   gauge: makeGauge, spark: makeSpark, panel: makePanel, value: makeValue,

@@ -1,6 +1,8 @@
 """命令行入口：`python -m hwobs`（或等价的 `python -m hwobs.app`）。"""
 
 import socket
+import threading
+from http.client import HTTPConnection, HTTPException
 import sys
 import time
 import webbrowser
@@ -17,7 +19,11 @@ PORT = 8765
 def print_banner(port):
     s = overlay.snapshot()
     print(f"AIDA64 共享内存 -> http://127.0.0.1:{port}/   管理页 /admin   调试 /sensors")
-    rep = config.validate(config.read())
+    try:
+        rep = config.validate(config.read())
+    except (OSError, ValueError):
+        print("无法读取 monitor.json，请从管理页还原备份。")
+        return
     for e in rep["errors"]:
         print(f"  !! 版式错误: {e}")
     for w in rep["warnings"]:
@@ -54,6 +60,7 @@ def already_running():
     而 OBS 读的还是第一个 —— 用户只看到"管理页怎么和画面不一样"。"""
     import ctypes
     ERROR_ALREADY_EXISTS = 183
+    ctypes.windll.kernel32.CreateMutexW.restype = ctypes.c_void_p
     handle = ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\Now-Monitor.single")
     return ctypes.windll.kernel32.GetLastError() == ERROR_ALREADY_EXISTS, handle
 
@@ -85,28 +92,38 @@ def setup_stdio():
         sys.stderr = log
 
 
+def open_admin(ports):
+    """等 HTTP 服务就绪再打开管理页，自动跳过占用端口的其他程序。"""
+    for _ in range(30):
+        for port in ports:
+            conn = HTTPConnection("127.0.0.1", port, timeout=.25)
+            try:
+                conn.request("GET", "/api/health")
+                if conn.getresponse().getheader("X-Now-Monitor") == "1":
+                    webbrowser.open(f"http://127.0.0.1:{port}/admin/")
+                    return
+            except (OSError, HTTPException):
+                pass
+            finally:
+                conn.close()
+        time.sleep(.1)
+
+
 def main():
     setup_stdio()
-    paths.ensure_overlay("monitor")
     running, _keep = already_running()
     if running:
-        # H②：管理页开在哪个端口是"那个实例" bind_port 顺延出来的，本进程无从
-        # 得知 —— 逐个探测默认段（与 bind_port 同口径），开真正活着的那个；
-        # 全探不到就只留提示，不再盲开死端口。
         print("已经有一个 Now Monitor 在跑了。")
-        for p in range(PORT, PORT + 6):
-            with socket.socket() as probe:
-                probe.settimeout(0.25)
-                if probe.connect_ex(("127.0.0.1", p)) == 0:
-                    webbrowser.open(f"http://127.0.0.1:{p}/admin")
-                    return
+        if "--no-open" not in sys.argv:
+            open_admin(range(PORT, PORT + 6))
         return
+    paths.ensure_overlay("monitor")
     port = bind_port()
     print_banner(port)
     if port != PORT:
         print(f"  !! 注意：默认端口 {PORT} 被占用，本次实际用 {port}，OBS 里的 URL 要跟着改")
-    if paths.FROZEN or "--open" in sys.argv:
-        webbrowser.open(f"http://127.0.0.1:{port}/admin")
+    if (paths.FROZEN or "--open" in sys.argv) and "--no-open" not in sys.argv:
+        threading.Thread(target=open_admin, args=([port],), daemon=True).start()
     app = create_app()
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
     app.state.uvicorn_server = server    # 管理页的"退出程序"按钮优雅停服用

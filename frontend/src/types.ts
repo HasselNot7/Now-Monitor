@@ -1,6 +1,19 @@
 /** 与 FastAPI 端点一一对应的类型定义。字段以 hwobs 各模块的返回为准。 */
 
-export type Widget = (CardsWidget | ChipsWidget | TextWidget | StatWidget | ProgressWidget | HtmlWidget | GaugeWidget | SparkWidget | PanelWidget | ValueWidget | IconWidget | ImageWidget | DividerWidget | BadgeWidget | BarsWidget | LightWidget | StackbarWidget | DynIconWidget | TableWidget) & StyledWidget & GroupedWidget & NodeBase;
+export type Widget = (CardsWidget | ChipsWidget | TextWidget | StatWidget | ProgressWidget | HtmlWidget | GaugeWidget | SparkWidget | PanelWidget | ValueWidget | IconWidget | ImageWidget | DividerWidget | BadgeWidget | BarsWidget | LightWidget | StackbarWidget | DynIconWidget | TableWidget | ClockWidget | SegmentWidget | TrendWidget | RangeWidget) & StyledWidget & GroupedWidget & NodeBase;
+
+export interface ClockWidget extends FreePos {
+  type: "clock"; language?: "auto" | "zh" | "en"; size?: number; date?: boolean; seconds?: boolean; hour12?: boolean;
+}
+export interface SegmentWidget extends FreePos {
+  type: "segments"; metric: string; count?: number; gap?: number; h?: number;
+}
+export interface TrendWidget extends FreePos {
+  type: "trend"; metric: string; label?: string; samples?: number; size?: number; h?: number;
+}
+export interface RangeWidget extends FreePos {
+  type: "range"; language?: "auto" | "zh" | "en"; metric: string; samples?: number; size?: number;
+}
 
 /** 统一 Node 模型的公共字段：画布上每个部件都有的变换与状态。
  * 全部可选 —— 旧版式没有这些字段，零迁移。渲染器消费 rotation/visible；
@@ -111,7 +124,7 @@ export interface TableRow {
 
 /** 表格（P2）：列 = cols 选的 kind 有序子集，列宽在一个 grid 里跨行对齐 */
 export interface TableWidget extends FreePos {
-  type: "table";
+  type: "table"; language?: "auto" | "zh" | "en";
   items: TableRow[];
   cols?: ("label" | "value" | "bar" | "light" | "icon")[];
   head?: boolean;
@@ -272,6 +285,7 @@ export interface GaugeWidget extends FreePos {
 
 
 export interface Canvas {
+  language?: "zh" | "en";
   w: number;
   h: number;
   /** 内置主题名（hwobs/themes.py）或自定义色板对象（键名同主题 vars） */
@@ -350,6 +364,7 @@ export interface LayoutCheck {
   canvas_h: number | null;
   widgets: number;
   referenced: string[];
+  can_seed?: boolean;
   needed_ids: string[];
   budget?: {
     count: number;
@@ -413,7 +428,23 @@ export interface UnknownSensor {
   value: string;
 }
 
+export interface Sample {
+  ts: number;
+  cpu: number | null;
+  gpu: number | null;
+  ram: number | null;
+  down: number | null;
+}
+
 export interface HW {
+  ts: number;
+  layout_revision: string;
+  metrics_revision: string;
+  shm: {bytes: number; limit: number; pct: number};
+  cpu?: {usage?: number; temp?: number};
+  gpu?: {usage?: number; temp?: number};
+  ram?: {pct?: number; used?: number; total?: number};
+  net?: {up_mbps?: number; down_mbps?: number};
   ok: boolean;
   degraded?: string | null;
   exported: number;
@@ -473,6 +504,14 @@ export interface PropField {
   choices?: Choice[];
 }
 
+/** 部件几何与缩放能力（SSOT 在 hwobs/widgets.py 的 geom 字段） */
+export interface WidgetGeom {
+  resize: "box" | "square" | "x" | "none";
+  stretch: boolean;
+  show_w: boolean;
+  show_h: boolean;
+}
+
 export interface WidgetMeta {
   label: string;
   icon: string;
@@ -482,6 +521,8 @@ export interface WidgetMeta {
   props_schema?: PropField[];
   /** 「添加部件」菜单分节归属（N1）：SSOT 在 widgets.py 的 category */
   category: string;
+  /** 几何与缩放能力声明（缺失时按默认兜底，兼容旧后端） */
+  geom?: WidgetGeom;
 }
 
 /** 菜单小节（N1）：顺序与节名 = 后端 CATEGORIES 的 SSOT */
@@ -493,6 +534,10 @@ export interface MetaCategory {
 export interface WidgetsMeta {
   order: string[];
   categories?: MetaCategory[];
+  /** 共享内置图标名清单（SSOT 在 widgets.py 的 ICON_NAMES） */
+  icons?: string[];
+  /** 共享映射条件算子清单（SSOT 在 widgets.py 的 MAPPING_OPS） */
+  mapping_ops?: MappingOp[];
   widgets: Record<string, WidgetMeta>;
   themes: Record<string, { label: string; vars: Record<string, string> }>;
 }

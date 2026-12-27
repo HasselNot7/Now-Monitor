@@ -48,10 +48,10 @@
 控件自己绝不 `pushHistory`。
 - 同步 `MENU_ORDER`（`hwobs/widgets.py:650`）——它只管**组内排序**：节间顺序在
   `CATEGORIES`，归节看各件的 `category`，三者别混。
-- **编辑器 height 镜像**：模板缩略图的 `estH`（`frontend/src/pages/editors.tsx:1164`）
-  按 type 复算占高，新件加 case、改高度口径同步改。同族镜像还有两处，改几何/缩放
-  口径时一起看：画布缩放落盘（EditorPage 的 resize commit——progress 按方向写
-  `w.h` / `height`，N2 实测抓出的旧口径 bug）与属性面板几何字段（竖条显示几何 高）。
+- **编辑器 height 镜像**：前端统一的 `estHeight`（`frontend/src/editor/widgetRegistry.tsx`，
+  同时供自由画布换算与模板缩略图使用）按 type 复算占高，新件加 case、改高度口径同步改。
+  几何与缩放能力已在 `hwobs/widgets.py` 通过 `geom` 字段声明并由 `/api/widgets/meta` 下发
+  （`stretch`/`resize`/`show_w`/`show_h`），新增部件不再需要改前端的分散判定。
 
 ### 2. `web/overlay/widgets/xxx.js` 工厂
 
@@ -81,7 +81,7 @@ metrics/pair/diff/items/value/sub 之外的键）必须同步进这两个元组�
 
 部件画廊（`docs/gallery.overlay.json`，全部件各一展位）是观感回归的肉眼基线：新部件摆进去，
 改任何渲染/样式代码后导入过一遍。用法：编辑器「模板」弹窗支持导入文件
-（认 `{name,desc,config}` 封装，也认裸版式 JSON —— `frontend/src/pages/editors.tsx:1211`），
+（认 `{name,desc,config}` 封装，也认裸版式 JSON —— `frontend/src/editor/TemplatePicker.tsx`），
 把这份 JSON 导入即可；导入后 `POST /api/layout-check` 应零 error。
 
 ## 二、观感契约（四条，全为"结构上不可能漏"而设）
@@ -134,7 +134,7 @@ metrics/pair/diff/items/value/sub 之外的键）必须同步进这两个元组�
 - **D3-A 竖条几何**：`progress` orientation="v" 长吃几何 h、粗吃几何 w（箱即条，
   所见即选框）；横条维持「长=几何 w、粗=height 属性」旧口径。编辑器三处随方向
   分叉：缩放落盘（EditorPage 的 resize commit：竖条 n/s 写 `w.h`，横条写 `height`）、
-  属性面板几何字段（竖条显示几何 高）、模板缩略图 estH。
+  属性面板几何字段（竖条显示几何 高）、模板缩略图 `estHeight`。
 - **D4-A 死旋钮不留**：light 的 `style.blink` 只在工厂注释预留键位，不进
   style_schema；StackbarEditor 不开 allowLabel（段不渲染名字，label 是死旋钮）。
 - **D5-A chips 拆解**：`explodeChips`（编辑器侧）把整行换成单个 value 原子件，

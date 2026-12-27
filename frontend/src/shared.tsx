@@ -1,11 +1,17 @@
 // 页面共享数据（指标 / 硬件快照 / 校验 / AIDA 状态）的 React 上下文。
 // App 持有数据并放在 Provider 里，路由包装组件取出来按旧签名传给各页面。
 import { createContext, useContext } from "react";
-import type { AidaStatus, HW, LayoutCheck, Metric } from "./types";
+import type { AidaStatus, HW, LayoutCheck, Metric, Sample } from "./types";
 
 export interface Shared {
   metrics: Metric[] | null;
   hw: HW | null;
+  history: Sample[];
+  offline: boolean;
+  detailError: string;
+  refreshing: boolean;
+  auto: boolean;
+  setAuto: (auto: boolean) => void;
   check: LayoutCheck | null;
   status: AidaStatus | null;
   reloadMetrics: () => Promise<Metric[]>;

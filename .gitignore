@@ -40,8 +40,9 @@ overlays/user_presets.json
 # 多版式档位（用户另存的已发布版式，机器专属）
 overlays/profiles/
 
-# 测试不随仓库发布（本地保留）
-tests/
+# 本地参考项目不入库，保留自动化测试
+tests/*
+!tests/test_*.py
 
 # 前端构建产物与依赖
 frontend/node_modules/
@@ -55,3 +56,6 @@ assets/app_preview.png
 
 # skills CLI 的本地安装锁（指向临时克隆路径，机器专属）
 skills-lock.json
+
+# 本机保存的自定义组件
+overlays/user_components.json

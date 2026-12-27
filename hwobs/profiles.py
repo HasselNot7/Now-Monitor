@@ -14,7 +14,7 @@
 import json
 import re
 
-from . import config, paths
+from . import config, paths, storage
 
 PROFILES_DIR = paths.data_root() / "overlays" / "profiles"
 ACTIVE_FILE = PROFILES_DIR / ".active"
@@ -24,8 +24,8 @@ _NAME_RE = re.compile(r"^[^/\\:*?\"<>|.\x00-\x1f]{1,40}$")
 
 
 def _valid_name(name):
-    name = (name or "").strip()
-    if not name or not _NAME_RE.match(name) or ".." in name:
+    name = name.strip() if isinstance(name, str) else ""
+    if not _NAME_RE.fullmatch(name) or re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", name, re.I):
         return None
     return name
 
@@ -43,7 +43,7 @@ def _read_active():
 def _write_active(name):
     PROFILES_DIR.mkdir(parents=True, exist_ok=True)
     if name:
-        ACTIVE_FILE.write_text(name, encoding="utf-8")
+        storage.atomic_write(ACTIVE_FILE, name)
     elif ACTIVE_FILE.is_file():
         ACTIVE_FILE.unlink()
 
@@ -70,6 +70,7 @@ def list_all():
     return {"profiles": out, "active": active}
 
 
+@storage.serialized
 def save(name):
     """把当前已发布版式快照成一个新档位，并设为生效。返回 (档位, 错误)。"""
     name = _valid_name(name)
@@ -80,12 +81,14 @@ def save(name):
     except Exception as e:      # noqa: BLE001
         return None, f"读不到当前版式：{e}"
     PROFILES_DIR.mkdir(parents=True, exist_ok=True)
-    _path(name).write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n",
-                           encoding="utf-8")
+    if _path(name).exists():
+        return None, "已有同名档位，请换一个名字"
+    storage.write_json(_path(name), current)
     _write_active(name)
     return {"name": name, "active": True, "modified": False}, None
 
 
+@storage.serialized
 def activate(name):
     """切换生效档位：把档位内容写回 monitor.json（走 config.save：校验/备份/原子替换）。"""
     name = _valid_name(name)
@@ -105,6 +108,7 @@ def activate(name):
     return {"name": name, "active": True, "modified": False}, None
 
 
+@storage.serialized
 def remove(name):
     """删除档位；若删的是生效档，清掉 active 标记（不碰 monitor.json）。"""
     name = _valid_name(name)

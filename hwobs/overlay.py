@@ -13,7 +13,9 @@ from .sources import aida64, winapi
 
 def _net_fallback(sensors):
     """AIDA64 没给网卡速率时才启动 Windows 采样（单次约 1.3 秒，不能放在请求路径上）。"""
-    if any(metrics.NIC_RX.match(sid) for sid in sensors):
+    directions = {m.group(2) for sid, (_, raw) in sensors.items()
+                  if (m := metrics.NIC_RX.match(sid)) and metrics.num(raw) is not None}
+    if directions == {"UL", "DL"}:
         return {}
     winapi.start_net_sampler()
     up, down = winapi.net_mbps()
@@ -31,7 +33,7 @@ def snapshot():
 
     used, total, pct = winapi.windows_ram()
     values, matched, missing, sources = registry.resolve(
-        sensors, reg, _net_fallback(sensors),
+        sensors, reg, _net_fallback(sensors) if any(m.get("winapi_fallback") for m in reg["metrics"]) else {},
         winapi_values={"ram_used": used, "ram_total": total})
     tree = registry.apply(values, reg)
 
@@ -39,7 +41,9 @@ def snapshot():
     # 空注册表（新装机的分发默认）没有 ram 节点，不能硬塞 —— 键只在用户
     # 注册了 ram.pct 时才存在。
     if "ram" in tree and "pct" in tree["ram"]:
-        tree["ram"]["pct"] = values.get("ram_pct") or pct
+        if values.get("ram_pct") is None:
+            tree["ram"]["pct"] = pct
+            sources["ram_pct"] = "winapi:memory" if pct is not None else None
     tree.setdefault("net", {})["active_nics"] = metrics.active_nics(sensors)
 
     out.update(

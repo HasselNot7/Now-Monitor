@@ -12,7 +12,7 @@
 import json
 import time
 
-from . import paths
+from . import config, paths, storage
 
 FILE = paths.overlay_path("user_components")
 
@@ -22,26 +22,26 @@ def _read():
         return []
     data = json.loads(FILE.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or not isinstance(data.get("components"), list):
-        return []
+        raise ValueError("组件库格式错误")
     return [c for c in data["components"] if isinstance(c, dict)]
 
 
 def _write(components):
-    FILE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = FILE.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps({"components": components}, ensure_ascii=False, indent=2) + "\n",
-                   encoding="utf-8")
-    tmp.replace(FILE)
+    storage.write_json(FILE, {"components": components})
 
 
 def list_all():
     """任何一边文件坏了都不炸端点，返回能读到的部分。"""
     try:
-        return _read()
+        return [item for item in _read() if isinstance(item, dict)
+                and isinstance(item.get("name"), str) and isinstance(item.get("id"), str)
+                and isinstance(item.get("widgets"), list) and item["widgets"]
+                and all(isinstance(w, dict) and isinstance(w.get("type"), str) for w in item["widgets"])]
     except Exception:      # noqa: BLE001
         return []
 
 
+@storage.serialized
 def add(spec):
     """存一份自定义组件。返回 (条目, 错误)；错误时条目为 None。"""
     spec = spec if isinstance(spec, dict) else {}
@@ -51,23 +51,31 @@ def add(spec):
         return None, "组件要有名字"
     if not isinstance(widgets, list) or not widgets:
         return None, "组件至少要有一个部件"
+    if not all(isinstance(w, dict) and isinstance(w.get("type"), str) for w in widgets):
+        return None, "组件中存在无效部件"
+    report = config.validate({"version": 2, "canvas": {"mode": "free", "w": 32768, "h": 32768},
+                              "widgets": [{"x": 0, "y": 0, **w} for w in widgets]})
+    if report["errors"]:
+        return None, "；".join(report["errors"][:3])
     entry = {"id": f"c-{time.time_ns()}", "name": name, "widgets": widgets}
     try:
         items = _read()
-    except Exception:      # noqa: BLE001 用户文件坏了不能连累保存，重置为空再写
+    except ValueError:
+        storage.atomic_write(FILE.with_suffix(".corrupt.bak"), FILE.read_bytes())
         items = []
     items.append(entry)
     _write(items)
     return entry, None
 
 
+@storage.serialized
 def remove(component_id):
     """返回是否删掉了。"""
     try:
         items = _read()
     except Exception:      # noqa: BLE001
         return False
-    kept = [c for c in items if c.get("id") != component_id]
+    kept = [c for c in items if not isinstance(c, dict) or c.get("id") != component_id]
     if len(kept) == len(items):
         return False
     _write(kept)

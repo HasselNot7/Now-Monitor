@@ -2,7 +2,7 @@
 // 颜色跟随主题/style（--bar-fill / --bar-high），每秒从画布上的计算样式现读，
 // 主题切色不用重建部件。fill=false 时只描线不填充；style.show_peak（N2）开启时
 // 右上角标注窗口峰值（txt 格式化），绘图顶边内收避让，默认关、旧版式逐像素不变。
-import { el, state, sample, tail, cssVar, isHigh, makeTween, meta, txt } from '../core.js';
+import { chartPeak, el, state, sample, tail, cssVar, isHigh, makeTween, meta, txt } from '../core.js';
 
 export function makeSpark(w) {
   const W = Math.max(40, w.w ?? 120);
@@ -29,30 +29,36 @@ export function makeSpark(w) {
     update() {
       const mt = meta({ metric: w.metric });
       tween.render(tail(sample(w.metric, samples), samples), hist =>
-        drawSparkArea(cv, W, H, hist, (state.byOut.get(w.metric) || {}).warn, fill,
+        drawSparkArea(cv, W, H, hist, mt, fill,
           showPeak ? mt : null));
     },
   };
 }
 
-function drawSparkArea(cv, W, H, hist, warn, fill, peakMt) {
+function drawSparkArea(cv, W, H, hist, mt, fill, peakMt) {
   const ctx = cv.getContext('2d');
   const cFill = cssVar(cv, '--bar-fill', '#a3be8c');
   const cHigh = cssVar(cv, '--bar-high', '#bf616a');
   ctx.clearRect(0, 0, W, H);
   const n = hist.length;
-  if (n < 2) return;
+  if (!n) return;
   const seen = hist.filter(v => v != null);
-  // 按窗口内峰值定标，否则 20% 的负载只有 2px 高，看不出形状
-  const peak = Math.max(20, ...seen);
+  const peak = chartPeak(seen, mt);
   const peakReal = seen.length ? Math.max(...seen) : null;
-  const topPad = peakMt ? 12 : 0;
-  const px = i => (i * W) / (n - 1);
+  const topPad = peakMt ? Math.min(12,H/2) : 0;
+  const px = i => n === 1 ? W - 3 : 2 + (i * (W-4)) / (n - 1);
   const py = v => H - 1 - (Math.max(0, Math.min(peak, v)) / peak) * (H - 2 - topPad);
-  const colorOf = v => (isHigh(v, warn) ? cHigh : cFill);
+  const colorOf = v => (isHigh(v, mt.warn) ? cHigh : cFill);
   let run = [];
   const flush = () => {
     if (!run.length) return;
+    if (run.length === 1) {
+      const {i,v} = run[0];
+      ctx.fillStyle = colorOf(v);
+      ctx.beginPath(); ctx.arc(px(i), py(v), 2, 0, Math.PI*2); ctx.fill();
+      run = [];
+      return;
+    }
     const x0 = px(run[0].i), x1 = px(run[run.length - 1].i);
     if (fill) {
       ctx.beginPath();

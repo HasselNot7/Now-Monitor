@@ -1,0 +1,55 @@
+.preset-library {
+  font:400 13px/1.55 var(--sans);color:#e7ebf5;background:#16191f;
+  border:1px solid #30353f;border-radius:18px;width:min(1040px,95vw);max-width:95vw;
+  max-height:92dvh;overflow:hidden;display:flex;flex-direction:column;
+}
+.preset-library>header {display:flex;align-items:center;gap:10px;font-size:18px;font-weight:640;padding:21px 24px 14px}
+.preset-library>header svg {color:var(--accent-ink)}
+.preset-library>div {min-height:0;padding:0 24px 18px;gap:12px}
+.preset-tools,.preset-form,.preset-tabs,.preset-tools label,.preset-tools button,.preset-form button,.preset-info>div,.preset-info footer,.preset-scroll h3 {display:flex;gap:8px;align-items:center}
+.preset-tools,.preset-form {flex-wrap:wrap}
+.preset-tools label,.preset-form input {flex:1;min-width:148px;border-radius:8px;background:#101319;border:1px solid #323844;color:#a0abbd;height:36px;padding:0 11px}
+.preset-tools input {min-width:0;width:100%;outline:none;color:#e5ebf6}
+.preset-tools label:focus-within,.preset-form input:focus {border-color:var(--accent-ink);outline:none}
+.preset-tools button,.preset-form button,.preset-tabs button {color:#e0e7f2;background:#242831;padding:0 12px;height:36px;border-radius:8px;font-weight:500;white-space:nowrap}
+.preset-tools button:hover,.preset-tabs button:hover {background:#303642}
+.preset-library button:disabled {opacity:.56}
+.preset-tools button svg,.preset-form button svg {width:15px}
+.preset-library .accent-action {background:var(--accent);color:var(--accent-on);font-weight:620}
+.preset-library .accent-action:hover {background:var(--accent-hover)}
+.preset-form {background:#1d222b;padding:10px;border-radius:10px}
+.preset-tabs {gap:4px;border-bottom:1px solid #2b3039;padding-bottom:11px}
+.preset-tabs button {background:none;height:29px;color:#abb5c7;font-size:12px}
+.preset-tabs button[aria-pressed=true] {background:var(--accent-soft);color:var(--accent-ink)}
+.preset-tabs span {margin-left:auto;font-size:12px;color:#a2adbd}
+.preset-scroll {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a4150 transparent;padding:0 6px 5px 2px}
+.preset-scroll>p {padding:36px;text-align:center;color:#a7b1c1}
+.preset-scroll section+section {margin-top:18px}
+.preset-scroll h3 {font-size:13px;color:#c7d0df;font-weight:590;margin:0 0 10px}
+.preset-scroll h3 small {font-weight:500;color:#aab4c4}
+.preset-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.preset-grid article {position:relative;min-width:0}
+.preset-choose {display:flex;flex-direction:column;width:100%;height:100%;text-align:left;border-radius:12px;overflow:hidden;background:#1d2129;border:1px solid #303641;transition:border-color .15s}
+.preset-choose:hover:enabled {border-color:var(--accent-ink)}
+.preset-thumb {position:relative;width:100%;height:142px;background:#0c0f15 radial-gradient(#232a36 .85px,transparent 1px) 0 0/13px 13px;overflow:hidden;display:grid;place-items:center}
+.preset-thumb iframe {color-scheme:light;position:absolute;left:50%;top:50%;pointer-events:none;max-width:none;max-height:none;transform-origin:top left;transform:scale(var(--thumb-scale,0)) translate(-50%,-50%);border:0}
+.preset-info {padding:12px 14px 10px;width:100%;flex:1;display:flex;flex-direction:column}
+.preset-info strong {font-weight:620;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preset-info small {font-size:11px;color:#a4afc0;margin-left:auto;white-space:nowrap}
+.preset-info p {font-size:12px;line-height:1.65;color:#adb7c8;margin:5px 0 10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.preset-info footer {margin-top:auto;font-size:11px;color:#97a3b6}
+.preset-info footer b {margin-left:auto;color:var(--accent-ink);font-weight:510}
+.preset-delete {position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:7px;background:#20252eee;display:grid;place-items:center;border:1px solid #383f4c;color:#bcc7d9}
+.preset-delete:hover {color:#ff9099}
+@media(max-width:850px) {
+  .preset-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .preset-library>div {padding-inline:14px}
+}
+@media(max-width:625px) {
+  .preset-library {max-height:94dvh;margin:0 auto}
+  .preset-tools label {flex-basis:100%}
+  .preset-tools button {padding-inline:7px;font-size:12px;gap:5px}
+  .preset-tools button svg,.preset-tabs span {display:none}
+  .preset-grid {grid-template-columns:1fr}
+  .preset-form input {min-width:90px}
+}

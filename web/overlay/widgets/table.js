@@ -1,3 +1,4 @@
+import { percent } from '../core.js';
 // --- table：表格（P2） -------------------------------------------------------
 // 行 = items[]（一格一行），列 = cols 选的 kind 有序子集。列宽在**一个 grid 容器**里
 // 由同一份 grid-template-columns 决定 —— 这正是"多个 value/progress 件拼表"做不到的
@@ -23,26 +24,36 @@ const COL_TPL = {
 };
 const DOT = 10;                       // 状态灯直径（比独立灯小一号，随行高不随行变）
 
-export function makeTable(w) {
+export function makeTable(w, language) {
+  const headers = language === 'en'
+    ? {label:'Name',value:'Value',bar:'Bar',light:'Status',icon:'Icon'} : KIND_LABELS;
   const cols = Array.isArray(w.cols) && w.cols.length ? w.cols : DEFAULT_COLS;
   const rowH = Math.max(16, Math.min(80, w.row_h ?? 26));
   const host = el('div', 'free-table');
   if (w.style && w.style.zebra) host.classList.add('zebra');
-  const tpl = cols.map(c => COL_TPL[c] || "max-content").join(' ');
+  const tpl = cols.map(c => w.head !== false && (c === 'icon' || c === 'light')
+    ? 'max-content' : COL_TPL[c] || 'max-content').join(' ');
+  const shared = CSS.supports('grid-template-columns','subgrid');
+  if (shared) {
+    host.style.display = 'grid';
+    host.style.gridTemplateColumns = tpl;
+    host.style.columnGap = '10px';
+  }
+  const rowColumns = shared ? 'subgrid' : tpl;
   const rows = [];
 
   if (w.head !== false) {
     const h = el('div', 'table-row table-head');
-    h.style.gridTemplateColumns = tpl;
+    h.style.gridTemplateColumns = rowColumns;
     h.style.height = HEAD_H + 'px';
-    for (const c of cols) h.appendChild(el('span', 'table-cell th', [text(KIND_LABELS[c] || c)]));
+    for (const c of cols) h.appendChild(el('span', 'table-cell th', [text(headers[c] || c)]));
     host.appendChild(h);
   }
 
   for (const [i, row] of (Array.isArray(w.items) ? w.items : []).entries()) {
     if (!row || typeof row !== 'object') continue;
     const line = el('div', 'table-row' + (i % 2 ? ' odd' : ''));
-    line.style.gridTemplateColumns = tpl;
+    line.style.gridTemplateColumns = rowColumns;
     line.style.height = rowH + 'px';
     const cells = {};
     for (const c of cols) {
@@ -89,8 +100,7 @@ export function makeTable(w) {
           const ok = has("bar");
           const mt = ok ? meta({ metric: row.bar }) : {};
           const v = ok && state.HW ? dig(state.HW, row.bar) : null;
-          const lo = (mt.range && mt.range[0]) || 0, hi = (mt.range && mt.range[1]) || 100;
-          cells.barFill.style.width = (v == null ? 0 : Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100))) + '%';
+          cells.barFill.style.width = percent(v, mt.range) + '%';
           cells.bar.classList.toggle('high', isHigh(v, mt.warn));   // 条的告警色 = 注册表 warn
         }
         if (cells.light) {

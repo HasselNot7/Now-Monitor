@@ -55,7 +55,7 @@ def windows_ram():
 def net_bytes_total():
     """所有网卡累计 (发送字节, 接收字节)。取不到时抛 RuntimeError。"""
     out = subprocess.run(["powershell", "-NoProfile", "-Command", _POWERSHELL],
-                         capture_output=True, text=True,
+                         capture_output=True, text=True, timeout=10,
                          creationflags=_NO_WINDOW).stdout.split()
     if len(out) < 2:
         raise RuntimeError(f"取不到网卡计数：{out!r}")
@@ -74,9 +74,9 @@ def _sample_once():
         now = net_bytes_total()
     except Exception as e:      # noqa: BLE001 - 兜底源失败绝不能拖垮主链路
         with _LOCK:
-            _STATE["error"] = str(e)[:160]
+            _STATE.update(last=None, last_t=None, up_mbps=None, down_mbps=None, error=str(e)[:160])
         return
-    t = time.time()
+    t = time.monotonic()
     with _LOCK:
         prev, prev_t = _STATE["last"], _STATE["last_t"]
         _STATE["last"], _STATE["last_t"], _STATE["error"] = now, t, None

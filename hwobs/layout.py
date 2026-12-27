@@ -19,6 +19,11 @@ def _known_paths(reg):
 def _node_check(w, errors):
     """统一 Node 公共字段（所有部件通用的变换与状态）：全部可选，写了就得类型对。
     rotation 度数绕部件中心；visible=false 渲染器不画；locked 目前只有编辑器消费。"""
+    if "group" in w and not isinstance(w["group"], str):
+        errors.append("group 必须是字符串路径")
+    for key in ("w", "h"):
+        if key in w and (type(w[key]) is not int or w[key] <= 0):
+            errors.append(f"{key} 需要正整数")
     r = w.get("rotation")
     if r is not None and (not isinstance(r, (int, float)) or isinstance(r, bool)
                           or not -360 <= r <= 360):
@@ -43,6 +48,8 @@ def _canvas_check(cfg, errors):
     """画布与内边距。返回 (内容宽, 内容高, 垂直内边距×2)。"""
     canvas = cfg.get("canvas", {})
     width, height = canvas.get("w"), canvas.get("h")
+    if canvas.get("language", "zh") not in ("zh", "en"):
+        errors.append("画布标签语言只能是 zh 或 en")
     if not width or not height:
         errors.append("canvas.w / canvas.h 必须设置，OBS 源尺寸要用它")
 
@@ -155,4 +162,4 @@ def check(cfg, reg=None, plan=None):
 
     return {"errors": errors, "warnings": warnings, "est_height": used,
             "canvas_w": width, "canvas_h": height, "widgets": len(list(refs.widget_list(cfg))),
-            "referenced": sorted(set(referenced)), "ok": not errors}
+            "referenced": sorted(set(referenced)), "unknown": unknown, "ok": not errors}

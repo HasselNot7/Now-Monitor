@@ -2,8 +2,10 @@
 // （hwobs-preview / hwobs-ready / hwobs-rects）。
 // 部件工厂在 registry.js，公共设施（状态/取值/样式/采样器）在 core.js。
 
-import { REFRESH_MS, state, probe, applyCanvas, applyStyle, el, text } from './core.js';
+import { REFRESH_MS, state, seedThumbnail, probe, applyCanvas, applyStyle, el, text } from './core.js';
 import { WIDGET_TYPES } from './registry.js';
+
+const thumbnail = state.PREVIEW && new URLSearchParams(location.search).has("thumbnail");
 
 function buildPrompt(p) {
   const line = el('div', 'prompt-line', [
@@ -34,14 +36,24 @@ function build(layout) {
   (layout.widgets || []).forEach((w, i) => {
     const make = WIDGET_TYPES[w.type];
     if (!make) { console.warn('未知部件类型：' + w.type); return; }
-    const inst = make(w);
+    let inst;
+    const before = document.body.lastElementChild;
+    try {
+      const language = !w.language || w.language === "auto" ? layout.canvas?.language : w.language;
+      inst = make(w, language);
+      applyStyle(inst.host, w);
+    } catch (error) {
+      while (document.body.lastElementChild && document.body.lastElementChild !== before)
+        document.body.lastElementChild.remove();
+      console.error('部件初始化失败', i, error);
+      return;
+    }
     state.instances.push(inst);
     // 宿主从工厂返回值拿；工厂自己把根节点 append 到 body 末尾，顺序语义不变。
     // cards/chips/text 没写 w 时从 x 拉到右缘（通栏，和流式的观感衔接）；
     // margin_top 已折算进 y，这里清零避免双重偏移。
     // data-wi = 部件在数组里的下标，编辑器靠它直接改宿主样式做拖拽跟手。
     const host = inst.host;
-    applyStyle(host, w);
     // 统一 Node 公共字段：visible=false 整个不画；rotation 绕部件中心旋转。
     // 每次预览推送都全量重建，不会残留上一份的变换。
     if (w.visible === false) host.style.display = 'none';
@@ -53,16 +65,20 @@ function build(layout) {
       host.dataset.wi = String(i);
       host.style.left = (w.x || 0) + 'px';
       host.style.top = (w.y || 0) + 'px';
-      if (w.w) host.style.width = w.w + 'px';
-      if (w.h) host.style.height = w.h + 'px';
-      if (!w.w && (w.type === 'cards' || w.type === 'chips' || w.type === 'text')) {
+      // 方向型部件的短边由线粗决定，圆形部件的外框与 size 同步。
+      const line = w.type === 'divider';
+      if (w.w && !(line && w.vertical) && !['gauge','dynicon','icon'].includes(w.type))
+        host.style.width = w.w + 'px';
+      if (w.h && !(line && !w.vertical) && !(w.type === 'progress' && w.orientation !== 'v'))
+        host.style.height = w.h + 'px';
+      if (!w.w && (w.type === 'cards' || w.type === 'chips' || w.type === 'text' || w.type === 'table')) {
         host.style.right = '0px';
       }
       host.style.marginTop = '0px';
     }
   });
   document.body.appendChild(probe);
-  if (state.PREVIEW) watchRects();
+  if (state.PREVIEW && !thumbnail) watchRects();
 }
 
 /** 编辑器协议：每次 build 完，把各部件渲染后的真实几何回报给管理页。
@@ -80,7 +96,7 @@ function reportRects() {
   const prompt = pl
     ? { x: pl.offsetLeft, y: pl.offsetTop, w: pl.offsetWidth, h: pl.offsetHeight }
     : null;
-  parent.postMessage({ type: 'hwobs-rects', rects, prompt }, '*');
+  parent.postMessage({ type: 'hwobs-rects', rects, prompt }, location.origin);
 }
 
 /* build 那一刻几何还没定型：网络字体到位后字宽字高会变、实时数据让
@@ -99,10 +115,9 @@ function watchRects() {
   document.body.querySelectorAll('[data-wi], .prompt-line').forEach(h => rectRO.observe(h));
   reportRectsSoon();
 }
-if (state.PREVIEW) document.fonts.ready.then(reportRectsSoon);
+if (state.PREVIEW && !thumbnail) document.fonts.ready.then(reportRectsSoon);
 
 function render() {
-  state.tickSeq++;                 // 帧号推进：spark 的 sampled!==tickSeq 判据全靠它
   document.body.classList.toggle('offline', !state.HW);
   document.body.classList.toggle('degraded', !!(state.HW && state.HW.degraded));
   // P2b：一个部件抛错不许带走整张叠加层。update() 里的配置性崩溃（拿 undefined 去
@@ -137,49 +152,98 @@ function acceptPreview(layout) {
   render();
 }
 
+// G2 预览网格：编辑器推 {on, step, scale} —— step 是画布像素步长（吸附同源值），
+// scale 是编辑器缩放系数。线宽按 1/scale 补偿：iframe 整体被 transform: scale 放大，
+// 1 画布像素 = scale 屏幕像素，线要画 1/scale 画布像素才在任何缩放档恒为 1 屏幕像素。
+// 只活在 preview 消息通道里 —— OBS 模式（不带 ?preview=1）永不执行。
+function applyGrid(g) {
+  const on = !!(g.on && g.step > 0);
+  document.body.classList.toggle('grid-on', on);
+  if (!on) return;
+  const k = Math.max(0.05, Math.min(4, +g.scale || 1));
+  const s = document.documentElement.style;
+  s.setProperty('--grid-step', g.step + 'px');
+  s.setProperty('--grid-lw', (1 / k).toFixed(3) + 'px');
+}
+
 if (state.PREVIEW) {
-  // 只认父页面（管理页编辑器）：比同源校验宽一点，开发态 vite(5173) 内嵌
-  // 8765 的预览也能工作；推的只是版式草稿，没有敏感数据。
+  // 开发和生产均使用同源 iframe。
   window.addEventListener('message', e => {
-    if (e.source !== window.parent) return;
+    if (e.source !== window.parent || e.origin !== location.origin) return;
     const d = e.data;
-    if (d && d.type === 'hwobs-preview' && d.layout) acceptPreview(d.layout);
+    if (thumbnail) {
+      if (d?.type !== 'hwobs-thumbnail' || !d.layout?.canvas || !Array.isArray(d.layout.widgets)) return;
+      // 不执行自定义 HTML，也不请求模板中的图片。卡片只使用本地示例数据。
+      const widgets = d.layout.widgets.map(w => {
+        if (w.type !== 'html' && w.type !== 'image') return w;
+        return {type:'text', x:w.x, y:w.y, size:14, w:w.w, visible:w.visible,
+                text:w.type === 'html' ? '[ HTML ]' : '[ 图片 ]'};
+      });
+      state.byOut = new Map(d.metrics.filter(m => m.out).map(m=>[m.out,m]));
+      state.THEME_TABLE = d.themes;
+      state.HW = d.example;
+      seedThumbnail(d.history);
+      clearDom();
+      build({...d.layout, widgets});
+      render();
+      return;
+    }
+    if (!d || d.type !== 'hwobs-preview') return;
+    // 网格参数与版式解耦：缩放/开关网格只推 grid-only 消息，不触发整画布重建
+    if (d.grid) applyGrid(d.grid);
+    if (d.layout) acceptPreview(d.layout);
   });
 }
 
 async function getJSON(url) {
-  const r = await fetch(url, { cache: 'no-store' });
-  if (!r.ok) throw new Error(url + ' -> ' + r.status);
-  return r.json();
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 5000);
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal: abort.signal });
+    if (!r.ok) throw new Error(url + ' -> ' + r.status);
+    return await r.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+let runtime = null;
+async function syncLayout() {
+  const frame = state.HW;
+  if (runtime && (!frame || (frame.metrics_revision === runtime.metrics_revision &&
+      (state.PREVIEW || frame.layout_revision === runtime.layout_revision)))) return;
+
+  // 一个响应内读取版式、指标、版本。拉取失败保留上一版，下一帧重试。
+  const next = await getJSON('/api/runtime' + (state.PREVIEW ? '?preview=1' : ''));
+  if (runtime && runtime.metrics_revision === next.metrics_revision &&
+      (state.PREVIEW || runtime.layout_revision === next.layout_revision)) return;
+  const layout = state.PREVIEW ? state.pendingPreview : next.layout;
+  if (!state.PREVIEW && (!layout?.canvas || !Array.isArray(layout.widgets)))
+    throw new Error('发布版式格式不正确');
+  state.byOut = new Map(next.metrics.filter(m => m.out).map(m => [m.out, m]));
+  state.THEME_TABLE = next.themes;
+  if (layout) {
+    clearDom();
+    build(layout);
+  }
+  runtime = next;
+  if (!state.booted && state.PREVIEW)
+    parent.postMessage({ type: 'hwobs-ready' }, location.origin);
+  state.booted = true;
 }
 
 async function tick() {
-  try { state.HW = await getJSON('/hw.json?_=' + Date.now()); } catch (e) { state.HW = null; }
-  render();
-}
-
-async function boot() {
-  // 主题清单随 meta 一起拿（单一来源在 hwobs/themes.py）；拿不到就只剩渲染器
-  // 内置的 Nord 默认，canvas.theme 指向其他主题时静默回退。
-  const [metrics] = await Promise.all([
-    getJSON('/metrics.json'),
-    getJSON('/api/widgets/meta').then(m => { state.THEME_TABLE = (m && m.themes) || {}; }).catch(() => {}),
-  ]);
-  for (const m of metrics.metrics) if (m.out) state.byOut.set(m.out, m);
-  if (state.PREVIEW) {
-    // 管理页可能在 metrics 加载完成前就推了第一版草稿，这里补建
-    if (state.pendingPreview) build(state.pendingPreview);
-  } else {
-    build(await getJSON('/overlay.json'));
-  }
-  await tick();
-  setInterval(tick, REFRESH_MS);
-  state.booted = true;
-  if (state.PREVIEW) {
-    // 握手：告诉管理页"我准备好收草稿了"。iframe 的 load 事件会被
-    // @import 的在线字体拖住好几秒，编辑器不能赌 onLoad 的时机。
-    parent.postMessage({ type: 'hwobs-ready' }, '*');
+  const start = performance.now();
+  try {
+    try { state.HW = await getJSON('/hw.json'); }
+    catch { state.HW = null; }
+    try { await syncLayout(); }
+    catch (err) { console.warn('无法更新版式，将重试', err); }
+    state.tickSeq++;  // 编辑器重绘不会伪造新的历史采样。
+    render();
+  } finally {
+    setTimeout(tick, Math.max(100, REFRESH_MS - (performance.now() - start)));
   }
 }
 
-boot();
+if (!thumbnail) tick();

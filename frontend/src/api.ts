@@ -4,7 +4,7 @@ import type {
   AidaPlan,
   AidaStatus,
   CustomComponent,
-  HW,
+  HW, Sample,
   LayoutCheck,
   LayoutPreset,
   Metric,
@@ -15,17 +15,21 @@ import type {
   Widget,
 } from "./types";
 
+export const overlayUrl = import.meta.env.DEV ? "http://127.0.0.1:8765/" : location.origin + "/";
+export const frameUrl = (import.meta.env.VITE_BACKEND || "") + "/";
+
 async function getJSON<T>(url: string): Promise<T> {
-  const r = await fetch(url, { cache: "no-store" });
+  const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`${url} -> ${r.status}`);
   return r.json();
 }
 
-async function sendJSON<T>(url: string, method: string, body: unknown): Promise<T> {
+async function sendJSON<T>(url: string, method: string, body: unknown, revision?: string): Promise<T> {
   const r = await fetch(url, {
     method,
     cache: "no-store",
-    headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(15000),
+    headers: { "Content-Type": "application/json", ...(revision ? { "If-Match": revision } : {}) },
     body: JSON.stringify(body),
   });
   const data = await r.json();
@@ -33,20 +37,24 @@ async function sendJSON<T>(url: string, method: string, body: unknown): Promise<
 }
 
 export const api = {
-  hw: () => getJSON<HW>("/hw.json"),
-  overlay: () => getJSON<OverlayConfig>("/overlay.json"),
-  metrics: () => getJSON<{ metrics: Metric[] }>("/metrics.json"),
+  monitor: () => getJSON<{hw: HW; history: Sample[]}>("/api/monitor"),
+  overlay: async () => {
+    const r = await fetch("/overlay.json", { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error("无法读取已发布版式");
+    return { layout: await r.json() as OverlayConfig, revision: r.headers.get("ETag") ?? "" };
+  },
+  metrics: () => getJSON<{ metrics: Metric[]; error?: string }>("/metrics.json"),
   widgetsMeta: () => getJSON<WidgetsMeta>("/api/widgets/meta"),
   layoutCheck: () => getJSON<LayoutCheck>("/api/layout-check"),
   layoutCheckDraft: (cfg: unknown) =>
     sendJSON<LayoutCheck & { errors?: string[] }>("/api/layout-check", "POST", cfg),
   aidaStatus: () => getJSON<AidaStatus>("/api/aida/status"),
   aidaPlan: () => getJSON<AidaPlan>("/api/aida/plan"),
-  saveConfig: (cfg: OverlayConfig) =>
-    sendJSON<{ saved: boolean; errors?: string[]; warnings?: string[] }>(
-      "/api/config", "PUT", cfg),
-  rollback: () =>
-    sendJSON<{ restored: boolean; errors?: string[] }>("/api/config/rollback", "POST", {}),
+  saveConfig: (cfg: OverlayConfig, revision: string) =>
+    sendJSON<{ saved: boolean; status: number; revision: string; errors?: string[]; warnings?: string[] }>(
+      "/api/config", "PUT", cfg, revision),
+  rollback: (revision: string) =>
+    sendJSON<{ restored: boolean; errors?: string[] }>("/api/config/rollback", "POST", {}, revision),
   unknownSensors: () =>
     getJSON<{ ok: boolean; error?: string; unknown: UnknownSensor[] }>("/api/sensors/unknown"),
   seedPresetMetrics: () =>

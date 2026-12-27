@@ -1,27 +1,14 @@
-"""FastAPI 应用：HTTP 壳。业务函数（config/overlay/registry/controller）原样复用。
-
-与旧 stdlib server 的行为约定：
-- 响应 JSON 的字段结构原样保留（saved/errors/applied/reason...），前端零适配。
-- 会碰 PowerShell（1~2 秒）或 AIDA64 生命周期的端点用同步 def —— FastAPI
-  自动丢线程池，不会堵事件循环；纯文件/共享内存的端点也用同步 def（微秒级）。
-- 带 JSON body 的 PUT/POST 用 async + 手动解析，畸形 JSON 保持旧的
-  400 + {"saved": False, "errors": [...]} 形状，而不是 FastAPI 默认的 422。
-
-静态页：
-- `/` 永远是叠加层 web/monitor.html（OBS 填的就是它，URL 不能变）；
-  运行时逻辑在 /overlay/*（web/overlay/ 的 ES module），no-cache 与 `/` 同待遇。
-- `/admin` 优先服务 frontend/dist（React 构建产物）；没构建过就回落旧
-  vanilla 管理页（过渡期并存，前端移植完成后删除）。
-"""
+"""本机 HTTP 接口。流式限制请求大小，业务校验和磁盘操作在线程池执行。"""
 
 import json
+import math
 import mimetypes
 
-from fastapi import Body, FastAPI, Query, Request
+from fastapi import Depends, FastAPI, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import components, config, overlay, paths, presets, profiles, registry, themes, widgets
+from . import __version__, components, config, overlay, paths, presets, profiles, registry, storage, telemetry, themes, widgets
 from .aida import controller
 from .sources import aida64, winapi
 
@@ -33,44 +20,83 @@ FRONTEND_DIST = paths.resource("frontend/dist")
 # text/plain，而 <script type="module"> 严格校验 MIME，错了模块直接拒载。
 mimetypes.add_type("text/javascript", ".js")
 
-MAX_BODY = 64 * 1024      # 版式配置远小于这个数，超了就是乱发
+MAX_BODY = 1024 * 1024
 
 
-def _bad_request(err: str):
-    return JSONResponse({"saved": False, "errors": [err]}, status_code=400)
+class InvalidBody(ValueError):
+    pass
+
+
+def _number(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("数值超出范围")
+    return number
 
 
 async def _json_body(request: Request):
-    """读 JSON body。返回 (数据, 错误响应)；错误时数据为 None。"""
-    length = int(request.headers.get("content-length") or 0)
-    if not 0 < length <= MAX_BODY:
-        return None, _bad_request(f"请求体大小非法（{length} 字节）")
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > MAX_BODY:
+            raise InvalidBody("请求体不能超过 1 MiB")
+        data.extend(chunk)
     try:
-        return json.loads(await request.body()), None
-    except ValueError as e:
-        return None, _bad_request(f"不是合法 JSON：{e}")
+        obj = json.loads(data, parse_constant=_number, parse_float=_number)
+        json.dumps(obj, ensure_ascii=False).encode("utf-8")
+    except (ValueError, RecursionError) as exc:
+        raise InvalidBody("JSON 格式、数值或嵌套深度不合法") from exc
+    if not isinstance(obj, dict):
+        raise InvalidBody("请求体必须是 JSON 对象")
+    return obj
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Now-Monitor", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Now-Monitor", docs_url=None, redoc_url=None, openapi_url=None,
+                  lifespan=telemetry.lifespan)
 
-    # ---------- 叠加层与数据端点 ----------
+    @app.exception_handler(InvalidBody)
+    async def invalid_body(request, exc):
+        return JSONResponse({"saved": False, "error": str(exc), "errors": [str(exc)]}, status_code=400)
+
+    @app.get("/api/health")
+    async def health():
+        return JSONResponse({"version": __version__, "sampling": app.state.monitor.latest is not None},
+                            headers={"X-Now-Monitor": "1"})
 
     @app.get("/")
     def overlay_page():
         return FileResponse(HTML_FILE, media_type="text/html; charset=utf-8")
 
     @app.get("/hw.json")
-    def hw_json():
-        return overlay.snapshot()
+    async def hw_json():
+        frame = app.state.monitor.latest
+        if frame is None:
+            return JSONResponse({"ok": False, "error": "采样失败，正在重试"}, status_code=503)
+        return frame
+
+    @app.get("/api/monitor")
+    async def monitor_data():
+        monitor = app.state.monitor
+        if monitor.latest is None:
+            return JSONResponse({"error": "采样失败，正在重试"}, status_code=503)
+        return {"hw": monitor.latest, "history": list(monitor.history)}
 
     @app.get("/overlay.json")
     def overlay_json():
-        return config.read()
+        with storage.lock:
+            return JSONResponse(config.read(), headers={"ETag": f'"{storage.revision(config.OVERLAY_FILE)}"'})
 
     @app.get("/metrics.json")
     def metrics_json():
         return registry.load()
+
+    @app.get("/api/runtime")
+    @storage.serialized
+    def runtime(preview: bool = False):
+        return {"metrics": registry.load()["metrics"], "themes": themes.THEMES,
+                "layout": None if preview else config.read(),
+                "layout_revision": storage.revision(config.OVERLAY_FILE),
+                "metrics_revision": storage.revision(registry.USER_METRICS_FILE)}
 
     @app.get("/api/widgets/meta")
     def widgets_meta():
@@ -82,6 +108,8 @@ def create_app() -> FastAPI:
         return {
             "order": order,
             "categories": [{"id": cid, "label": label} for cid, label in widgets.CATEGORIES],
+            "icons": widgets.ICON_NAMES,
+            "mapping_ops": widgets.MAPPING_OPS,
             "widgets": {
                 k: {
                     "label": v["label"],
@@ -91,6 +119,7 @@ def create_app() -> FastAPI:
                     "style_schema": v["style_schema"],
                     "props_schema": v.get("props_schema") or [],
                     "category": v["category"],
+                    "geom": v.get("geom") or widgets._geom(),
                 }
                 for k, v in widgets.WIDGETS.items()
             },
@@ -108,10 +137,7 @@ def create_app() -> FastAPI:
         return config.validate(config.read())
 
     @app.post("/api/layout-check")
-    async def layout_check_draft(request: Request):
-        cfg, err = await _json_body(request)
-        if err:
-            return err
+    def layout_check_draft(cfg: dict = Depends(_json_body)):
         try:
             return config.validate(cfg)
         except Exception as e:      # noqa: BLE001
@@ -119,26 +145,42 @@ def create_app() -> FastAPI:
                                  "ok": False}, status_code=500)
 
     @app.put("/api/config")
-    async def put_config(request: Request):
-        cfg, err = await _json_body(request)
-        if err:
-            return err
-        try:
-            saved, rep = config.save(cfg)
-        except Exception as e:      # noqa: BLE001
-            return JSONResponse({"saved": False, "errors": [f"服务端处理失败：{e}"]},
-                                status_code=500)
-        return JSONResponse({"saved": saved, **rep}, status_code=200 if saved else 400)
+    @storage.serialized
+    def put_config(request: Request, cfg: dict = Depends(_json_body)):
+        if conflict := _conflict(request):
+            return conflict
+        saved, rep = config.save(cfg)
+        return JSONResponse({"saved": saved, **rep, "revision": storage.revision(config.OVERLAY_FILE)},
+                            status_code=200 if saved else 400)
+
+    def _conflict(request):
+        expected = request.headers.get("if-match")
+        if expected and expected != f'"{storage.revision(config.OVERLAY_FILE)}"':
+            return JSONResponse({"saved": False, "restored": False,
+                                 "errors": ["已发布版式已变化，请重新载入，或先把草稿导出为模板"]},
+                                status_code=412)
+        return None
 
     @app.post("/api/config/rollback")
-    def rollback_config():
-        try:
-            ok, rep = config.rollback()
-        except Exception as e:      # noqa: BLE001
-            return JSONResponse({"restored": False, "errors": [f"回滚失败：{e}"]}, status_code=500)
+    @storage.serialized
+    def rollback_config(request: Request):
+        if conflict := _conflict(request):
+            return conflict
+        ok, rep = config.rollback()
         if not ok:
-            return JSONResponse({"restored": False, "errors": ["没有 .bak 可回滚"]}, status_code=409)
+            return JSONResponse({"restored": False, "errors": (rep or {}).get("errors", ["没有可回滚的备份"])},
+                                status_code=409)
         return {"restored": True, **rep}
+
+    @app.exception_handler(json.JSONDecodeError)
+    async def broken_file(request, exc):
+        error = "本地 JSON 文件格式错误，请检查配置或还原备份"
+        return JSONResponse({"saved": False, "errors": [error], "error": error}, status_code=500)
+
+    @app.exception_handler(OSError)
+    async def storage_failure(request, exc):
+        error = f"无法读写本地文件（{exc.strerror}）"
+        return JSONResponse({"saved": False, "errors": [error], "error": error}, status_code=500)
 
     # ---------- AIDA64 导出清单 ----------
 
@@ -172,11 +214,8 @@ def create_app() -> FastAPI:
         return {"presets": presets.list_all()}
 
     @app.post("/api/layout/presets")
-    async def layout_preset_add(request: Request):
+    def layout_preset_add(spec: dict = Depends(_json_body)):
         """把一份版式存为用户模板（编辑器"存为模板"和导入文件共用）。"""
-        spec, err = await _json_body(request)
-        if err:
-            return err
         try:
             entry, problem = presets.add(spec or {})
         except Exception as e:      # noqa: BLE001
@@ -203,10 +242,7 @@ def create_app() -> FastAPI:
         return {"components": components.list_all()}
 
     @app.post("/api/layout/components")
-    async def layout_component_add(request: Request):
-        spec, err = await _json_body(request)
-        if err:
-            return err
+    def layout_component_add(spec: dict = Depends(_json_body)):
         try:
             entry, problem = components.add(spec or {})
         except Exception as e:      # noqa: BLE001
@@ -232,11 +268,8 @@ def create_app() -> FastAPI:
         return profiles.list_all()
 
     @app.post("/api/profiles")
-    async def profiles_save(request: Request):
+    def profiles_save(body: dict = Depends(_json_body)):
         """把当前已发布版式另存为一个档位。"""
-        body, err = await _json_body(request)
-        if err:
-            return err
         try:
             entry, problem = profiles.save((body or {}).get("name"))
         except Exception as e:      # noqa: BLE001
@@ -246,11 +279,8 @@ def create_app() -> FastAPI:
         return {"saved": True, "entry": entry}
 
     @app.post("/api/profiles/activate")
-    async def profiles_activate(request: Request):
+    def profiles_activate(body: dict = Depends(_json_body)):
         """切换生效档位（写回 monitor.json，走校验/备份）。"""
-        body, err = await _json_body(request)
-        if err:
-            return err
         try:
             entry, problem = profiles.activate((body or {}).get("name"))
         except Exception as e:      # noqa: BLE001
@@ -280,10 +310,7 @@ def create_app() -> FastAPI:
             for sid in unknown]}
 
     @app.post("/api/metrics/custom")
-    async def metrics_custom(request: Request):
-        spec, err = await _json_body(request)
-        if err:
-            return err
+    def metrics_custom(spec: dict = Depends(_json_body)):
         sensors, _used = aida64.read_sensors()
         try:
             entry, problem = registry.save_custom(spec or {}, sensors=sensors)
@@ -294,8 +321,18 @@ def create_app() -> FastAPI:
         return {"saved": True, "entry": entry}
 
     @app.delete("/api/metrics/custom")
+    @storage.serialized
     def delete_metrics_custom(id: str = Query(...)):
         try:
+            entries = registry.load()["metrics"]
+            entry = next((m for m in entries if m.get("id") == id), None)
+            if entry:
+                from .refs import collect_refs
+                used = set(collect_refs(config.read()))
+                if id in used or entry.get("out") in used:
+                    return JSONResponse({"removed": False, "error": "请先从已发布版式中移除此指标"}, status_code=409)
+                if any(id in m.get("sum_of", []) for m in entries):
+                    return JSONResponse({"removed": False, "error": "其他派生指标仍依赖此指标"}, status_code=409)
             removed = registry.remove_custom(id)
         except Exception as e:      # noqa: BLE001
             return JSONResponse({"removed": False, "error": f"服务端处理失败：{e}"}, status_code=500)
@@ -306,7 +343,7 @@ def create_app() -> FastAPI:
     # ---------- 退出程序：windowed 打包没有控制台，停服务得有个正经入口 ----------
 
     @app.post("/api/app/shutdown")
-    def app_shutdown(request: Request, body: dict = Body(default={})):
+    def app_shutdown(request: Request, body: dict = Depends(_json_body)):
         if not (isinstance(body, dict) and body.get("confirm") is True):
             return {"quitting": False, "reason": "需要 confirm=true：这会停掉本机服务，OBS 叠加层会变空白"}
         server = getattr(request.app.state, "uvicorn_server", None)
@@ -322,9 +359,17 @@ def create_app() -> FastAPI:
     # 域名分别缓存）。带内容哈希的 /admin/assets/* 可长期缓存，唯独入口设 no-cache。
     # 叠加层页 "/" 同理：编辑器的预览 iframe 每次都要拿到最新版 monitor.html。
     @app.middleware("http")
-    async def no_cache_admin_html(request, call_next):
-        response = await call_next(request)
+    async def local_http_policy(request, call_next):
         p = request.url.path
+        if p.startswith("/api/") and request.method in {"PUT", "POST", "DELETE"}:
+            origin = request.headers.get("origin")
+            if origin and origin != f"{request.url.scheme}://{request.headers.get('host')}":
+                return JSONResponse({"error": "仅允许同源修改"}, status_code=403)
+        response = await call_next(request)
+        if p.startswith("/api/") or p.endswith(".json") or p == "/sensors":
+            response.headers["Cache-Control"] = "no-store"
+        if p == "/" or p.startswith("/admin"):
+            response.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
         if (p == "/" or p == "/admin" or p == "/admin/"
                 or p.startswith("/overlay/") or p.endswith(".html")):
             response.headers["Cache-Control"] = "no-cache"

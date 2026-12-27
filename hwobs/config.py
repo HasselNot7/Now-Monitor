@@ -9,9 +9,8 @@
 """
 
 import json
-import os
 
-from . import layout, paths
+from . import layout, paths, registry, storage
 from .aida import controller
 
 OVERLAY_FILE = paths.overlay_path("monitor")
@@ -30,28 +29,38 @@ def migrate(cfg):
     return out
 
 
-def read(path=OVERLAY_FILE):
+def read(path=None):
+    path = path or OVERLAY_FILE
     return migrate(json.loads(path.read_text(encoding="utf-8")))
 
 
 def _backup(path):
     bak = path.with_suffix(path.suffix + ".bak")
     if path.is_file():
-        bak.write_bytes(path.read_bytes())
+        storage.atomic_write(bak, path.read_bytes())
         return bak
     return None
 
 
-def validate(cfg, path=OVERLAY_FILE):
+def validate(cfg, path=None):
     """不写盘的预检：版式校验 + 导出预算。结构不合法时只报错误，不往下走。"""
+    path = path or OVERLAY_FILE
     cfg = migrate(cfg)
     problem = _sane(cfg)
     if problem:
         return {"errors": [problem], "warnings": [], "est_height": 0,
                 "canvas_w": None, "canvas_h": None, "referenced": [],
                 "needed_ids": [], "ok": False, "target": str(path)}
-    ids, plan = controller.propose(cfg)
-    rep = layout.check(cfg, plan=plan)
+    try:
+        ids, plan = controller.propose(cfg)
+        rep = layout.check(cfg, plan=plan)
+        if rep.get("unknown"):
+            # 只有补齐默认指标即可通过整份校验时，才允许编辑器自动注册。
+            rep["can_seed"] = layout.check(cfg, reg=registry.with_builtin(), plan=plan)["ok"]
+    except (TypeError, AttributeError, KeyError, IndexError, ValueError, OverflowError):
+        return {"ok": False, "errors": ["部件字段的类型或取值不合法，请检查导入的版式"], "warnings": [],
+                "referenced": [], "needed_ids": [], "widgets": len(cfg["widgets"]),
+                "canvas_w": cfg["canvas"]["w"], "canvas_h": cfg["canvas"]["h"], "est_height": 0}
     rep["needed_ids"] = ids
     rep["budget"] = {k: plan[k] for k in ("count", "usable", "worst_bytes",
                                           "typical_bytes", "fits", "truncated_at")}
@@ -68,6 +77,11 @@ def _sane(cfg):
         return "配置必须是 JSON 对象"
     if not isinstance(cfg.get("widgets"), list):
         return "widgets 必须是数组（可以是空的，去编辑器加部件或加载默认样式）"
+    if cfg.get("prompt") is not None and not isinstance(cfg["prompt"], dict):
+        return "prompt 必须是对象"
+    for index, widget in enumerate(cfg["widgets"], 1):
+        if not isinstance(widget, dict) or not isinstance(widget.get("type"), str):
+            return f"第 {index} 个部件必须是带 type 的对象"
     canvas = cfg.get("canvas")
     if not isinstance(canvas, dict):
         return "缺少 canvas 对象"
@@ -78,8 +92,10 @@ def _sane(cfg):
     return None
 
 
-def save(cfg, path=OVERLAY_FILE):
+@storage.serialized
+def save(cfg, path=None):
     """校验通过才写。返回 (是否写入, 校验报告)。入参可以是 v1，落盘一律 v2。"""
+    path = path or OVERLAY_FILE
     cfg = migrate(cfg)
     rep = validate(cfg, path)
     if rep["errors"]:
@@ -98,14 +114,12 @@ def save(cfg, path=OVERLAY_FILE):
             pass                               # 现存文件已损坏，照常覆盖修复
 
     bak = _backup(path)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)                    # 同卷原子替换
+    storage.atomic_write(path, text)
 
     back = read(path)
     if back != cfg:
         if bak:
-            path.write_text(bak.read_text(encoding="utf-8"), encoding="utf-8")
+            storage.atomic_write(path, bak.read_bytes())
         rep["errors"] = rep["errors"] + ["回读与写入内容不一致，已恢复备份"]
         return False, rep
 
@@ -113,15 +127,28 @@ def save(cfg, path=OVERLAY_FILE):
     return True, rep
 
 
-def rollback(path=OVERLAY_FILE):
+@storage.serialized
+def rollback(path=None):
     """从 .bak 恢复。返回 (是否恢复, 恢复后的校验报告)。"""
+    path = path or OVERLAY_FILE
     bak = path.with_suffix(path.suffix + ".bak")
     if not bak.is_file():
         return False, None
-    current = path.read_bytes() if path.is_file() else None
-    os.replace(bak, path)
-    cfg = read(path)
-    rep = validate(cfg)
+    try:
+        cfg = read(bak)
+    except (ValueError, RecursionError):
+        return False, {"errors": ["备份文件已损坏，当前版式未改动"]}
+    rep = validate(cfg, path)
+    if not rep["ok"]:
+        return False, rep
     rep["restored_from"] = str(bak)
-    rep["overwrote"] = current is not None
+    rep["overwrote"] = path.is_file()
+    # 先验证再替换，上一份发布版式保留为新的备份，允许撤销回滚。
+    backup_data = bak.read_bytes()
+    _backup(path)
+    try:
+        storage.write_json(path, cfg)
+    except OSError:
+        storage.atomic_write(bak, backup_data)
+        raise
     return True, rep

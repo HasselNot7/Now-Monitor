@@ -1,3 +1,4 @@
+import { percent } from '../core.js';
 // --- progress：单指标进度条，按指标量程定标（自由画布，可横可竖） -----------
 // orientation="v"（N2/D3-A）：长吃几何 h、粗吃几何 w —— 箱即条、所见即选框；
 // 横条的 height 属性（条粗）竖向下不参与。竖条 fill 贴底向上长。
@@ -35,12 +36,7 @@ export function makeProgress(w) {
     update() {
       const v = state.HW ? dig(state.HW, w.metric) : null;
       const mt = meta({ metric: w.metric });
-      let pct = 0;
-      if (v != null) {
-        const lo = (mt.range && mt.range[0]) || 0;
-        const hi = (mt.range && mt.range[1]) || 100;
-        pct = Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
-      }
+      const pct = percent(v, mt.range);
       if (vertical) fill.style.height = pct + '%';
       else fill.style.width = pct + '%';
       host.classList.toggle('high', isHigh(v, mt.warn));

@@ -1,14 +1,16 @@
+import { percent } from '../core.js';
 // --- cards：指标卡片网格 ------------------------------------------------
-import { el, text, dig, meta, group, isHigh, state, probe, sample, tail, HISTORY, SPARK_W, SUB_GAP } from '../core.js';
+import { chartPeak, el, text, dig, meta, group, isHigh, state, probe, sample, tail, HISTORY, SPARK_W, SUB_GAP } from '../core.js';
 
 export function makeCards(w) {
   const st = w.style || {};
   const brackets = st.brackets !== false;      // [ ] 装饰可关
   const sparkW = Math.max(40, Math.min(300, st.spark_w ?? SPARK_W));
   const sparkH = Math.max(10, Math.min(60, st.spark_h ?? 17));
-  const states = {};
+  const states = [];
   const grid = el('div', 'monitor-grid');
   grid.style.gridTemplateColumns = `repeat(${w.cols ?? 4}, minmax(0, 1fr))`;
+  grid.style.gridAutoRows = `minmax(${w.item_height ?? 66}px, auto)`;
   grid.style.gap = (w.gap ?? 32) + 'px';
   for (const c of w.items || []) {
     const card = el('div', 'metric-card');
@@ -36,17 +38,16 @@ export function makeCards(w) {
     card.appendChild(barRow);
     card.appendChild(el('div', 'metric-sub', [...(spark ? [spark] : []), subText]));
     grid.appendChild(card);
-    states[c.key] = { el: card, value, bar, subText, spark, sparkW,
+    states.push({ el: card, value, bar, subText, spark, sparkW,
                       barMetric: c.bar, barFull: c.bar_full,
-                      valueDef: c.value, subDef: c.sub, sparkMetric: c.spark };
+                      valueDef: c.value, subDef: c.sub, sparkMetric: c.spark });
   }
   document.body.appendChild(grid);
 
   return {
     host: grid,
     update() {
-      for (const key of Object.keys(states)) {
-        const c = states[key];
+      for (const c of states) {
         c.value.textContent = group(c.valueDef, false) || '--';
         c.subText.textContent = group(c.subDef, true) || '--';
 
@@ -54,7 +55,7 @@ export function makeCards(w) {
         const v = state.HW ? dig(state.HW, c.barMetric) : null;
         const max = c.barFull !== undefined ? c.barFull : (m.range ? m.range[1] : 100);
         const min = m.range ? m.range[0] : 0;
-        const pct = v == null ? 0 : Math.max(0, Math.min(100, (v - min) / (max - min) * 100));
+        const pct = percent(v,[min,max]);
         c.bar.style.width = pct + '%';
         c.bar.style.backgroundColor = isHigh(v, m.warn) ? 'var(--bar-high)' : 'var(--bar-fill)';
 
@@ -68,23 +69,21 @@ export function makeCards(w) {
         if (c.sparkMetric) {
           // 同一指标被多张卡引用时 sample() 保证一帧只补一个采样
           drawSpark(c.spark, tail(sample(c.sparkMetric, HISTORY), HISTORY),
-                    (state.byOut.get(c.sparkMetric) || {}).warn);
+                    state.byOut.get(c.sparkMetric));
         }
       }
     }
   };
 }
 
-function drawSpark(host, hist, warn) {
+function drawSpark(host, hist, metric) {
   if (host.children.length !== hist.length) {
     host.replaceChildren(...hist.map(() => document.createElement('i')));
   }
-  const seen = hist.filter(v => v != null);
-  // 按窗口内峰值定标，否则 20% 的负载只有 2px 高，看不出形状
-  const peak = Math.max(20, ...seen);
+  const peak = chartPeak(hist, metric);
   hist.forEach((v, i) => {
     const cell = host.children[i];
     cell.style.height = v == null ? '0%' : Math.max(2, v / peak * 100) + '%';
-    cell.style.backgroundColor = isHigh(v, warn) ? 'var(--bar-high)' : 'var(--bar-fill)';
+    cell.style.backgroundColor = isHigh(v, metric?.warn) ? 'var(--bar-high)' : 'var(--bar-fill)';
   });
 }

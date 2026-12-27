@@ -1,7 +1,7 @@
 {
   "name": "now-monitor-admin",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,8 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/poppins": "^5.3.0",
     "@heroui/accordion": "^2.2.26",
     "@heroui/alert": "^2.2.29",
     "@heroui/button": "^2.2.29",

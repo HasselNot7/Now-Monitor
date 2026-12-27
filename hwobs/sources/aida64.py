@@ -24,6 +24,7 @@ _k32.OpenFileMappingW.restype = ctypes.c_void_p
 _k32.OpenFileMappingW.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.LPCWSTR]
 _k32.MapViewOfFile.restype = ctypes.c_void_p
 _k32.MapViewOfFile.argtypes = [ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.DWORD, ctypes.c_size_t]
+_k32.CloseHandle.argtypes = [wintypes.HANDLE]
 _k32.UnmapViewOfFile.argtypes = [ctypes.c_void_p]
 
 

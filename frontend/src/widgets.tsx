@@ -7,13 +7,14 @@ import { api } from "./api";
 import { toast } from "./lib/toast";
 import type { AidaStatus, Profile } from "./types";
 import { Btn } from "./ui";
+import { useShared } from "./shared";
 
 /** 从 AIDA64 状态算出「哪里不对 + 怎么修」。文案接向导页的排障知识，分步列给用户。 */
 export function troubleshoot(st: AidaStatus | null): { title: string; steps: string[] }[] {
   if (!st) return [];
   const out: { title: string; steps: string[] }[] = [];
   if (st.error) {
-    out.push({ title: "读取状态出错", steps: [st.error, "点侧栏「刷新数据」重试；持续失败看 Now-Monitor.exe 控制台窗口"] });
+    out.push({ title: "读取状态出错", steps: [st.error, "在状态总览点击「刷新数据」重试"] });
     return out;
   }
   if (!st.running) {
@@ -36,8 +37,8 @@ export function troubleshoot(st: AidaStatus | null): { title: string; steps: str
     out.push({ title: "AIDA64 没有导出任何传感器", steps: ["AIDA64 菜单：工具 → 传感器窗口 → 在 SensorData 页勾选要导出的传感器", "勾选即写入共享内存，回到本页点「刷新数据」"] });
   }
   const net = st.windows_net_sampler;
-  if (net && !net.sampling) {
-    out.push({ title: "网卡实时采样未启动", steps: ["这不影响 AIDA64 已导出的网络传感器", `采样器状态：${net.error || "未运行"}`] });
+  if (net?.error) {
+    out.push({ title: "网卡实时采样异常", steps: ["这不影响 AIDA64 已导出的网络传感器", `采样器状态：${net.error || "未运行"}`] });
   }
   return out;
 }
@@ -91,14 +92,9 @@ export function TroubleshootModal({ status, isOpen, onClose }: {
 }
 
 const PREV_POS = "hwobs.preview.pos";
-const PREV_OPEN = "hwobs.preview.open";
-
-/** 悬浮实时预览窗：非编辑器页右下角常驻 iframe，按画布尺寸自动缩放、可拖动、可开关。
- * 读的是已发布版式（/），不是草稿 —— 保存后这里会跟着变。iframe 不吃点击，只作展示。 */
-export function LivePreview({ url, canvasW, canvasH }: {
-  url: string; canvasW: number; canvasH: number;
+export function LivePreview({ url, canvasW, canvasH, onClose }: {
+  url: string; canvasW: number; canvasH: number; onClose: () => void;
 }) {
-  const [open, setOpen] = useState(() => localStorage.getItem(PREV_OPEN) !== "0");
   const [pos, setPos] = useState(() => {
     try { return JSON.parse(localStorage.getItem(PREV_POS) || "null") as { x: number; y: number } | null; }
     catch { return null; }
@@ -106,16 +102,17 @@ export function LivePreview({ url, canvasW, canvasH }: {
   const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { localStorage.setItem(PREV_OPEN, open ? "1" : "0"); }, [open]);
+
   useEffect(() => { if (pos) localStorage.setItem(PREV_POS, JSON.stringify(pos)); }, [pos]);
 
   // 宽度固定 380，按画布真实比例缩放高度
-  const W = 380;
-  const scale = canvasW > 0 ? Math.min(1, W / canvasW) : 1;
-  const boxW = canvasW * scale;
+  const W = Math.min(380, window.innerWidth - 20);
+  const scale = canvasW > 0 ? Math.min(1, W / canvasW, (window.innerHeight - 80) / canvasH) : 1;
+  const boxW = W;
   const boxH = canvasH * scale;
 
   const onPointerDown = (e: React.PointerEvent) => {
+    if ((e.target as Element).closest("button")) return;
     const rect = boxRef.current?.getBoundingClientRect();
     if (!rect) return;
     dragRef.current = { sx: e.clientX, sy: e.clientY, ox: rect.left, oy: rect.top };
@@ -134,16 +131,8 @@ export function LivePreview({ url, canvasW, canvasH }: {
     ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" }
     : { right: 24, bottom: 24 };
 
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} title="打开实时预览"
-        className="fixed bottom-6 right-6 z-30 cursor-pointer rounded-full border border-white/10 bg-[#1a1a1d] px-4 py-2 text-sm font-medium text-default-500 shadow-lg transition-colors hover:border-primary/60 hover:text-foreground">
-        预览叠加层
-      </button>
-    );
-  }
   return (
-    <div ref={boxRef} style={style}
+    <div ref={boxRef} style={{...style, width:W}}
       className="fixed z-30 w-[380px] overflow-hidden rounded-xl border border-white/10 bg-[#1a1a1d] shadow-2xl"
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
       <div className="flex h-9 cursor-move items-center justify-between border-b border-white/[0.06] px-3 select-none">
@@ -151,7 +140,7 @@ export function LivePreview({ url, canvasW, canvasH }: {
           <span className="size-1.5 rounded-full bg-success shadow-[0_0_6px_var(--heroui-success)]" />
           实时预览 · {canvasW}×{canvasH}
         </span>
-        <button type="button" onClick={() => setOpen(false)} title="关闭预览"
+        <button type="button" onClick={onClose} title="关闭预览"
           className="grid size-5 place-items-center rounded text-default-500 transition-colors hover:bg-white/10 hover:text-foreground">
           <X size={13} />
         </button>
@@ -168,26 +157,30 @@ export function LivePreview({ url, canvasW, canvasH }: {
 /** 侧栏版式档位切换器：药丸列表，点非生效档即切换发布（OBS 实时变），
  * 「存为档位」快照当前已发布版式，hover 出 ✕ 删除。 */
 export function ProfileSwitcher({ onPublished }: { onPublished?: () => void }) {
+  const { hw } = useShared();
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [active, setActive] = useState<string | null>(null);
+
   const [saveOpen, setSaveOpen] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const load = () => api.profiles().then(d => { setProfiles(d.profiles); setActive(d.active); }).catch(() => {});
-  useEffect(() => { load(); }, []);
+  const load = () => api.profiles().then(d => { setProfiles(d.profiles);  }).catch(() => {});
+  useEffect(() => { load(); }, [hw?.layout_revision]);
 
   const activate = async (n: string) => {
-    if (n === active) return;
+    const profile = profiles.find(p => p.name === n);
+    if (profile?.active && !profile.modified) return;
+    if (profile?.modified && !confirm("恢复档位快照将替换已发布的改动，继续吗？")) return;
     setBusy(true);
     try {
       const rep = await api.activateProfile(n);
       if (rep.activated) {
-        toast.success(`已切到档位：${n}`, { description: "OBS 叠加层已更新，没变就点刷新缓存", timeout: 2500 });
+        toast.success(`已切到档位：${n}`, { description: "叠加层将自动更新，画布尺寸变更需同步修改 OBS", timeout: 2500 });
         load(); onPublished?.();
       } else {
         toast.danger("切换失败", { description: rep.error, timeout: 6000 });
       }
-    } finally { setBusy(false); }
+    } catch (e) { toast.danger("请求失败", {description: String(e)}); }
+    finally { setBusy(false); }
   };
 
   const save = async () => {
@@ -200,11 +193,13 @@ export function ProfileSwitcher({ onPublished }: { onPublished?: () => void }) {
       } else {
         toast.danger("存档位失败", { description: rep.error, timeout: 6000 });
       }
-    } finally { setBusy(false); }
+    } catch (e) { toast.danger("请求失败", {description: String(e)}); }
+    finally { setBusy(false); }
   };
 
   const del = async (n: string) => {
-    const rep = await api.removeProfile(n);
+    if (!confirm('删除档位「' + n + '」？已发布版式不受影响。')) return;
+    const rep = await api.removeProfile(n).catch(() => ({ removed: false, error: "无法连接服务" }));
     if (rep.removed) { toast.default(`已删除档位：${n}`); load(); }
     else toast.danger("删除失败", { description: rep.error, timeout: 6000 });
   };
@@ -220,10 +215,10 @@ export function ProfileSwitcher({ onPublished }: { onPublished?: () => void }) {
           <Plus size={12} /> 存为
         </button>
       </div>
-      {profiles.length === 0 ? null : (
+      {profiles.length === 0 ? <span className="text-xs text-color-desc">尚未保存档位</span> : (
         <div className="flex flex-wrap gap-1.5">
           {profiles.map(p => (
-            <span key={p.name} className="group relative">
+            <span key={p.name} className="group relative max-w-full break-all">
               <button type="button" disabled={busy} onClick={() => activate(p.name)}
                 title={p.active ? "当前生效档位" : `切换到「${p.name}」并发布到 OBS`}
                 className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150 ${

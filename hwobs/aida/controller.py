@@ -38,14 +38,10 @@ def _ps(command):
         return ""
 
 
-def _proc_path():
-    return ini.install_from_path(
-        _ps("Get-Process aida64 -ErrorAction SilentlyContinue | Select-Object -First 1 -Expand Path"))
-
-
-def _running():
-    out = _ps("Get-Process aida64 -ErrorAction SilentlyContinue | Measure-Object | Select -Expand Count")
-    return out.isdigit() and int(out) > 0
+def _process():
+    result = _ps("$p = Get-Process aida64 -ErrorAction SilentlyContinue | Select-Object -First 1; "
+                 "if ($p) { 'running'; $p.Path }").splitlines()
+    return bool(result), ini.install_from_path(result[1] if len(result) > 1 else "")
 
 
 def status():
@@ -61,7 +57,7 @@ def status():
         "error": None,
     }
     try:
-        install = _proc_path()
+        running, install = _process()
         sensors, used = aida64.read_sensors()
         cur = []
         ini_path = None
@@ -71,7 +67,7 @@ def status():
                 ini_path = cand
                 cur = ini.get_items(ini.load(cand))
         out.update({
-            "running": _running(),
+            "running": running or sensors is not None,
             "install": str(install) if install else None,
             "ini": str(ini_path) if ini_path else None,
             "exported_ids": cur,

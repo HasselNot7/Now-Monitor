@@ -5,7 +5,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233884ff%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%226.5%22%20y%3D%226.5%22%20width%3D%2211%22%20height%3D%2211%22%20rx%3D%222.6%22/%3E%3Cpath%20d%3D%22M9.5%206.5V3.6M12%206.5V3.6M14.5%206.5V3.6M9.5%2017.5v2.9M12%2017.5v2.9M14.5%2017.5v2.9M6.5%209.5H3.6M6.5%2012H3.6M6.5%2014.5H3.6M17.5%209.5h2.9M17.5%2012h2.9M17.5%2014.5h2.9%22/%3E%3Cpath%20d%3D%22M8.7%2012h1.3l1.1-2.4%201.7%204.7%201.1-2.3h1.5%22%20stroke-width%3D%221.7%22/%3E%3C/g%3E%3C/svg%3E">
   <title>Now Monitor</title>
   <style>
-    @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap");
+    @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("/admin/fonts/mono-400.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("/admin/fonts/mono-700.woff2") format("woff2"); font-display: swap; }
 
     :root {
       --console-font: "JetBrains Maple Mono", "JetBrains Mono", monospace;
@@ -62,6 +63,22 @@
     /* 只剩 Windows 自带指标：轻度提示，数字还在动，不能压太暗 */
     body.degraded { opacity: 0.75; }
 
+    /* G2 预览网格（编辑器专属）：画在预览文档自己里、z-index:-1 垫在所有部件之下 ——
+       看得见但不压字；以画布坐标系为准，编辑器 flex 压缩/Chrome 提层全免疫。
+       .grid-on 只由 main.js applyGrid 在 preview 消息通道里挂 —— OBS 模式永不渲染。
+       --grid-step/--grid-lw 由 applyGrid 按缩放写入（线宽 1/scale 补偿，屏幕恒 1px）。 */
+    body.grid-on::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(var(--grid-line, rgba(58, 63, 74, 0.14)) var(--grid-lw, 1px), transparent var(--grid-lw, 1px)),
+        linear-gradient(90deg, var(--grid-line, rgba(58, 63, 74, 0.14)) var(--grid-lw, 1px), transparent var(--grid-lw, 1px));
+      background-size: var(--grid-step, 40px) var(--grid-step, 40px);
+    }
+
     .prompt-line {
       font-size: 19px;
       font-weight: 700;
@@ -98,12 +115,31 @@
     body.free { display: block; }
     body.free > * { position: absolute; margin: 0; }
 
+    .free-clock, .free-range, .free-trend { line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .free-clock time { display:block; font-weight:700; }
+    .clock-date, .range-cell span { display:block; color:var(--label-color); font-size:13px; line-height:22px; }
+    .free-range { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; }
+    .range-cell + .range-cell { border-left:1px solid var(--bar-bg); }
+    .free-range strong, .trend-label { display:block; overflow:hidden; text-overflow:ellipsis; }
+    .free-trend { display:flex; flex-direction:column; gap:6px; }
+    .free-trend .trend-heading { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+    .trend-label { color:var(--label-color); font-size:15px; }
+    .free-trend .free-spark { flex:1; min-height:0; }
+    .free-trend strong.high, .free-range strong.high { color:var(--bar-high); }
+    .free-trend .tmiss, .free-range .tmiss { color:var(--subtext-color); }
+    .free-segments { display:flex; }
+    .free-segments i { flex:1; background:var(--bar-bg); border-radius:2px; transition:background-color var(--anim-ms) ease; }
+    .free-segments i.lit { background:var(--bar-fill); }
+    .free-segments.high i.lit { background:var(--bar-high); }
+    .free-segments.tmiss { opacity:.55; }
     .free-stat { font-weight: 700; white-space: nowrap; }
     .free-stat .tmiss { color: var(--subtext-color); }
     /* 原子件进度条直接复用卡片的 .progress-track/.progress-fill（动画与告警色同源）；
        圆角默认 4px 由工厂内联写死保底（卡片类的 2px 默认不动） */
     .free-progress.high .progress-fill { background: var(--bar-high); }
-    .free-html { line-height: 1.3; }
+    .free-html { line-height: 1.3; position:relative; }
+    .html-problem { position:absolute; inset:0; overflow:auto; padding:6px; font-size:12px;
+      color:#ffb5b5; background:#331f27; white-space:pre-wrap; overflow-wrap:anywhere; }
     .free-html .tmiss { color: var(--subtext-color); }
     .free-gauge { text-align: center; }
     .free-gauge svg { display: block; }
@@ -228,7 +264,7 @@
        多个原子件拼不出）。条/灯/状态图标三列直接复用 .progress-track / .free-light /
        .free-dynicon 的类与色键，这里只写骨架、字号与斑马纹，不新增任何颜色字面量。 */
     .free-table { display: flex; flex-direction: column; }
-    .free-table .table-row { display: grid; align-items: center; gap: 10px; }
+    .free-table .table-row { grid-column:1/-1; display: grid; align-items: center; gap: 10px; }
     .free-table .table-cell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
     .free-table .tc-value { white-space: pre-wrap; }        /* F3 的 \n 换行在格子里也成立 */
     .free-table .tc-light, .free-table .tc-icon { justify-self: center; }

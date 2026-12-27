@@ -1,0 +1,24 @@
+.metric-insert {display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.metric-insert label {color:#dde4ee;font-weight:550}
+.metric-insert .mi-trigger {height:28px;font-size:12px;background:var(--accent-soft);color:var(--accent-ink)}
+.mi-source,.mi-panel {border:1px solid #363e4b;border-radius:8px;width:100%;background:var(--raised);color:#e3e8f2}
+.mi-source {outline:none;padding:8px 10px;line-height:1.55;min-width:0;caret-color:var(--accent-ink)}
+.mi-source:focus,.mi-panel:focus-within {border-color:var(--accent-ink)}
+textarea.mi-source {min-height:116px;max-height:55vh;resize:vertical;background:#10141c;tab-size:2;font:12px/1.6 var(--mono);scrollbar-width:thin}
+.mi-help,.mi-footer {font-size:11.5px;color:#9fabbd}
+.mi-help kbd {font:11px var(--mono);color:var(--accent-ink);background:var(--accent-soft);padding:1px 4px;border-radius:4px}
+.mi-panel {overflow:hidden;background:#181d26}
+.mi-search,.mi-modes,.mi-list button {display:flex;align-items:center;gap:8px;padding:7px 10px}
+.mi-search {height:38px;color:var(--quiet);border-bottom:1px solid var(--stroke)}
+.mi-search input {width:100%;min-width:0;color:#eff3fa;background:transparent;outline:none}
+.mi-search button {display:flex;align-items:center;padding:3px}
+.mi-modes button {flex:1;height:26px;font-size:12px;background:var(--raised)}
+.mi-list {padding:4px;overflow:auto;max-height:min(235px,30vh);scrollbar-width:thin;overscroll-behavior:contain}
+.mi-list button {width:100%;text-align:left;border-radius:5px;justify-content:space-between;line-height:1.4}
+.mi-list button[data-current=true],.mi-list button:focus-visible {background:var(--accent-soft);color:var(--accent-ink)}
+.mi-list button:hover {background:var(--hover)}
+.mi-list span {min-width:0}
+.mi-list b,.mi-list code {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+.mi-list code,.mi-list small {font:11px/1.5 var(--mono);color:#a1aec1}
+.mi-list .studio-hint {text-align:center}
+.mi-footer {padding:7px 10px;border-top:1px solid var(--stroke);font-size:11px}

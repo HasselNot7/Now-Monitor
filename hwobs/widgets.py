@@ -125,7 +125,7 @@ CARD_STYLE = COMMON_STYLE + [
 
 def cards_height(w):
     items = w.get("items") or []
-    cols = max(1, _int_in(w, "cols", 4, 1, 12))
+    cols = max(1, _int_in(w, "cols", 4, 1, 32))
     ih = _int_in(w, "item_height", 66, 24, 400)
     rows = math.ceil(len(items) / cols) if items else 0
     gap = _int_in(w, "gap", 32, 0, 400)
@@ -143,10 +143,16 @@ def cards_validate(w, errors, warnings):
     elif items and len(items) % cols:
         warnings.append(f"有 {len(items)} 张卡片但 cols={cols}，"
                         f"最后一行不满 {cols - len(items) % cols} 张")
+    gap = w.get("gap", 32)
+    if type(gap) is not int or not 0 <= gap <= 400:
+        errors.append("卡片间距必须是 0~400 的整数")
     ih = w.get("item_height", 66)
     if not isinstance(ih, int) or not 24 <= ih <= 400:
         errors.append(f"item_height 必须是 24~400 的整数（现在是 {ih!r}）")
-    keys = [c.get("key") for c in items if isinstance(c, dict)]
+    if any(not isinstance(c, dict) or not isinstance(c.get("key"), str) or not c["key"] for c in items):
+        errors.append("每张卡片都需要非空的 key")
+        return
+    keys = [c["key"] for c in items]
     dup = sorted({k for k in keys if keys.count(k) > 1})
     if dup:
         errors.append(f"卡片 key 重复：{', '.join(map(str, dup))}（渲染按 key 索引，重复会互相覆盖）")
@@ -171,6 +177,9 @@ def chips_validate(w, errors, warnings):
     items = w.get("items")
     if not isinstance(items, list):
         errors.append("chips 的 items 必须是数组")
+    elif any(not isinstance(ref if isinstance(ref, str) else ref.get("metric") if isinstance(ref, dict) else None, str)
+             for ref in items):
+        errors.append("小指标行中的每项都需要指标路径")
     fit = w.get("fit", "none")
     if fit not in ("none", "shrink"):
         errors.append(f"fit 只支持 none / shrink（现在是 {fit!r}）")
@@ -195,6 +204,13 @@ def text_validate(w, errors, warnings):
 # --- stat / progress / html：自由画布部件 ------------------------------------
 # 只在 canvas.mode=free 下有意义（x/y 定位）；height() 仅在流式兜底用。
 
+STAT_PROPS = [
+    {"key": "metric", "label": "指标", "type": "metric"},
+    {"key": "label", "label": "名字（可空）", "type": "text"},
+    {"key": "size", "label": "字号 px", "type": "int", "min": 8, "max": 80, "default": 26},
+]
+
+
 def stat_height(w):
     return _line_h(_int_in(w, "size", 26, 8, 80))
 
@@ -212,6 +228,7 @@ PROGRESS_STYLE = COMMON_STYLE + [
 # N2（D3-A）：orientation="v" 竖条长吃几何 h、粗吃几何 w —— 箱即条、所见即选框，
 # 与 divider「横 w 竖 h」的长度惯例对齐；横条的 height 属性（条粗）竖向下不参与。
 PROGRESS_PROPS = [
+    {"key": "metric", "label": "指标", "type": "metric"},
     {"key": "orientation", "label": "方向", "type": "select",
      "options": ["h", "v"], "default": "h"},
 ]
@@ -251,6 +268,10 @@ GAUGE_STYLE = COMMON_STYLE + [
 
 # N2（D6）：arc="half" = 上半环 180°，直播指针仪表惯例朝上；虚线 9 点钟顺时针扫到 3 点钟。
 GAUGE_PROPS = [
+    {"key": "metric", "label": "指标", "type": "metric"},
+    {"key": "label", "label": "标签（圆环下小字，可空）", "type": "text"},
+    {"key": "size", "label": "大小 px", "type": "int", "min": 48, "max": 600, "default": 120},
+    {"key": "ring", "label": "环宽 px", "type": "int", "min": 2, "max": 40, "default": 10},
     {"key": "arc", "label": "弧形", "type": "select",
      "options": ["full", "half"], "default": "full"},
 ]
@@ -274,6 +295,12 @@ def gauge_validate(w, errors, warnings):
 
 # --- spark：独立迷你曲线（自由画布） ------------------------------------------
 # 画布面积图：默认 fill 填充曲线下方，fill=false 画纯线。颜色走 style.accent/high。
+
+SERIES_PROPS = [
+    {"key": "metric", "label": "指标", "type": "metric"},
+    {"key": "samples", "label": "采样秒数", "type": "int", "min": 10, "max": 300, "default": 30},
+]
+
 
 def spark_height(w):
     return _int_in(w, "h", 32, 12, 200)
@@ -443,6 +470,13 @@ def badge_validate(w, errors, warnings):
 # 单指标三态圆点：常态 --bar-fill、告警 --bar-high（isHigh 判定）、缺数据壳 CSS
 # .tmiss 灰点。颜色全在渲染端 CSS，这里零色键；blink 键位渲染端注释预留（D4-A）。
 
+LIGHT_PROPS = [
+    {"key": "metric", "label": "指标", "type": "metric"},
+    {"key": "label", "label": "名字（可空）", "type": "text"},
+    {"key": "size", "label": "灯径 px", "type": "int", "min": 6, "max": 64, "default": 12},
+]
+
+
 def light_height(w):
     s = _int_in(w, "size", 12, 6, 64)
     return max(s, _line_h(15)) if w.get("label") else s
@@ -587,7 +621,12 @@ TABLE_STYLE = COMMON_STYLE + [
 # cols 的 default 写**字面量**（不是常量名）：check-defaults 用 ast.literal_eval 读
 # props_schema 的 default 与 defaults 对账，Name 节点会让它直接抛错；两处字面量必须
 # 同值，脚本规则 2 把关。校验器不再抄第三份 —— 缺 cols 时现读 WIDGETS 的 defaults。
+LANGUAGE_PROP = {"key": "language", "label": "标签语言", "type": "select",
+                 "options": ["auto", "zh", "en"], "default": "auto"}
+
+
 TABLE_PROPS = [
+    LANGUAGE_PROP,
     {"key": "cols", "label": "列（点选追加到列尾 · ✕ 移除 · ↑↓ 调序）", "type": "multiselect",
      "choices": TABLE_KINDS, "default": ["label", "value", "bar"]},
     {"key": "head", "label": "表头行", "type": "bool", "default": True},
@@ -602,6 +641,8 @@ def table_height(w):
 
 
 def table_validate(w, errors, warnings):
+    if w.get("language", "auto") not in LANGUAGE_PROP["options"]:
+        errors.append("表头语言只能是 auto、zh 或 en")
     items = w.get("items")
     if items is None or not isinstance(items, list):
         errors.append(f"table 的 items 必须是数组（行 = 一格数据，现在是 {items!r}）")
@@ -692,13 +733,106 @@ def stackbar_validate(w, errors, warnings):
     _style_check(STACKBAR_STYLE, w.get("style"), errors, warnings)
 
 
+# geom 能力声明：编辑器几何面板与画布手柄的单一来源（消灭前端按 type 散落硬编码）。
+# - resize: "box"（八向改 w/h）| "square"（横+角等比改 size）| "x"（仅横向）| "none"（无手柄）
+# - stretch: True = 未写 w 时可拉通画布右缘
+# - show_w / show_h: True = 属性面板几何栏常显「宽」/「高」
+def _geom(resize="x", *, stretch=False, show_w=False, show_h=False):
+    return {"resize": resize, "stretch": stretch, "show_w": show_w, "show_h": show_h}
+
+
+CLOCK_PROPS = [
+    LANGUAGE_PROP,
+    {"key": "size", "label": "字号 px", "type": "int", "min": 10, "max": 120, "default": 32},
+    {"key": "seconds", "label": "显示秒", "type": "bool", "default": True},
+    {"key": "date", "label": "显示日期", "type": "bool", "default": True},
+    {"key": "hour12", "label": "12 小时制", "type": "bool", "default": False},
+]
+SEGMENT_PROPS = [
+    {"key": "metric", "label": "指标", "type": "metric"},
+    {"key": "count", "label": "分段数", "type": "int", "min": 3, "max": 64, "default": 20},
+    {"key": "gap", "label": "间隙 px", "type": "int", "min": 0, "max": 16, "default": 3},
+]
+TREND_PROPS = SERIES_PROPS + [
+    {"key": "label", "label": "标题", "type": "text"},
+    {"key": "size", "label": "数字字号", "type": "int", "min": 12, "max": 64, "default": 25},
+]
+RANGE_PROPS = [LANGUAGE_PROP] + SERIES_PROPS + [
+    {"key": "size", "label": "数字字号", "type": "int", "min": 10, "max": 48, "default": 18},
+]
+
+
+def _validate_fields(w, errors, warnings):
+    spec = WIDGETS[w["type"]]
+    for field in spec["props_schema"]:
+        key = field["key"]
+        value = w.get(key)
+        kind = field["type"]
+        if kind == "metric":
+            _metric(w, errors, w["type"])
+        elif key not in w:
+            continue
+        elif kind == "int" and (type(value) is not int or not field["min"] <= value <= field["max"]):
+            errors.append(f"{field['label']} 需要 {field['min']}~{field['max']} 的整数")
+        elif kind == "select" and value not in field["options"]:
+            errors.append(f"{field['label']} 选项无效")
+        elif kind == "bool" and type(value) is not bool:
+            errors.append(f"{field['label']} 需要布尔值")
+        elif kind == "text" and not isinstance(value, str):
+            errors.append(f"{field['label']} 需要文本")
+    _style_check(spec["style_schema"], w.get("style"), errors, warnings)
+
+
 WIDGETS = {
+    "clock": {
+        "label": "数字时钟", "icon": "clock", "category": "data",
+        "summary": "本地时间、日期，支持秒和 12 小时制",
+        "geom": _geom("x", show_w=True),
+        "defaults": {"w": 216, "size": 32, "seconds": True, "date": True, "hour12": False},
+        "style_schema": COMMON_STYLE, "props_schema": CLOCK_PROPS,
+        "height": lambda w: _line_h(_int_in(w, "size", 32, 10, 120)) + (22 if w.get("date", True) else 0),
+        "validate": _validate_fields,
+    },
+    "segments": {
+        "label": "分段仪表", "icon": "blocks-meter", "category": "chart",
+        "summary": "按指标量程逐格点亮，达到告警阈值时变色",
+        "geom": _geom("box", show_w=True, show_h=True),
+        "defaults": {"w": 240, "h": 18, "count": 20, "gap": 3},
+        "style_schema": COMMON_STYLE + [_style_field("track", "轨道颜色", "color")],
+        "props_schema": SEGMENT_PROPS,
+        "height": lambda w: _int_in(w, "h", 18, 1, 8192),
+        "validate": _validate_fields,
+    },
+    "trend": {
+        "label": "趋势卡片", "icon": "trend", "category": "chart",
+        "summary": "单个指标的标题、实时数值和滚动曲线",
+        "geom": _geom("box", show_w=True, show_h=True),
+        "defaults": {"w": 260, "h": 118, "samples": 30, "size": 25},
+        "style_schema": COMMON_STYLE, "props_schema": TREND_PROPS,
+        "height": lambda w: _int_in(w, "h", 118, 1, 8192),
+        "validate": _validate_fields,
+    },
+    "range": {
+        "label": "区间统计", "icon": "range", "category": "data",
+        "summary": "最近一段时间的最低值、平均值、最高值，自动忽略缺失读数",
+        "geom": _geom("x", show_w=True),
+        "defaults": {"w": 300, "samples": 30, "size": 18},
+        "style_schema": COMMON_STYLE, "props_schema": RANGE_PROPS,
+        "height": lambda w: _line_h(_int_in(w, "size", 18, 10, 48)) + 22,
+        "validate": _validate_fields,
+    },
     "cards": {
         "label": "指标卡片", "icon": "layout-grid",
         "summary": "指标卡片网格：标题 + 进度条 + 次要行 + 迷你曲线",
         "category": "classic",
+        "geom": _geom("x", stretch=True),
         "defaults": {"cols": 4, "gap": 32, "item_height": 66},
         "style_schema": CARD_STYLE,
+        "props_schema": [
+            {"key": "cols", "label": "列数", "type": "int", "min": 1, "max": 32, "default": 4},
+            {"key": "gap", "label": "卡片间距 px", "type": "int", "min": 0, "max": 400, "default": 32},
+            {"key": "item_height", "label": "卡片最小高度 px", "type": "int", "min": 24, "max": 400, "default": 66},
+        ],
         "height": cards_height,
         "validate": cards_validate,
     },
@@ -706,6 +840,7 @@ WIDGETS = {
         "label": "小指标行", "icon": "rows-3",
         "summary": "底部小指标行：一行紧凑的 名称+值",
         "category": "classic",
+        "geom": _geom("x", stretch=True),
         "defaults": {"font": 15, "margin_top": 10, "fit": "shrink"},
         "style_schema": CHIPS_STYLE,
         "height": chips_height,
@@ -715,6 +850,7 @@ WIDGETS = {
         "label": "自定义文字", "icon": "type",
         "summary": "自定义文本行，正文用 {cpu.usage} 这类占位符插入指标值",
         "category": "data",
+        "geom": _geom("x", stretch=True),
         "defaults": {"size": 19, "margin_top": 0},
         "style_schema": COMMON_STYLE,
         "height": text_height,
@@ -724,8 +860,10 @@ WIDGETS = {
         "label": "大数字", "icon": "hash",
         "summary": "自由画布：单指标大数字，可带名字",
         "category": "data",
+        "geom": _geom("x", show_w=True),
         "defaults": {"size": 26},
         "style_schema": COMMON_STYLE,
+        "props_schema": STAT_PROPS,
         "height": stat_height,
         "validate": stat_validate,
     },
@@ -733,6 +871,7 @@ WIDGETS = {
         "label": "进度条", "icon": "equal",
         "summary": "自由画布：单指标进度条（按指标量程定标，可横可竖）",
         "category": "chart",
+        "geom": _geom("box", show_w=True),
         "defaults": {"w": 260, "height": 10, "orientation": "h"},
         "style_schema": PROGRESS_STYLE,
         "props_schema": PROGRESS_PROPS,
@@ -743,6 +882,7 @@ WIDGETS = {
         "label": "圆环仪表", "icon": "circle-dashed",
         "summary": "环形仪表：单指标圆环，按指标量程定标，可带标签",
         "category": "chart",
+        "geom": _geom("square"),
         "defaults": {"size": 120, "ring": 10, "arc": "full"},
         "style_schema": GAUGE_STYLE,
         "props_schema": GAUGE_PROPS,
@@ -753,6 +893,7 @@ WIDGETS = {
         "label": "自定义 HTML", "icon": "code",
         "summary": "自由画布：自定义 HTML 片段，带 <script> 的动态片段走 HWOB API",
         "category": "advanced",
+        "geom": _geom("box", show_w=True, show_h=True),
         "defaults": {"w": 300, "h": 60},
         "style_schema": COMMON_STYLE,
         "height": html_height,
@@ -762,8 +903,10 @@ WIDGETS = {
         "label": "迷你曲线", "icon": "activity",
         "summary": "自由画布：单指标迷你曲线（面积图，按窗口内峰值定标）",
         "category": "chart",
+        "geom": _geom("box", show_w=True, show_h=True),
         "defaults": {"w": 120, "h": 32, "samples": 30},
         "style_schema": SPARK_STYLE,
+        "props_schema": SERIES_PROPS,
         "height": spark_height,
         "validate": spark_validate,
     },
@@ -771,8 +914,10 @@ WIDGETS = {
         "label": "柱状条", "icon": "chart-bar",
         "summary": "自由画布：单指标柱状直方图（卡片内嵌曲线的独立形态）",
         "category": "chart",
+        "geom": _geom("box", show_w=True, show_h=True),
         "defaults": {"w": 120, "h": 32, "samples": 30},
         "style_schema": COMMON_STYLE,
+        "props_schema": SERIES_PROPS,
         "height": bars_height,
         "validate": bars_validate,
     },
@@ -780,6 +925,7 @@ WIDGETS = {
         "label": "堆叠条", "icon": "align-justify",
         "summary": "自由画布：一组指标按值占比横排分段（缺数段按 0，全缺整条置灰）",
         "category": "chart",
+        "geom": _geom("x"),
         "defaults": {"w": 260, "height": 12},
         "style_schema": STACKBAR_STYLE,
         "height": stackbar_height,
@@ -789,6 +935,7 @@ WIDGETS = {
         "label": "数值组", "icon": "sigma",
         "summary": "自由画布：一组数值（可带名字/分隔符）—— 卡片数字行与 chips 的原子形态",
         "category": "data",
+        "geom": _geom("x"),
         "defaults": {"size": 19},
         "style_schema": COMMON_STYLE,
         "height": value_height,
@@ -798,6 +945,7 @@ WIDGETS = {
         "label": "背景面板", "icon": "square",
         "summary": "自由画布：纯底色矩形，垫在其他部件后面，自己拼卡片",
         "category": "layout",
+        "geom": _geom("box", show_w=True, show_h=True),
         "defaults": {"w": 200, "h": 100},
         "style_schema": PANEL_STYLE,
         "height": panel_height,
@@ -807,6 +955,7 @@ WIDGETS = {
         "label": "图标", "icon": "star",
         "summary": "内置线性图标（cpu/温度/电量/网速…），颜色随外观文字色",
         "category": "layout",
+        "geom": _geom("none"),
         "defaults": {"name": "cpu", "size": 24},
         "style_schema": COMMON_STYLE,
         "props_schema": ICON_PROPS,
@@ -817,6 +966,7 @@ WIDGETS = {
         "label": "图片", "icon": "image",
         "summary": "URL 图片，cover / contain / fill 适应，圆角描边走外观",
         "category": "layout",
+        "geom": _geom("box", show_w=True, show_h=True),
         "defaults": {"w": 200, "h": 150},
         "style_schema": COMMON_STYLE,
         "props_schema": IMAGE_PROPS,
@@ -827,6 +977,7 @@ WIDGETS = {
         "label": "分隔线", "icon": "minus",
         "summary": "横 / 竖分隔线，粗细与颜色可调（线条颜色走外观「次要」）",
         "category": "layout",
+        "geom": _geom("box", show_w=True, show_h=True),
         "defaults": {"w": 200, "thickness": 2},
         "style_schema": COMMON_STYLE,
         "props_schema": DIVIDER_PROPS,
@@ -837,6 +988,7 @@ WIDGETS = {
         "label": "徽章", "icon": "tag",
         "summary": "药丸底文字，支持 {路径} 插值（底色/描边走外观底色）",
         "category": "data",
+        "geom": _geom("x"),
         "defaults": {"size": 15, "text": "{time}"},
         "style_schema": COMMON_STYLE,
         "props_schema": BADGE_PROPS,
@@ -847,8 +999,10 @@ WIDGETS = {
         "label": "状态灯", "icon": "lightbulb",
         "summary": "状态灯：单指标正常/告警/缺数据三色圆点，可带名字",
         "category": "data",
+        "geom": _geom("x"),
         "defaults": {"size": 12},
         "style_schema": COMMON_STYLE,
+        "props_schema": LIGHT_PROPS,
         "height": light_height,
         "validate": light_validate,
     },
@@ -856,6 +1010,7 @@ WIDGETS = {
         "label": "动态图标", "icon": "toggle-right",
         "summary": "动态图标：按数值切图标（映射行自上而下首个命中生效），可配兜底与缺数据图标",
         "category": "data",
+        "geom": _geom("x"),
         "defaults": {"size": 24, "default_icon": "pulse"},
         "style_schema": DYNICON_STYLE,
         "props_schema": DYNICON_PROPS,
@@ -866,6 +1021,7 @@ WIDGETS = {
         "label": "表格", "icon": "table",
         "summary": "表格：行=指标（名字/数值/条/状态灯/条件图标五种列任选并排序），列跨行对齐",
         "category": "data",
+        "geom": _geom("x", stretch=True),
         "defaults": {"cols": ["label", "value", "bar"], "head": True, "row_h": 26},
         "style_schema": TABLE_STYLE,
         "props_schema": TABLE_PROPS,
@@ -877,7 +1033,7 @@ WIDGETS = {
 
 # 「添加部件」菜单：节顺序与节名在 CATEGORIES（SSOT），归节看各登记的 category；
 # MENU_ORDER 只决定同一节内谁先谁后（组内排序），登记顺序本身不承载语义。
-MENU_ORDER = ["stat", "value", "progress", "gauge", "spark", "bars", "stackbar", "html", "icon",
+MENU_ORDER = ["stat", "value", "clock", "range", "trend", "segments", "progress", "gauge", "spark", "bars", "stackbar", "html", "icon",
               "image", "divider", "badge", "light", "dynicon", "table", "cards", "chips", "text",
               "panel"]
 

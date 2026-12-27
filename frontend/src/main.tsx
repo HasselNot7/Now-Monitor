@@ -4,15 +4,14 @@ import { HashRouter } from "react-router-dom";
 import App from "./App";
 import { Provider } from "./Provider";
 import { EnvProvider } from "./contexts/EnvContext";
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/500.css";
-import "@fontsource/poppins/600.css";
-import "@fontsource/poppins/700.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
-import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/noto-sans-sc/index.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
+import "@fontsource/jetbrains-mono/latin-600.css";
 import "overlayscrollbars/overlayscrollbars.css";
 import "./index.css";
+import "./workspace.css";
 
 // HashRouter 而不是 NP 的 BrowserRouter：我们把 dist 挂在 FastAPI 的 /admin 下，
 // 静态文件服务没有 SPA fallback，#/ 路由不需要服务端配合。

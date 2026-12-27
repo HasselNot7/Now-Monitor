@@ -21,10 +21,9 @@
 """
 
 import json
-import os
 import re
 
-from .. import paths
+from .. import paths, storage
 from ..calibrate import read_profile   # 单向依赖：calibrate 不认识 registry，无循环
 from ..metrics import DISK_RX, TO_MBS, TO_MBPS, num, pick
 
@@ -47,7 +46,11 @@ def _valid(entry):
 
 
 def _build(user_path):
-    data = _read_user(user_path)
+    try:
+        data = _read_user(user_path)
+    except ValueError:
+        # 保留坏文件，管理页仍可启动。显式写操作继续报错，避免静默覆盖。
+        return {**_skeleton(), "error": "metrics.user.json 格式损坏，请修复后重启"}
     # 旧版迁移：有用户文件但没有预设标记 -> 自动补内置集并打标记（见模块 docstring）。
     # 新装机没有这个文件，从空白开始，一切交给用户注册。
     if user_path.is_file() and not data.get("preset_seeded"):
@@ -59,6 +62,7 @@ def _build(user_path):
     return reg
 
 
+@storage.serialized
 def load(path=REGISTRY_FILE, user_path=None):
     """显式传 user_path（测试/工具）时绕过缓存现算；默认路径走单例缓存。"""
     user_path = USER_METRICS_FILE if user_path is None else paths.Path(user_path)
@@ -70,6 +74,7 @@ def load(path=REGISTRY_FILE, user_path=None):
     return _build(user_path)
 
 
+@storage.serialized
 def reload_():
     global _CACHED
     _CACHED = None
@@ -79,20 +84,15 @@ def reload_():
 def _read_user(user_path):
     user_path = paths.Path(user_path)
     if user_path.is_file():
-        try:
-            return json.loads(user_path.read_text(encoding="utf-8"))
-        except (ValueError, OSError):
-            pass
-    return {"version": 1, "metrics": []}
+        data = json.loads(user_path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("metrics"), list):
+            raise ValueError("指标文件格式错误")
+        return data
+    return {"version": 1, "metrics": [], "preset_seeded": True}
 
 
 def _write_user(data, user_path):
-    user_path = paths.Path(user_path)
-    user_path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    tmp = user_path.with_suffix(".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, user_path)
+    storage.write_json(paths.Path(user_path), data)
 
 
 def _append_builtin(data):
@@ -111,6 +111,14 @@ def _append_builtin(data):
     return added
 
 
+def with_builtin():
+    """用副本预检模板依赖，保留用户已有的同名指标。"""
+    data = {"metrics": list(load()["metrics"])}
+    _append_builtin(data)
+    return data
+
+
+@storage.serialized
 def seed_builtin(user_path=None):
     """一键注册内置指标集。幂等：已有的 id 原样保留。返回本次新增的 id 列表。"""
     user_path = USER_METRICS_FILE if user_path is None else paths.Path(user_path)
@@ -123,6 +131,7 @@ def seed_builtin(user_path=None):
     return added
 
 
+@storage.serialized
 def save_custom(spec, sensors=None, user_path=None, reg=None):
     """把"未知传感器"注册成用户指标。返回 (条目, None) 或 (None, 错误说明)。
 
@@ -134,7 +143,7 @@ def save_custom(spec, sensors=None, user_path=None, reg=None):
     unit = str(spec.get("unit") or "").strip()
     try:
         digits = int(spec.get("digits", 0))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         digits = -1
     if not re.fullmatch(r"[A-Za-z0-9]{3,24}", sid):
         return None, f"传感器 ID 不合法：{sid!r}"
@@ -167,6 +176,7 @@ def save_custom(spec, sensors=None, user_path=None, reg=None):
     return entry, None
 
 
+@storage.serialized
 def remove_custom(metric_id, user_path=None):
     """删除一个指标（自定义的、预设搬来的都一样）。删掉后它的传感器回到未知池。"""
     user_path = USER_METRICS_FILE if user_path is None else paths.Path(user_path)

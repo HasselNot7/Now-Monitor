@@ -25,7 +25,7 @@ export const state = {
   HW: null,
   byOut: new Map(),   // 输出路径 -> 注册表条目
   instances: [],
-  tickSeq: 0,         // 每次 render() 自增：一条曲线被多张卡引用时，一帧只补一个采样
+  tickSeq: 0,         // 每次实际采样自增：一条曲线被多张卡引用时，一帧只补一个采样
   // 预览模式（/?preview=1，只有管理页会用）：布局不从 overlay.json 读，
   // 由父页面 postMessage 推送草稿，改一下推一次 —— OBS 里不带这个参数，不受影响。
   PREVIEW: new URLSearchParams(location.search).has('preview'),
@@ -43,6 +43,13 @@ probe.style.cssText =
 // （sampled !== tickSeq 判据），容量取所有消费者声明的最大 cap；
 // 消费方（cards 内嵌曲线 / spark / bars / HWOB.history）各自 tail 末尾 N 个。
 const sampler = new Map();
+
+// 只用于独立的模板缩略图文档。示例曲线不会进入预览、OBS 或采样接口。
+export function seedThumbnail(history) {
+  for (const [path, buf] of Object.entries(history)) {
+    sampler.set(path, {buf, cap:buf.length, sampled:state.tickSeq});
+  }
+}
 export function sample(path, cap) {
   let s = sampler.get(path);
   if (!s) { s = { buf: [], cap: 0, sampled: 0 }; sampler.set(path, s); }
@@ -55,6 +62,11 @@ export function sample(path, cap) {
   return s.buf;
 }
 export const tail = (buf, n) => (buf.length > n ? buf.slice(buf.length - n) : buf);
+
+// 百分比保留 20% 的最低量程。网速等小数读数按实际峰值绘制。
+export function chartPeak(values, metric) {
+  return Math.max(metric?.unit === '%' ? 20 : 0, ...values.filter(Number.isFinite)) || 1;
+}
 
 // --- canvas 部件的帧间缓动（spark / bars 共用） ------------------------------
 // 时长与壳 CSS 的 --anim-ms（monitor.html :root）同源口径：400ms，改必同改。
@@ -103,7 +115,7 @@ export function makeTween(key) {
   };
 }
 
-export const dig = (obj, path) => path.split('.').reduce((n, k) => (n == null ? null : n[k]), obj);
+export const dig = (obj, path) => typeof path === 'string' && path ? path.split('.').reduce((n, k) => (n == null ? null : n[k]), obj) : null;
 export const asRef = r => (typeof r === 'string' ? { metric: r } : r);
 
 export function meta(r) {
@@ -120,7 +132,7 @@ export function meta(r) {
 
 // 单位前加空格，% 除外：40 °C / 54.3 W / 38%
 export function txt(v, mt) {
-  if (v == null) return '--';
+  if (!Number.isFinite(v)) return '--';
   const s = (v / mt.divide).toFixed(mt.digits);
   return mt.unit == null ? s : (mt.unit === '%' ? s + '%' : s + ' ' + mt.unit);
 }
@@ -170,6 +182,12 @@ export function group(def, showLabel) {
   return kept.length ? kept.join(def.sep || ' · ') : null;
 }
 
+export function percent(v, range) {
+  const low = range?.[0] ?? 0, high = range?.[1] ?? 100;
+  if (!Number.isFinite(v) || !(high > low)) return 0;
+  return Math.max(0, Math.min(100, (v - low) / (high - low) * 100));
+}
+
 export function isHigh(v, warn) {
   if (v == null || !warn) return false;
   return warn.op === '<=' ? v <= warn.value : v >= warn.value;
@@ -202,6 +220,8 @@ export const THEME_VARS = {
 };
 
 export function applyTheme(theme) {
+  // 同一文档会反复载入不同版式，局部色板中未覆盖的项必须回退到 CSS 默认。
+  for (const name of Object.values(THEME_VARS)) document.body.style.removeProperty(name);
   let vars = null;
   if (theme && typeof theme === 'object') vars = theme;
   else if (typeof theme === 'string' && state.THEME_TABLE[theme]) vars = state.THEME_TABLE[theme].vars;
@@ -214,11 +234,13 @@ export function applyTheme(theme) {
 
 // #rrggbb + 独立透明度（0~100）→ rgba；其余颜色写法原样透出
 export function withAlpha(color, alphaPct) {
-  const m = /^#([0-9a-fA-F]{6})$/.exec(color || '');
+  const raw = String(color || '').slice(1);
+  const hex = raw.length <= 4 ? [...raw].map(c => c + c).join('') : raw;
   const a = Math.max(0, Math.min(100, alphaPct == null ? 100 : alphaPct)) / 100;
-  if (!m || a >= 1) return color;
-  const n = parseInt(m[1], 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a.toFixed(3)})`;
+  if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex) || a >= 1) return color;
+  const n = parseInt(hex.slice(0,6), 16);
+  const opacity = hex.length === 8 ? a * parseInt(hex.slice(6),16) / 255 : a;
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${opacity.toFixed(3)})`;
 }
 
 // 组件级 style（hwobs/widgets.py 的 style_schema 是它的契约）：颜色键重定义
@@ -227,7 +249,7 @@ export function applyStyle(host, w) {
   const st = w && w.style;
   if (!st || typeof st !== 'object') return;
   const set = (name, v) => host.style.setProperty(name, v);
-  if (typeof st.color === 'string' && st.color) set('--text-color', st.color);
+  if (typeof st.color === 'string' && st.color) { set('--text-color', st.color); host.style.color = st.color; }
   // "名字/标签色"一个键同时管卡片标题与 chips 名字（两处原本是两个变量）
   if (typeof st.label === 'string' && st.label) { set('--label-color', st.label); set('--chip-label', st.label); }
   if (typeof st.accent === 'string' && st.accent) set('--bar-fill', st.accent);
@@ -242,7 +264,7 @@ export function applyStyle(host, w) {
   const bg = st.bg;
   if (bg && typeof bg === 'object' && typeof bg.color === 'string' && bg.color) {
     host.style.backgroundColor = withAlpha(bg.color, bg.alpha);
-    if (Number.isFinite(bg.radius)) host.style.borderRadius = Math.max(0, bg.radius) + 'px';
+    host.style.borderRadius = Math.max(0, bg.radius ?? 12) + 'px';
     if (Number.isFinite(bg.padding) && bg.padding > 0) host.style.padding = bg.padding + 'px';
     if (Number.isFinite(bg.border) && bg.border > 0) {
       host.style.border = bg.border + 'px solid ' +
@@ -279,8 +301,14 @@ export function compileParts(src) {
 }
 
 export function partsToNodes(parts) {
-  return parts.map(p => {
-    if (p.lit !== undefined) return text(p.lit);
+  return parts.map((p, i) => {
+    if (p.lit !== undefined) {
+      // 旧版默认文本在占位符后还写了一个百分号。
+      const prev = parts[i - 1]?.ref;
+      if (prev && p.lit.startsWith('%') && meta({metric:prev}).unit === '%' &&
+          Number.isFinite(dig(state.HW,prev))) return text(p.lit.slice(1));
+      return text(p.lit);
+    }
     if (PSEUDO_REFS[p.ref]) {
       const pseudo = el('span', 'tv');
       pseudo.textContent = PSEUDO_REFS[p.ref]();

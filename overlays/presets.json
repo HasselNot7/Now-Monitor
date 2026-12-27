@@ -1,0 +1,860 @@
+{
+  "presets": [
+    {
+      "id": "strip",
+      "name": "实况底栏",
+      "desc": "处理器、显卡、内存和下载速率，附最近 30 秒曲线。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1120,
+          "h": 132,
+          "mode": "free",
+          "theme": {
+            "bg": "#141820",
+            "text": "#f2f5f8",
+            "bar_bg": "#303845",
+            "label": "#b2bfd4"
+          }
+        },
+        "widgets": [
+          {
+            "type": "text",
+            "x": 20,
+            "y": 18,
+            "text": "CPU",
+            "size": 17,
+            "w": 240,
+            "group": "g1"
+          },
+          {
+            "type": "stat",
+            "x": 20,
+            "y": 45,
+            "metric": "cpu.usage",
+            "size": 26,
+            "group": "g1"
+          },
+          {
+            "type": "spark",
+            "x": 20,
+            "y": 87,
+            "metric": "cpu.usage",
+            "w": 245,
+            "h": 26,
+            "style": {
+              "accent": "#62e3c1"
+            },
+            "group": "g1"
+          },
+          {
+            "type": "text",
+            "x": 290,
+            "y": 18,
+            "text": "GPU",
+            "size": 17,
+            "w": 240,
+            "group": "g2"
+          },
+          {
+            "type": "stat",
+            "x": 290,
+            "y": 45,
+            "metric": "gpu.usage",
+            "size": 26,
+            "group": "g2"
+          },
+          {
+            "type": "spark",
+            "x": 290,
+            "y": 87,
+            "metric": "gpu.usage",
+            "w": 245,
+            "h": 26,
+            "style": {
+              "accent": "#ab94ff"
+            },
+            "group": "g2"
+          },
+          {
+            "type": "text",
+            "x": 560,
+            "y": 18,
+            "text": "RAM",
+            "size": 17,
+            "w": 240,
+            "group": "g3"
+          },
+          {
+            "type": "stat",
+            "x": 560,
+            "y": 45,
+            "metric": "ram.pct",
+            "size": 26,
+            "group": "g3"
+          },
+          {
+            "type": "spark",
+            "x": 560,
+            "y": 87,
+            "metric": "ram.pct",
+            "w": 245,
+            "h": 26,
+            "style": {
+              "accent": "#67b6ff"
+            },
+            "group": "g3"
+          },
+          {
+            "type": "text",
+            "x": 830,
+            "y": 18,
+            "text": "NET",
+            "size": 17,
+            "w": 240,
+            "group": "g4"
+          },
+          {
+            "type": "stat",
+            "x": 830,
+            "y": 45,
+            "metric": "net.down_mbps",
+            "size": 18,
+            "group": "g4"
+          },
+          {
+            "type": "spark",
+            "x": 830,
+            "y": 87,
+            "metric": "net.down_mbps",
+            "w": 245,
+            "h": 26,
+            "style": {
+              "accent": "#f4ae68"
+            },
+            "group": "g4"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM",
+          "g4": "网络下载"
+        }
+      }
+    },
+    {
+      "id": "sidebar",
+      "name": "紧凑侧栏",
+      "desc": "处理器、显卡、内存和下载速率，附最近 30 秒曲线。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 312,
+          "h": 348,
+          "mode": "free",
+          "theme": {
+            "bg": "#141820",
+            "text": "#f2f5f8",
+            "bar_bg": "#303845",
+            "label": "#b2bfd4"
+          }
+        },
+        "widgets": [
+          {
+            "type": "stat",
+            "x": 20,
+            "y": 16,
+            "metric": "cpu.usage",
+            "label": "CPU",
+            "size": 21,
+            "group": "g1"
+          },
+          {
+            "type": "spark",
+            "x": 20,
+            "y": 51,
+            "metric": "cpu.usage",
+            "w": 272,
+            "h": 26,
+            "style": {
+              "accent": "#62e3c1"
+            },
+            "group": "g1"
+          },
+          {
+            "type": "stat",
+            "x": 20,
+            "y": 100,
+            "metric": "gpu.usage",
+            "label": "GPU",
+            "size": 21,
+            "group": "g2"
+          },
+          {
+            "type": "spark",
+            "x": 20,
+            "y": 135,
+            "metric": "gpu.usage",
+            "w": 272,
+            "h": 26,
+            "style": {
+              "accent": "#ab94ff"
+            },
+            "group": "g2"
+          },
+          {
+            "type": "stat",
+            "x": 20,
+            "y": 184,
+            "metric": "ram.pct",
+            "label": "RAM",
+            "size": 21,
+            "group": "g3"
+          },
+          {
+            "type": "spark",
+            "x": 20,
+            "y": 219,
+            "metric": "ram.pct",
+            "w": 272,
+            "h": 26,
+            "style": {
+              "accent": "#67b6ff"
+            },
+            "group": "g3"
+          },
+          {
+            "type": "stat",
+            "x": 20,
+            "y": 268,
+            "metric": "net.down_mbps",
+            "label": "NET",
+            "size": 18,
+            "group": "g4"
+          },
+          {
+            "type": "spark",
+            "x": 20,
+            "y": 303,
+            "metric": "net.down_mbps",
+            "w": 272,
+            "h": 26,
+            "style": {
+              "accent": "#f4ae68"
+            },
+            "group": "g4"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM",
+          "g4": "网络下载"
+        }
+      }
+    },
+    {
+      "id": "rings",
+      "name": "三环仪表",
+      "desc": "用三个圆环显示 CPU、GPU 和内存占用率。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 480,
+          "h": 180,
+          "mode": "free",
+          "theme": "mono"
+        },
+        "widgets": [
+          {
+            "type": "gauge",
+            "metric": "cpu.usage",
+            "x": 20,
+            "y": 16,
+            "size": 130,
+            "ring": 9,
+            "label": "CPU",
+            "style": {
+              "accent": "#62e3c1"
+            }
+          },
+          {
+            "type": "gauge",
+            "metric": "gpu.usage",
+            "x": 175,
+            "y": 16,
+            "size": 130,
+            "ring": 9,
+            "label": "GPU",
+            "style": {
+              "accent": "#ab94ff"
+            }
+          },
+          {
+            "type": "gauge",
+            "metric": "ram.pct",
+            "x": 330,
+            "y": 16,
+            "size": 130,
+            "ring": 9,
+            "label": "RAM",
+            "style": {
+              "accent": "#67b6ff"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "horizon",
+      "name": "极光横幅",
+      "desc": "时钟和三张趋势卡，适合直播画面下方。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1160,
+          "h": 148,
+          "mode": "free",
+          "theme": {
+            "bg": "#0f1521",
+            "text": "#f2f6ff",
+            "label": "#b9c9e2",
+            "bar_bg": "#2d394e",
+            "bar_fill": "#6faeff",
+            "high": "#ff757b"
+          }
+        },
+        "widgets": [
+          {
+            "type": "clock",
+            "x": 24,
+            "y": 42,
+            "size": 35,
+            "w": 196,
+            "style": {
+              "label": "#85b7ff"
+            }
+          },
+          {
+            "type": "trend",
+            "x": 222,
+            "y": 14,
+            "w": 298,
+            "h": 120,
+            "metric": "cpu.usage",
+            "label": "CPU",
+            "size": 26,
+            "samples": 30,
+            "style": {
+              "accent": "#60adff",
+              "bg": {
+                "color": "#1d2739",
+                "radius": 12,
+                "padding": 14,
+                "alpha": 100
+              }
+            }
+          },
+          {
+            "type": "trend",
+            "x": 534,
+            "y": 14,
+            "w": 298,
+            "h": 120,
+            "metric": "gpu.usage",
+            "label": "GPU",
+            "size": 26,
+            "samples": 30,
+            "style": {
+              "accent": "#b597ff",
+              "bg": {
+                "color": "#1d2739",
+                "radius": 12,
+                "padding": 14,
+                "alpha": 100
+              }
+            }
+          },
+          {
+            "type": "trend",
+            "x": 846,
+            "y": 14,
+            "w": 298,
+            "h": 120,
+            "metric": "ram.pct",
+            "label": "RAM",
+            "size": 26,
+            "samples": 30,
+            "style": {
+              "accent": "#53dfbc",
+              "bg": {
+                "color": "#1d2739",
+                "radius": 12,
+                "padding": 14,
+                "alpha": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplex",
+      "name": "双向网速",
+      "desc": "上下行独立曲线，查看直播推流时的带宽变化。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 380,
+          "h": 242,
+          "mode": "free",
+          "theme": {
+            "bg": "#0b111d",
+            "text": "#f2f6ff",
+            "label": "#b9c9e2",
+            "bar_bg": "#2d394e",
+            "bar_fill": "#6faeff",
+            "high": "#ff757b"
+          }
+        },
+        "widgets": [
+          {
+            "type": "trend",
+            "x": 12,
+            "y": 12,
+            "w": 356,
+            "h": 104,
+            "metric": "net.up_mbps",
+            "label": "↑  上传",
+            "size": 26,
+            "samples": 30,
+            "style": {
+              "accent": "#58e0c2",
+              "bg": {
+                "color": "#112e33",
+                "radius": 12,
+                "padding": 14,
+                "alpha": 100
+              }
+            }
+          },
+          {
+            "type": "trend",
+            "x": 12,
+            "y": 126,
+            "w": 356,
+            "h": 104,
+            "metric": "net.down_mbps",
+            "label": "↓  下载",
+            "size": 26,
+            "samples": 30,
+            "style": {
+              "accent": "#72b8ff",
+              "bg": {
+                "color": "#162844",
+                "radius": 12,
+                "padding": 14,
+                "alpha": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "thermal",
+      "name": "温控面板",
+      "desc": "CPU 和 GPU 温度，显示最近 60 秒的最低、平均和最高温度。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 628,
+          "h": 190,
+          "mode": "free",
+          "theme": {
+            "bg": "#140f18",
+            "text": "#f2f6ff",
+            "label": "#dabdce",
+            "bar_bg": "#4d3d4d",
+            "bar_fill": "#6faeff",
+            "high": "#ff757b"
+          }
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 14,
+            "y": 14,
+            "w": 294,
+            "h": 162,
+            "locked": true,
+            "style": {
+              "bg": {
+                "color": "#28212b",
+                "radius": 16,
+                "padding": 0,
+                "alpha": 100
+              }
+            }
+          },
+          {
+            "type": "stat",
+            "x": 30,
+            "y": 26,
+            "metric": "cpu.temp",
+            "size": 23,
+            "label": "CPU",
+            "group": "heat0",
+            "style": {
+              "color": "#ffb766"
+            }
+          },
+          {
+            "type": "segments",
+            "x": 30,
+            "y": 67,
+            "metric": "cpu.temp",
+            "w": 262,
+            "h": 24,
+            "count": 26,
+            "group": "heat0",
+            "style": {
+              "accent": "#ffb766",
+              "track": "#443746"
+            }
+          },
+          {
+            "type": "range",
+            "x": 24,
+            "y": 110,
+            "metric": "cpu.temp",
+            "samples": 60,
+            "w": 274,
+            "size": 16,
+            "group": "heat0"
+          },
+          {
+            "type": "panel",
+            "x": 320,
+            "y": 14,
+            "w": 294,
+            "h": 162,
+            "locked": true,
+            "style": {
+              "bg": {
+                "color": "#28212b",
+                "radius": 16,
+                "padding": 0,
+                "alpha": 100
+              }
+            }
+          },
+          {
+            "type": "stat",
+            "x": 336,
+            "y": 26,
+            "metric": "gpu.temp",
+            "size": 23,
+            "label": "GPU",
+            "group": "heat1",
+            "style": {
+              "color": "#ff7e91"
+            }
+          },
+          {
+            "type": "segments",
+            "x": 336,
+            "y": 67,
+            "metric": "gpu.temp",
+            "w": 262,
+            "h": 24,
+            "count": 26,
+            "group": "heat1",
+            "style": {
+              "accent": "#ff7e91",
+              "track": "#443746"
+            }
+          },
+          {
+            "type": "range",
+            "x": 330,
+            "y": 110,
+            "metric": "gpu.temp",
+            "samples": 60,
+            "w": 274,
+            "size": 16,
+            "group": "heat1"
+          }
+        ],
+        "groups": {
+          "heat0": "CPU 温度",
+          "heat1": "GPU 温度"
+        }
+      }
+    },
+    {
+      "id": "glass",
+      "name": "透明角标",
+      "desc": "三枚半透明状态条，画布背景透明，可直接叠在游戏画面上。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 590,
+          "h": 74,
+          "mode": "free",
+          "theme": {
+            "bg": "#0f1521",
+            "text": "#f2f6ff",
+            "label": "#b9c9e2",
+            "bar_bg": "#2d394e",
+            "bar_fill": "#6faeff",
+            "high": "#ff757b"
+          },
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 6,
+            "w": 186,
+            "h": 62,
+            "locked": true,
+            "style": {
+              "bg": {
+                "color": "#0b1120",
+                "radius": 13,
+                "padding": 0,
+                "alpha": 88
+              }
+            }
+          },
+          {
+            "type": "stat",
+            "x": 20,
+            "y": 12,
+            "metric": "cpu.usage",
+            "label": "CPU",
+            "size": 19,
+            "group": "pill0",
+            "style": {
+              "color": "#ffffff"
+            }
+          },
+          {
+            "type": "segments",
+            "x": 20,
+            "y": 44,
+            "w": 158,
+            "h": 10,
+            "metric": "cpu.usage",
+            "count": 18,
+            "gap": 2,
+            "group": "pill0",
+            "style": {
+              "accent": "#60adff"
+            }
+          },
+          {
+            "type": "panel",
+            "x": 202,
+            "y": 6,
+            "w": 186,
+            "h": 62,
+            "locked": true,
+            "style": {
+              "bg": {
+                "color": "#0b1120",
+                "radius": 13,
+                "padding": 0,
+                "alpha": 88
+              }
+            }
+          },
+          {
+            "type": "stat",
+            "x": 216,
+            "y": 12,
+            "metric": "gpu.usage",
+            "label": "GPU",
+            "size": 19,
+            "group": "pill1",
+            "style": {
+              "color": "#ffffff"
+            }
+          },
+          {
+            "type": "segments",
+            "x": 216,
+            "y": 44,
+            "w": 158,
+            "h": 10,
+            "metric": "gpu.usage",
+            "count": 18,
+            "gap": 2,
+            "group": "pill1",
+            "style": {
+              "accent": "#b597ff"
+            }
+          },
+          {
+            "type": "panel",
+            "x": 398,
+            "y": 6,
+            "w": 186,
+            "h": 62,
+            "locked": true,
+            "style": {
+              "bg": {
+                "color": "#0b1120",
+                "radius": 13,
+                "padding": 0,
+                "alpha": 88
+              }
+            }
+          },
+          {
+            "type": "stat",
+            "x": 412,
+            "y": 12,
+            "metric": "ram.pct",
+            "label": "RAM",
+            "size": 19,
+            "group": "pill2",
+            "style": {
+              "color": "#ffffff"
+            }
+          },
+          {
+            "type": "segments",
+            "x": 412,
+            "y": 44,
+            "w": 158,
+            "h": 10,
+            "metric": "ram.pct",
+            "count": 18,
+            "gap": 2,
+            "group": "pill2",
+            "style": {
+              "accent": "#53dfbc"
+            }
+          }
+        ],
+        "groups": {
+          "pill0": "CPU",
+          "pill1": "GPU",
+          "pill2": "RAM"
+        }
+      }
+    },
+    {
+      "id": "daylight",
+      "name": "日光侧屏",
+      "desc": "浅色竖排时钟和三条趋势，适合副屏与竖屏直播。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 320,
+          "h": 412,
+          "mode": "free",
+          "theme": {
+            "bg": "#eff3fa",
+            "text": "#142139",
+            "label": "#526781",
+            "bar_bg": "#dbe5f5",
+            "bar_fill": "#4275ef",
+            "high": "#c52855"
+          }
+        },
+        "widgets": [
+          {
+            "type": "clock",
+            "x": 20,
+            "y": 16,
+            "size": 31,
+            "w": 254
+          },
+          {
+            "type": "icon",
+            "x": 262,
+            "y": 24,
+            "name": "pulse",
+            "size": 32,
+            "style": {
+              "color": "#2467dd"
+            }
+          },
+          {
+            "type": "trend",
+            "x": 14,
+            "y": 94,
+            "w": 292,
+            "h": 94,
+            "metric": "cpu.usage",
+            "label": "CPU",
+            "size": 22,
+            "samples": 30,
+            "style": {
+              "accent": "#326ce6",
+              "bg": {
+                "color": "#ffffff",
+                "radius": 12,
+                "padding": 14,
+                "alpha": 100
+              }
+            }
+          },
+          {
+            "type": "trend",
+            "x": 14,
+            "y": 198,
+            "w": 292,
+            "h": 94,
+            "metric": "gpu.usage",
+            "label": "GPU",
+            "size": 22,
+            "samples": 30,
+            "style": {
+              "accent": "#9751db",
+              "bg": {
+                "color": "#ffffff",
+                "radius": 12,
+                "padding": 14,
+                "alpha": 100
+              }
+            }
+          },
+          {
+            "type": "trend",
+            "x": 14,
+            "y": 302,
+            "w": 292,
+            "h": 94,
+            "metric": "ram.pct",
+            "label": "RAM",
+            "size": 22,
+            "samples": 30,
+            "style": {
+              "accent": "#13856b",
+              "bg": {
+                "color": "#ffffff",
+                "radius": 12,
+                "padding": 14,
+                "alpha": 100
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

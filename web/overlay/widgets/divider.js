@@ -4,8 +4,8 @@ import { el } from '../core.js';
 export function makeDivider(w) {
   const host = el('div', 'free-divider');
   const th = Math.max(1, Math.min(40, w.thickness ?? 2));
-  if (w.vertical) host.style.width = th + 'px';
-  else host.style.height = th + 'px';
+  host.style.width = (w.vertical ? th : w.w ?? 200) + 'px';
+  host.style.height = (w.vertical ? (w.h != null ? w.h : 40) : th) + 'px';
   document.body.appendChild(host);
   return { host, update() {} };
 }

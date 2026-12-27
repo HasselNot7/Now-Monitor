@@ -7,10 +7,11 @@
     （分发场景每块屏幕尺寸都不同，默认给空画布，版式靠编辑器/模板库自己攒）
 """
 
-import json
 import os
 import sys
 from pathlib import Path
+
+from . import storage
 
 FROZEN = bool(getattr(sys, "frozen", False))
 
@@ -64,7 +65,5 @@ def ensure_overlay(name):
     返回可写路径。"""
     target = overlay_path(name)
     if not target.exists():
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(EMPTY_LAYOUT, ensure_ascii=False, indent=2) + "\n",
-                          encoding="utf-8")
+        storage.write_json(target, EMPTY_LAYOUT)
     return target

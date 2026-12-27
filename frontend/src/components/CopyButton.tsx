@@ -52,7 +52,7 @@ const CopyButton = (props: { copyContent: string; label?: string; timeout?: numb
 
   return (
     <Button
-      {...(props as object)}
+      variant="light" size="sm"
       isIconOnly
       title={pressed ? "已复制" : props.label || "复制"}
       aria-label={props.label || "复制"}

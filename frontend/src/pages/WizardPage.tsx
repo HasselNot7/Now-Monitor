@@ -1,142 +1,73 @@
-import { Chip } from "@heroui/chip";
-import { Input } from "@heroui/input";
-import { Cable, LayoutTemplate, MonitorPlay, ArrowRight } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Cable, MonitorPlay, PanelsTopLeft, RefreshCw } from "lucide-react";
+import { api } from "../api";
+import type { AidaPlan } from "../types";
 import type { Shared } from "../shared";
-import { Btn, CARD_CLS, FieldLabel, Hint, Page } from "../ui";
+import { SourceAddress } from "../components/PublishedPreview";
 import CopyButton from "../components/CopyButton";
-
-type StepKind = "done" | "todo" | "bad" | "act";
-
-const KIND_CHIP: Record<StepKind, { color: "success" | "warning" | "danger" | "default"; text: string }> = {
-  done: { color: "success", text: "已完成" },
-  todo: { color: "warning", text: "待办" },
-  bad: { color: "danger", text: "有问题" },
-  act: { color: "default", text: "照着做" },     // 没法替用户验证的步骤，如实标注
-};
-
-/** 步骤卡片：Now Playing 集成页的卡片语言 —— 近黑底淡描边圆角，左侧彩色步骤图标块，
- * 标题 + 状态 Chip 一行，正文灰色说明在下面。 */
-function StepCard({ kind, num, title, Icon, children, actions }: {
-  kind: StepKind;
-  num: number;
-  title: string;
-  Icon: LucideIcon;
-  children?: React.ReactNode;
-  actions?: React.ReactNode;
-}) {
-  const tone = {
-    done: "bg-primary/15 text-primary",
-    todo: "bg-warning/15 text-warning",
-    bad: "bg-danger/15 text-danger",
-    act: "bg-[#27272a] text-default-500",
-  }[kind];
-  return (
-    <div className={`${CARD_CLS} flex gap-4 p-4`}>
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-        <Icon size={22} strokeWidth={1.75} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold leading-6 text-foreground">
-            <span className="mr-1.5 font-poppins">{num}</span>{title}
-          </h3>
-          <Chip size="sm" variant="flat" color={KIND_CHIP[kind].color}>{KIND_CHIP[kind].text}</Chip>
-        </div>
-        {children && <div className="mt-2 flex flex-col gap-2">{children}</div>}
-        {actions && <div className="mt-3 flex flex-wrap gap-2">{actions}</div>}
-      </div>
-    </div>
-  );
-}
+import { TroubleshootModal } from "../widgets";
 
 export default function WizardPage({ shared }: { shared: Shared }) {
-  const { status, metrics, check } = shared;
-  const metricCount = metrics?.length ?? 0;
-  const widgetCount = check?.widgets ?? 0;
-
-  const step1 = !status ? (
-    <StepCard kind="todo" num={1} title="连接 AIDA64" Icon={Cable}>
-      <Hint>状态接口还没读到 —— 服务可能刚启动</Hint>
-    </StepCard>
-  ) : status.error ? (
-    <StepCard kind="bad" num={1} title="连接 AIDA64" Icon={Cable}>
-      <Hint>读取状态时出错：{status.error}</Hint>
-    </StepCard>
-  ) : !status.running || !status.ini ? (
-    <StepCard kind="bad" num={1} title="连接 AIDA64" Icon={Cable}>
-      <Hint>
-        {status.running ? "AIDA64 在跑，但共享内存读不到" : "AIDA64 没在运行"}
-        {status.running && !status.shm_readable ? " —— 请确认 AIDA64 里开了共享内存（文件 → 设置 → 硬件监视工具 → 外部程序）" : ""}
-        <br />
-        {status.install || "没找到安装目录（绿色版请先启动一次 AIDA64）"}
-      </Hint>
-    </StepCard>
-  ) : (
-    <StepCard kind="done" num={1} title="AIDA64 已连接" Icon={Cable}>
-      <Hint>
-        导出 {status.exported_ids.length} 个传感器 · 共享内存 {status.shm_bytes}/{status.shm_limit} 字节 = {status.shm_pct}%
-      </Hint>
-    </StepCard>
-  );
-
-  const registered = metricCount > 0;
-  const laid = widgetCount > 0;
-  const step2kind = registered && laid ? "done" as const : "todo" as const;
-  const step2 = (
-    <StepCard kind={step2kind} num={2} title="注册传感器、挑版式" Icon={LayoutTemplate}
-      actions={
-        <>
-          <Btn size="sm" variant="secondary" className="bg-[#27272a]"
-            onPress={() => shared.goto("custom")}>
-            去注册指标（已 {metricCount} 个）
-            <ArrowRight size={14} />
-          </Btn>
-          <Btn size="sm" variant="secondary" className="bg-[#27272a]"
-            onPress={() => shared.goto("editor")}>
-            去排版（{laid ? `已 ${widgetCount} 个部件` : "空白画布"}）
-            <ArrowRight size={14} />
-          </Btn>
-        </>
-      }>
-      <Hint>
-        请先在「自定义指标」注册，或一键加载默认指标集。
-      </Hint>
-    </StepCard>
-  );
-
-  // OBS 有没有加源没法替用户验证 —— 如实给"照着做"；但版式还是空的时候先拦一下。
-  // URL 行沿用状态页的 NP IntegrationCard 写法：只读输入框 + 内嵌复制按钮，
-  // 别把按钮裸排在文字行里（和小号 code 芯片不协调）。
-  const step3kind = laid ? "act" as const : "todo" as const;
-  const step3 = (
-    <StepCard kind={step3kind} num={3} title="在 OBS 里添加“浏览器”源" Icon={MonitorPlay}>
-      <div className="flex flex-col gap-2">
-        <FieldLabel>浏览器源 URL</FieldLabel>
-        <Input
-          className="font-jetbrains"
-          classNames={{ inputWrapper: "pl-4 pr-0" }}
-          isReadOnly
-          endContent={<CopyButton copyContent={`${location.origin}/`} label="复制浏览器源 URL" />}
-          type="text"
-          value={`${location.origin}/`}
-          variant="bordered"
-        />
-        <Hint>
-          宽 {check?.canvas_w ?? "—"} × 高 {check?.canvas_h ?? "—"}
-          {!laid && " —— 版式还是空的，先去排版"}；修改样式后请刷新浏览器源。
-        </Hint>
+  const { status, hw, check, metrics, goto, refreshAll } = shared;
+  const [plan, setPlan] = useState<AidaPlan | null>(null);
+  const [error, setError] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setError(false);
+    api.aidaPlan().then(p => { if (current) setPlan(p); })
+      .catch(() => { if (current) setError(true); });
+    return () => { current = false; };
+  }, [retry, hw?.layout_revision, hw?.metrics_revision, hw?.exported]);
+  const connected = hw && !hw.degraded && hw.exported > 0;
+  return <div className="guide">
+    <div className="page-head">
+      <h1>开始使用</h1>
+      <button className="button" onClick={() => { setRetry(i => i+1); void refreshAll(); }} disabled={shared.refreshing}>
+        <RefreshCw size={15} className={shared.refreshing ? "animate-spin" : ""}/>刷新数据
+      </button>
+    </div>
+    <section className="surface">
+      <header className="section-head">
+        <h2><Cable size={19}/>1　连接 AIDA64</h2>
+        {status && <button className="text-link" onClick={() => setHelp(true)}>连接排障</button>}
+      </header>
+      <div className="guide-body">
+        <p>{connected ? <span className="healthy">已读取 {hw.exported} 个传感器</span> :
+          !hw ? "检测中…" : "启动 AIDA64，在「偏好设置 → 硬件监视工具 → 外部程序」启用共享内存，并在 SensorData 页选择传感器。"}</p>
+        {error ? <p className="attention">清单读取失败，请刷新重试。</p> : plan && <>
+          <p>当前版式涉及 {plan.needed_count} 个候选传感器，{plan.missing.length} 个未导出。部分指标有备用来源，只需选择本机可用的一项。</p>
+          {!!plan.missing.length && <details>
+            <summary>查看缺少的候选项</summary>
+            {plan.missing.map(sid => <div key={sid} className="info-row"><code>{sid}</code>{plan.missing_reasons[sid].join("、")}</div>)}
+          </details>}
+          <details>
+            <summary>查看并复制合并清单</summary>
+            <p>保留现有传感器并补齐候选项，预计最多占用 {plan.budget_merged.worst_bytes} / {plan.budget_merged.usable} B。程序不会修改 AIDA64 配置。</p>
+            {!plan.fits && <p className="attention">超出预算，请按需选择，避免末尾数据被截断。</p>}
+            <div className="source-address"><code>{plan.merged_items || "暂无传感器"}</code>
+              {plan.merged_items && <CopyButton copyContent={plan.merged_items} label="复制合并清单"/>}</div>
+          </details>
+        </>}
       </div>
-    </StepCard>
-  );
-
-  return (
-    <Page title="开始使用">
-      <div className="flex flex-col gap-3">
-        {step1}
-        {step2}
-        {step3}
+    </section>
+    <section className="surface">
+      <header className="section-head"><h2><PanelsTopLeft size={18}/>2　选择指标和版式</h2></header>
+      <div className="guide-body">
+        <p>已注册 {metrics?.length ?? "—"} 个指标，当前版式有 {check?.widgets ?? "—"} 个部件。可以从编辑器的模板库载入内置版式，调整后点击「保存并发布」。</p>
+        <div className="actions"><button className="button" onClick={() => goto("custom")}>注册指标</button>
+          <button className="button primary" onClick={() => goto("editor")}>编辑版式</button></div>
       </div>
-    </Page>
-  );
+    </section>
+    <section className="surface">
+      <header className="section-head"><h2><MonitorPlay size={19}/>3　添加 OBS 浏览器源</h2></header>
+      <div className="guide-body">
+        <p>在 OBS 中添加「浏览器」源，取消勾选「本地文件」，填入以下地址。</p>
+        <SourceAddress/>
+        <p>宽 {check?.canvas_w ?? "—"} px　高 {check?.canvas_h ?? "—"} px。版式会自动更新，若更改画布尺寸，请同步调整浏览器源的宽高。</p>
+      </div>
+    </section>
+    <TroubleshootModal status={status} isOpen={help} onClose={() => setHelp(false)}/>
+  </div>;
 }

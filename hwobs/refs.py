@@ -23,6 +23,24 @@ def _text_refs(body):
     return [r for r in TEXT_REF_RX.findall(body) if r not in PSEUDO_TEXT_REFS]
 
 
+# 只统计脚本里写明的路径，避免把 JS 的 {value}、CSS 代码当作指标。
+_CODE_BLOCK = re.compile(r"<(script|style)\b[^>]*>(.*?)</\1\s*>", re.I | re.S)
+_HWOB_CALL = re.compile(r"""\bHWOB\s*\.\s*(?:get|text|history)\s*\(\s*(['"])([a-zA-Z0-9_.]+)\1""")
+
+
+def _html_refs(body):
+    refs = []
+
+    def collect(match):
+        if match[1].lower() == "script":
+            refs.extend(m[2] for m in _HWOB_CALL.finditer(match[2]))
+            refs.extend(r for r in _text_refs(match[2]) if "." in r)
+        return ""
+
+    markup = _CODE_BLOCK.sub(collect, body)
+    return refs + _text_refs(markup)
+
+
 def widget_list(cfg):
     """版式的行列表。schema v2 叫 widgets，v1 叫 rows；两条读取路径统一从这里进。"""
     if not isinstance(cfg, dict):
@@ -44,7 +62,7 @@ def iter_refs(node, out=None):
         if node.get("type") in ("text", "badge") and isinstance(node.get("text"), str):
             out.extend(_text_refs(node["text"]))
         if node.get("type") == "html" and isinstance(node.get("html"), str):
-            out.extend(_text_refs(node["html"]))
+            out.extend(_html_refs(node["html"]))
         for k in REF_KEYS:
             if isinstance(node.get(k), str):
                 out.append(node[k])

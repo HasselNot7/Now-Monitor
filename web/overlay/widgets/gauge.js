@@ -1,3 +1,4 @@
+import { percent } from '../core.js';
 // --- gauge：环形仪表（SVG 圆环，按指标量程定标） -----------------------------
 // arc="half"（N2/D6）= 上半环 180°：直播指针仪表惯例朝上，虚线从 9 点钟顺时针
 // 扫到 3 点钟，svg 下缘正好裁掉下半环。style.show_needle 开中心指针线 ——
@@ -6,9 +7,9 @@ import { el, text, dig, meta, txt, isHigh, state } from '../core.js';
 
 export function makeGauge(w) {
   const size = Math.max(48, w.size ?? 120);
-  const ring = Math.max(2, w.ring ?? 10);
+  const ring = Math.min(size / 2, Math.max(2, w.ring ?? 10));
   const half = (w.arc ?? 'full') === 'half';
-  const label = typeof w.label === 'string' ? w.label : (w.label ? '' : null);
+  const label = typeof w.label === 'string' && w.label.trim() ? w.label : null;
   const st = w.style || {};
   const showValue = !(st.show_value === false);
   const showNeedle = !!st.show_needle;
@@ -73,15 +74,14 @@ export function makeGauge(w) {
     update() {
       const v = state.HW ? dig(state.HW, w.metric) : null;
       const mt = meta({ metric: w.metric });
-      let pct = 0;
-      if (v != null) {
-        const lo = (mt.range && mt.range[0]) || 0;
-        const hi = (mt.range && mt.range[1]) || 100;
-        pct = Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
-      }
+      const pct = percent(v, mt.range);
       arc.setAttribute('stroke-dashoffset', c * (1 - pct / 100));
       if (needle) needle.style.transform = `rotate(${(half ? -90 : 0) + pct * (half ? 1.8 : 3.6)}deg)`;
-      if (showValue) val.textContent = txt(v, mt);
+      if (showValue) {
+        val.textContent = txt(v, mt);
+        const space = Math.max(12,(size - ring * 2) * (half ? .76 : .91));
+        mid.style.fontSize = Math.max(8, Math.floor(Math.min(size / 5, space / (.62 * val.textContent.length)))) + 'px';
+      }
       host.classList.toggle('high', isHigh(v, mt.warn));
     },
   };

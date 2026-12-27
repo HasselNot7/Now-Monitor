@@ -1,10 +1,10 @@
 {
   "version": 2,
   "name": "widget-gallery",
-  "canvas": { "w": 1600, "h": 920, "mode": "free", "theme": "nord-console" },
+  "canvas": { "w": 1600, "h": 1080, "mode": "free", "theme": "nord-console" },
   "prompt": {
     "user": "gallery",
-    "cmd": "./now-monitor --widgets=32",
+    "cmd": "./now-monitor --widgets=36",
     "cursor": true,
     "size": 19,
     "x": 24,
@@ -98,6 +98,10 @@
         { "key": "gone", "label": "缺数据", "metric": "misc.mobo_temp", "bar": "misc.mobo_temp",
           "value": { "metrics": [ { "metric": "misc.mobo_temp" } ] },
           "mapping": [ { "op": "nonzero", "icon": "wifi" } ] }
-      ] }
+      ] },
+    {"type": "clock", "x": 24, "y": 960},
+    {"type": "range", "x": 270, "y": 960, "metric": "cpu.usage"},
+    {"type": "segments", "x": 600, "y": 970, "metric": "ram.pct"},
+    {"type": "trend", "x": 880, "y": 930, "w": 310, "h": 115, "metric": "gpu.usage", "label": "GPU", "size": 26, "samples": 30, "style": {"accent": "#6faeff", "bg": {"color": "#1d2739", "radius": 12, "padding": 14, "alpha": 100}}}
   ]
 }
