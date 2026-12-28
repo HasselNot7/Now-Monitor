@@ -19,8 +19,8 @@ const DEFAULT_COLS = ["label", "value", "bar"];       // 与 widgets.py defaults
 const KIND_LABELS = { label: "名字", value: "数值", bar: "条", light: "状态灯", icon: "状态图标" };
 // 列宽：只有条与名字吃剩余空间（1fr / max-content 混排），数值贴内容、灯与图标定宽
 const COL_TPL = {
-  label: "minmax(64px, max-content)", value: "max-content",
-  bar: "minmax(72px, 1fr)", light: "14px", icon: "18px",
+  label: "minmax(44px, max-content)", value: "max-content",
+  bar: "minmax(40px, 1fr)", light: "14px", icon: "18px",
 };
 const DOT = 10;                       // 状态灯直径（比独立灯小一号，随行高不随行变）
 
@@ -45,7 +45,7 @@ export function makeTable(w, language) {
   if (w.head !== false) {
     const h = el('div', 'table-row table-head');
     h.style.gridTemplateColumns = rowColumns;
-    h.style.height = HEAD_H + 'px';
+    h.style.minHeight = HEAD_H + 'px';
     for (const c of cols) h.appendChild(el('span', 'table-cell th', [text(headers[c] || c)]));
     host.appendChild(h);
   }
@@ -54,14 +54,20 @@ export function makeTable(w, language) {
     if (!row || typeof row !== 'object') continue;
     const line = el('div', 'table-row' + (i % 2 ? ' odd' : ''));
     line.style.gridTemplateColumns = rowColumns;
-    line.style.height = rowH + 'px';
+    line.style.minHeight = rowH + 'px';
     const cells = {};
     for (const c of cols) {
       if (c === 'label') cells.label = el('span', 'table-cell tc-label metric-label', [text(row.label || '')]);
       else if (c === 'value') cells.value = el('span', 'table-cell tc-value metric-value', [text('--')]);
       else if (c === 'bar') {
         const fill = el('div', 'progress-fill');
-        cells.bar = el('div', 'table-cell tc-bar free-progress', [el('div', 'progress-track', [fill])]);
+        const track = el('div', 'progress-track', [fill]);
+        if (Number.isFinite(w.style?.bar_radius)) {
+          const rad = Math.max(0, Math.min(20, w.style.bar_radius)) + 'px';
+          track.style.borderRadius = rad;
+          fill.style.borderRadius = rad;
+        }
+        cells.bar = el('div', 'table-cell tc-bar free-progress', [track]);
         cells.barFill = fill;
       } else if (c === 'light') {
         const dot = el('span', 'light-dot');

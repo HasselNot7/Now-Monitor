@@ -13,7 +13,7 @@
   --accent-soft:color-mix(in srgb,var(--accent) 17%, #181c24);
   --accent-line:color-mix(in srgb,var(--accent-ink) 45%, transparent);
   --accent-hover:color-mix(in srgb,var(--accent), var(--accent-on) 8%);
-  --mono:"JetBrains Mono",monospace;
+  --mono:"JetBrains Mono","Noto Sans SC",monospace;
   --sans:"Inter Variable","Noto Sans SC Variable","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
 }
 body {background:var(--base);font-family:var(--sans);color:var(--ink)}

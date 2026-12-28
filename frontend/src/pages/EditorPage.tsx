@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, clone } from "../api";
-import { clearDraft, saveDraft } from "../draftStore";
+import { api } from "../api";
 import { CanvasStage } from "../editor/CanvasStage";
 import { EditorContextMenu, type CtxMenu } from "../editor/EditorContextMenu";
 import { TF } from "../editor/controls/FieldPrimitives";
 import {
-  buildExplodedCards, buildExplodedChips, createWidget, takeStoredDraft, toFree,
+  buildExplodedCards, buildExplodedChips, createWidget,
 } from "../editor/explode";
 import { rotatedBounds } from "../editor/geometry";
 import type { Rect } from "../editor/geometry";
@@ -19,13 +18,17 @@ import "../editor/studio.css";
 import { estHeight } from "../editor/widgetRegistry";
 import { CanvasTools, StudioStatus, EditorToolbar } from "../editor/Toolbar";
 import { useCanvasDrag } from "../editor/useCanvasDrag";
+import { useEditorShortcuts } from "../editor/useEditorShortcuts";
+import { useHistory } from "../editor/useHistory";
+import { useLayoutPersistence } from "../editor/useLayoutPersistence";
+import { savedAssets } from "../editor/AssetPreview";
 import { usePreviewBridge } from "../editor/usePreviewBridge";
 import { useResizableWidth } from "../editor/useResizableWidth";
 import { useTreeDnd } from "../editor/useTreeDnd";
 import { toast } from "../lib/toast";
 import type { Shared } from "../shared";
 import type {
-  CustomComponent, FreePos, GroupedWidget, LayoutPreset, NodeBase,
+  CustomComponent, FreePos, GroupedWidget, NodeBase,
   OverlayConfig, Widget, WidgetsMeta,
 } from "../types";
 import { Btn, Hint, SubTitle } from "../ui";
@@ -33,26 +36,13 @@ import { Btn, Hint, SubTitle } from "../ui";
 const PANEL_KEY = "hwobs.freePanel";
 const PROPS_W_KEY = "hwobs.studioPropsW";
 const LAYERS_W_KEY = "hwobs.studioLayersW";
-const DRAFT_KEY = "editor";
 
 /** 版式编辑：Figma 式自由画布编辑器编排壳。
  * 职责拆分为纯函数（geometry / groupTree / explode / widgetRegistry）、
- * 交互 Hook（usePreviewBridge / useCanvasDrag / useTreeDnd / useResizableWidth）
- * 与独立面板（Toolbar / LayersPanel / CanvasStage / InspectorPanel）。 */
+ * 交互 Hook（useHistory / useLayoutPersistence / useEditorShortcuts / usePreviewBridge /
+ * useCanvasDrag / useTreeDnd / useResizableWidth）与独立面板（Toolbar / LayersPanel / CanvasStage / InspectorPanel）。 */
 export default function EditorPage({ shared }: { shared: Shared }) {
   const { metrics } = shared;
-  const [cfg, setCfg] = useState<OverlayConfig | null>(null);
-  const [draft, setDraft] = useState<OverlayConfig | null>(null);
-  const revision = useRef("");
-  const validation = useRef(0);
-  const loading = useRef(0);
-  const [saving, setSaving] = useState(false);
-  const [conflict, setConflict] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-  const [dirty, setDirty] = useState(false);
-  const [msg, setMsg] = useState<{ text: string; kind: "" | "ok" | "bad" | "warn" }>({ text: "", kind: "" });
-  const [check, setCheck] = useState<{ errors: string[]; warnings: string[] } | null>(null);
-  const [pvKey, setPvKey] = useState(0);
   const [snapOn, setSnapOn] = useState(true);
   const [gridOn, setGridOn] = useState(true);
   const [propsOpen, setPropsOpen] = useState(() => window.innerWidth >= 960 && localStorage.getItem(PANEL_KEY) !== "0");
@@ -72,6 +62,7 @@ export default function EditorPage({ shared }: { shared: Shared }) {
   const [focus, setFocus] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const [hand, setHand] = useState(false);
+  const [drawing, setDrawing] = useState(false);
   const showLayers = layersOpen && !preview && !focus;
   const showProps = propsOpen && !preview && !focus;
   const [spaceDown, setSpaceDown] = useState(false);
@@ -98,19 +89,11 @@ export default function EditorPage({ shared }: { shared: Shared }) {
   const multiRef = useRef<number[]>([]);
   const grpEnteredRef = useRef("");
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const histRef = useRef<string[]>([]);
-  const redoRef = useRef<string[]>([]);
-  const lastPushRef = useRef(0);
-  const shadowRef = useRef("");
-  const lastPushKindRef = useRef<"struct" | "panel">("struct");
-
   const enterGrp = useCallback((p: string) => {
     grpEnteredRef.current = p;
     setGrpEntered(p);
   }, []);
 
-  draftRef.current = draft;
   metaRef.current = meta;
   rectsRef.current = rects;
   promptRef.current = promptRect;
@@ -119,14 +102,61 @@ export default function EditorPage({ shared }: { shared: Shared }) {
   multiRef.current = multi;
 
   const isBusyRef = useRef<() => boolean>(() => false);
+  const onChangeRef = useRef<() => void>(() => {});
+  const setZoomRef = useRef<(v: number | null, target?: { x: number; y: number }) => void>(() => {});
 
+  const {
+    histRef, redoRef, lastPushRef, resetHistory, pushHistory, syncShadow, undoEdit, redoEdit,
+  } = useHistory({
+    draftRef,
+    onRestore: useCallback((d: OverlayConfig) => {
+      draftRef.current = d;
+      setSelected(null);
+      setMulti([]);
+      setSelPrompt(false);
+      enterGrp("");
+      onChangeRef.current();
+    }, [enterGrp]),
+  });
+
+  const onResetView = useCallback(() => {
+    setSelected(null);
+    setMulti([]);
+    setSelPrompt(false);
+    setRects([]);
+    setPromptRect(null);
+    setCtxMenu(null);
+    enterGrp("");
+  }, [enterGrp]);
+
+  const onBeforeApplyPreset = useCallback(() => {
+    setClosedGrp(new Set());
+    setAddOpen(false); setHand(false); setRenaming(null); setHover(null);
+    setRects([]); setPromptRect(null); pendingRectsRef.current = null;
+    enterGrp(""); setZoomRef.current(null); setMulti([]);
+    setSelected(null); setSelPrompt(false);
+  }, [enterGrp]);
+
+  const {
+    draft, setDraft, saving, conflict, loadError, dirty, msg, check, pvKey,
+    loadConfig, onChange, onDraftCommit, save, undoSaved, discardDraft, applyPreset,
+  } = useLayoutPersistence({
+    shared, draftRef, resetHistory, pushHistory, syncShadow, onResetView, onBeforeApplyPreset,
+  });
+  onChangeRef.current = onChange;
+
+  useEffect(() => { api.widgetsMeta().then(setMeta).catch(() => {}); }, []);
+  useEffect(() => { api.components().then(r => setComponents(r.components)).catch(() => {}); }, []);
+
+  const [simulation, setSimulation] = useState<import("../types").Simulation | null>(null);
   const ready = !!draft && !!metrics;
   const {
-    pvScale, zoom, setZoom, gridStep, scaleRef, gridRef, gridStepRef, pushPreview,
+    pvScale, zoom, setZoom, gridStep, clipping, scaleRef, gridRef, gridStepRef, pushPreview,
   } = usePreviewBridge({
-    draft, draftRef, ready, gridOn: gridOn && !preview, propsOpen: showProps, layersOpen: showLayers,
+    draft, draftRef, metaRef, ready, simulation, gridOn: gridOn && !preview, propsOpen: showProps, layersOpen: showLayers,
     frameRef, wrapRef, canvasBoxRef, isBusyRef, pendingRectsRef, setRects, setPromptRect,
   });
+  setZoomRef.current = setZoom;
 
   const previousSize = useRef("");
   useEffect(() => {
@@ -158,173 +188,6 @@ export default function EditorPage({ shared }: { shared: Shared }) {
       setZoom(pvScale, {x:r.x+r.w/2,y:r.y+r.h/2});
   };
 
-  const loadConfig = useCallback(async () => {
-    const id = ++loading.current;
-    const data = await api.overlay().catch(() => null);
-    if (id !== loading.current) return;
-    if (!data || !data.layout?.canvas || !Array.isArray(data.layout.widgets)) {
-      setLoadError(true);
-      toast.danger("无法读取已发布版式，请检查连接");
-      return;
-    }
-    setLoadError(false);
-    setPvKey(k => k + 1);
-    const { layout: c } = data;
-    revision.current = data.revision;
-    const ticket = ++validation.current;
-    const stored = takeStoredDraft(c, DRAFT_KEY);
-    let d = clone(c);
-    let restored = false;
-    if (stored) {
-      try {
-        const item = JSON.parse(stored);
-        const s: OverlayConfig = item.layout ?? item;
-        if (!s.canvas || !Array.isArray(s.widgets)) throw new Error("草稿格式异常");
-        if (item.revision && JSON.stringify(s) !== JSON.stringify(c)) revision.current = item.revision;
-        if (JSON.stringify(s) !== JSON.stringify(c)) { d = s; restored = true; }
-        else clearDraft(DRAFT_KEY);
-      } catch { clearDraft(DRAFT_KEY); }
-    }
-    const wasFlow = d.canvas.mode !== "free";
-    toFree(d);
-    setConflict(revision.current !== data.revision);
-    setCfg(c);
-    setDraft(d);
-    setSelected(null);
-    setMulti([]);
-    setSelPrompt(false);
-    setRects([]);
-    setPromptRect(null);
-    setCtxMenu(null);
-    histRef.current = [];
-    redoRef.current = [];
-    shadowRef.current = JSON.stringify(d);
-    lastPushKindRef.current = "struct";
-    enterGrp("");
-    const isDirty = JSON.stringify(d) !== JSON.stringify(c);
-    setDirty(isDirty);
-    setMsg(restored
-      ? { text: "已恢复上次没保存的排版", kind: "warn" }
-      : isDirty
-        ? { text: wasFlow ? "已把版式切到自由画布（还没保存）" : "有未保存的改动", kind: "warn" }
-        : { text: "", kind: "" });
-    const result = await api.layoutCheckDraft(d).catch(() => null);
-    if (ticket === validation.current) setCheck(result);
-  }, [enterGrp]);
-
-  useEffect(() => {
-    void loadConfig();
-    return () => {
-      ++loading.current;
-      ++validation.current;
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, [loadConfig]);
-  useEffect(() => { api.widgetsMeta().then(setMeta).catch(() => {}); }, []);
-  useEffect(() => { api.components().then(r => setComponents(r.components)).catch(() => {}); }, []);
-
-  const pushSnapshot = useCallback((s: string, kind: "struct" | "panel") => {
-    const h = histRef.current;
-    if (h[h.length - 1] === s) {
-      shadowRef.current = s;
-      lastPushKindRef.current = kind;
-      return;
-    }
-    h.push(s);
-    if (h.length > 60) h.shift();
-    redoRef.current = [];
-    shadowRef.current = s;
-    lastPushRef.current = Date.now();
-    lastPushKindRef.current = kind;
-  }, []);
-
-  const pushHistory = useCallback(() => {
-    const d = draftRef.current;
-    if (!d) return;
-    pushSnapshot(JSON.stringify(d), "struct");
-  }, [pushSnapshot]);
-
-  /** 面板原地改草稿后的统一提交点（B2：500ms 内面板编辑合并进撤销栈 + 防抖校验 + 暂存）。 */
-  const onChange = useCallback(() => {
-    const d = draftRef.current;
-    const c = cfg;
-    if (!d || !c) return;
-    const s = JSON.stringify(d);
-    if (s !== shadowRef.current) {
-      const topIsShadow = histRef.current[histRef.current.length - 1] === shadowRef.current;
-      if (!topIsShadow &&
-          (lastPushKindRef.current !== "panel" || Date.now() - lastPushRef.current > 500)) {
-        pushSnapshot(shadowRef.current, "panel");
-      }
-      shadowRef.current = s;
-    }
-    setDraft({ ...d });
-    const isDirty = s !== JSON.stringify(c);
-    if (isDirty) saveDraft(DRAFT_KEY, { layout: d, revision: revision.current });
-    else clearDraft(DRAFT_KEY);
-    setDirty(isDirty);
-    setMsg(isDirty ? { text: "校验中…", kind: "" } : { text: "", kind: "" });
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    const ticket = ++validation.current;
-    debounceRef.current = setTimeout(async () => {
-      try {
-        const rep = await api.layoutCheckDraft(d);
-        if (ticket !== validation.current) return;
-        setCheck(rep);
-        if (rep.errors?.length) {
-          setMsg({ text: `✗ ${rep.errors.join("；")}`, kind: "bad" });
-        } else {
-          setMsg(isDirty
-            ? { text: rep.warnings?.length ? `可保存（${rep.warnings.length} 条提醒）` : "可保存", kind: "warn" }
-            : { text: "没有改动", kind: "" });
-        }
-      } catch { if (ticket === validation.current) setMsg({ text: "暂时无法校验，草稿仍可编辑", kind: "warn" }); }
-    }, 350);
-  }, [cfg, pushSnapshot]);
-
-  const onDraftCommit = useCallback(() => {
-    if (draftRef.current) setDraft({ ...draftRef.current });
-    onChange();
-  }, [onChange]);
-
-  const undoEdit = useCallback(() => {
-    const snap = histRef.current.pop();
-    const cur = draftRef.current;
-    if (!snap || !cur) {
-      toast.default("没有可撤销的操作", { timeout: 2000 });
-      return;
-    }
-    redoRef.current.push(JSON.stringify(cur));
-    const d = JSON.parse(snap) as OverlayConfig;
-    draftRef.current = d;
-    setSelected(null);
-    setMulti([]);
-    setSelPrompt(false);
-    enterGrp("");
-    shadowRef.current = snap;
-    lastPushKindRef.current = "struct";
-    onChange();
-  }, [enterGrp, onChange]);
-
-  const redoEdit = useCallback(() => {
-    const snap = redoRef.current.pop();
-    const cur = draftRef.current;
-    if (!snap || !cur) {
-      toast.default("没有可重做的操作", { timeout: 2000 });
-      return;
-    }
-    histRef.current.push(JSON.stringify(cur));
-    const d = JSON.parse(snap) as OverlayConfig;
-    draftRef.current = d;
-    setSelected(null);
-    setMulti([]);
-    setSelPrompt(false);
-    enterGrp("");
-    shadowRef.current = snap;
-    lastPushKindRef.current = "struct";
-    onChange();
-  }, [enterGrp, onChange]);
-
   const {
     treeDragRef, treeContRef, dndLineRef, treeJustDraggedRef,
     treeDragging, treeDragPending, cancelTreeDrag,
@@ -335,7 +198,7 @@ export default function EditorPage({ shared }: { shared: Shared }) {
   });
 
   const {
-    dragRef, boxRefs, promptBoxRef, multiBoxRef, vgRef, hgRef, dimRef, bandRef,
+    dragRef, boxRefs, promptBoxRef, multiBoxRef, vgRef, hgRef, spaceGuideRef, dimRef, bandRef,
     startPan, startBand, onDown, onPromptDown, onGroupResizeDown,
   } = useCanvasDrag({
     draft, draftRef, metaRef, rects, rectsRef, promptRect, promptRef,
@@ -345,99 +208,6 @@ export default function EditorPage({ shared }: { shared: Shared }) {
   });
 
   isBusyRef.current = () => Boolean(dragRef.current || treeDragRef.current);
-
-  // --- 保存 / 回滚 / 放弃 / 模板 ---------------------------------------------
-
-  const save = useCallback(async () => {
-    if (!draftRef.current || saving || conflict || !dirty) return;
-    const sent = clone(draftRef.current);
-    const ticket = ++validation.current;
-    setSaving(true);
-    try {
-      const rep = await api.saveConfig(sent, revision.current);
-      if (!rep.saved) {
-        if (rep.status === 412) setConflict(true);
-        const reason = rep.errors?.join("；") || "请检查本地服务";
-        setMsg({ text: reason, kind: "bad" });
-        toast.danger("保存失败", { description: reason, timeout: 6000 });
-        return;
-      }
-      revision.current = '"' + rep.revision + '"';
-      setCfg(sent);
-      const edited = JSON.stringify(draftRef.current) !== JSON.stringify(sent);
-      setDirty(edited);
-      if (edited) saveDraft(DRAFT_KEY, { layout: draftRef.current, revision: revision.current });
-      else clearDraft(DRAFT_KEY);
-      if (ticket === validation.current) {
-        setCheck({ errors: [], warnings: rep.warnings ?? [] });
-        setMsg({ text: "已发布", kind: "ok" });
-      }
-      toast.success("版式已发布", { description: "叠加层将自动更新", timeout: 2000 });
-      void shared.refreshAll();
-    } catch {
-      toast.danger("无法确认发布结果，已保留草稿");
-    } finally { setSaving(false); }
-  }, [shared.refreshAll, saving, dirty, conflict]);
-
-  const undoSaved = async () => {
-    if (saving || !confirm("还原上一版将替换当前发布版式和本地草稿，继续吗？")) return;
-    setSaving(true);
-    try {
-      const rep = await api.rollback(revision.current);
-      if (!rep.restored) {
-        toast.danger("还原失败", { description: rep.errors?.join("；") });
-        return;
-      }
-      clearDraft(DRAFT_KEY);
-      await loadConfig();
-      void shared.refreshAll();
-      toast.success("已还原到上一版");
-    } catch { toast.danger("无法确认还原结果，请检查连接"); }
-    finally { setSaving(false); }
-  };
-
-  const discardDraft = useCallback(async () => {
-    if (!confirm("放弃本地草稿并重新载入已发布版式？")) return;
-    clearDraft(DRAFT_KEY);
-    await loadConfig();
-  }, [loadConfig]);
-
-  const applyPreset = async (p: LayoutPreset) => {
-    const d = draftRef.current;
-    if (!d) return false;
-    try {
-      const nd = clone(p.config);
-      toFree(nd);
-      let report = await api.layoutCheckDraft(nd);
-      let added = 0;
-      if (!report.ok && report.can_seed) {
-        const seeded = await api.seedPresetMetrics();
-        if (seeded.error) throw new Error(seeded.error);
-        added = seeded.added;
-        await shared.reloadMetrics();
-        report = await api.layoutCheckDraft(nd);
-      }
-      if (!report.ok) throw new Error(report.errors?.join("；") || "版式校验失败");
-      setClosedGrp(new Set());
-      setAddOpen(false); setHand(false); setRenaming(null); setHover(null);
-      setRects([]); setPromptRect(null); pendingRectsRef.current = null;
-      pushHistory();
-      draftRef.current = nd;
-      setDraft(nd);
-      enterGrp(""); setZoom(null); setMulti([]);
-      setSelected(null);
-      setSelPrompt(false);
-      onChange();
-      toast.success(`已载入模板：${p.name}`, {
-        description: added ? `已注册 ${added} 个默认指标` : undefined,
-        timeout: 2000,
-      });
-      return true;
-    } catch (e) {
-      toast.danger("加载模板失败", { description: String(e), timeout: 6000 });
-      return false;
-    }
-  };
 
   // --- 选择 / 增删 / 复制 / 成组 / 拆解 / 层级 / 对齐 ------------------------
 
@@ -479,7 +249,7 @@ export default function EditorPage({ shared }: { shared: Shared }) {
     const d = draftRef.current;
     if (!d || !metrics) return;
     let available = metrics;
-    const needsMetric = !["text","badge","clock","image","divider","panel","html","icon"].includes(type);
+    const needsMetric = !["text","badge","clock","image","divider","panel","html","icon","timer","disks","frame","cores","ticker","curve"].includes(type);
     if (needsMetric && !available.some(m=>m.out)) {
       if (!confirm("此部件需要指标。注册内置指标集后添加？")) return;
       try {
@@ -516,6 +286,7 @@ export default function EditorPage({ shared }: { shared: Shared }) {
     }
     pushHistory();
     d.widgets.push(w);
+    localStorage.setItem("studio.recent",JSON.stringify([type,...savedAssets("recent").filter(t=>t!==type)].slice(0,12)));
     selectSingle(n);
     enterGrp("");
     setHand(false);
@@ -772,6 +543,43 @@ export default function EditorPage({ shared }: { shared: Shared }) {
       i, w: d.widgets[i] as FreePos & NodeBase, r: rectsRef.current[i],
     })).filter(x => x.r && !x.w.locked);
     if (!parts.length || (multi.length > 1 && parts.length < 2)) return;
+    if (mode==="spaceX" || mode==="spaceY") {
+      const horizontal=mode==="spaceX";
+      const axis=horizontal?"x":"y";
+      const units=new Map<number,{indices:number[];start:number;end:number}>();
+      const selected=new Set(multi);
+      for(const {i,w,r} of parts) {
+        const group=selTargetsAt(d.widgets,i,grpEnteredRef.current);
+        if(group.some(j=>d.widgets[j].locked))continue;
+        const key=group.every(j=>selected.has(j)) ? group[0] : i;
+        const b=rotatedBounds(w,r!);
+        const size=horizontal?b.vw:b.vh;
+        const start=(horizontal?b.cx:b.cy)-size/2;
+        const unit=units.get(key) || {indices:[],start,end:start+size};
+        unit.indices.push(i);
+        unit.start=Math.min(unit.start,start);
+        unit.end=Math.max(unit.end,start+size);
+        units.set(key,unit);
+      }
+      const sorted=[...units.values()].sort((a,b)=>a.start-b.start);
+      if(sorted.length<3) {toast.default("请选中至少三个可移动的部件或分组");return;}
+      const span=sorted[sorted.length-1].end-sorted[0].start;
+      const gap=(span-sorted.reduce((n,u)=>n+u.end-u.start,0))/(sorted.length-1);
+      if(gap<0) {toast.default("间距不足，请先拉开两端的部件");return;}
+      const next=rectsRef.current.slice();
+      let edge=sorted[0].end+gap;
+      pushHistory();
+      for(const unit of sorted.slice(1,-1)){
+        const delta=Math.round(edge-unit.start);
+        for(const j of unit.indices) {
+          const pos=d.widgets[j] as FreePos;
+          pos[axis]=(pos[axis]??0)+delta;
+          next[j]={...next[j]!,[axis]:pos[axis]};
+        }
+        edge+=unit.end-unit.start+gap;
+      }
+      setRects(next);onChange();return;
+    }
     const bs = parts.map(p => rotatedBounds(p.w, p.r!));
     const minX = multi.length === 1 ? 0 : Math.min(...bs.map(b => b.cx - b.vw / 2));
     const maxX = multi.length === 1 ? d.canvas.w : Math.max(...bs.map(b => b.cx + b.vw / 2));
@@ -832,13 +640,17 @@ export default function EditorPage({ shared }: { shared: Shared }) {
     onChange();
   };
 
-  const nudge = (i: number, dx: number, dy: number) => {
+  const nudgeWidgets = (indices: number[], dx: number, dy: number) => {
     const d = draftRef.current;
-    const w = d?.widgets[i] as FreePos | undefined;
-    if (!d || !w || (w as NodeBase).locked) return;
+    if (!d || !indices.length) return;
+    const movable = indices.filter(i => d.widgets[i] && !(d.widgets[i] as NodeBase).locked);
+    if (!movable.length) return;
     if (Date.now() - lastPushRef.current > 500) pushHistory();
-    w.x = Math.max(0, Math.min((w.x ?? 0) + dx, d.canvas.w - 24));
-    w.y = Math.max(0, Math.min((w.y ?? 0) + dy, d.canvas.h - 8));
+    for (const i of movable) {
+      const w = d.widgets[i] as FreePos;
+      w.x = Math.max(0, Math.min((w.x ?? 0) + dx, d.canvas.w - 24));
+      w.y = Math.max(0, Math.min((w.y ?? 0) + dy, d.canvas.h - 8));
+    }
     setDraft({ ...d });
     onChange();
   };
@@ -992,102 +804,17 @@ export default function EditorPage({ shared }: { shared: Shared }) {
     return () => { window.removeEventListener("blur", blur); window.removeEventListener("resize", resize); };
   }, []);
 
-  // --- 全局快捷键与弹层关闭 --------------------------------------------------
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (cancelTreeDrag() || e.defaultPrevented) return;
-      const t = e.target as HTMLElement;
-      if (saveComp || tplOpen || e.isComposing || t?.closest('dialog,[role="dialog"],[role="listbox"]')) return;
-      const typing = t?.matches("input,textarea,select") || t?.isContentEditable;
-      const ctrl = e.ctrlKey || e.metaKey;
-      const k = e.key.toLowerCase();
-      if (ctrl && k === "s") { e.preventDefault(); save(); return; }
-      if (!typing && !ctrl && (k === "p" || (preview && k === "escape"))) { togglePreview(); return; }
-      if (preview) return;
-      if (!typing && !ctrl && !e.altKey) {
-        if (k === "v" || k === "h") { setHand(k === "h"); return; }
-        if (k === "f" || (focus && k === "escape")) { setFocus(v => !v); return; }
-        if (e.shiftKey && e.code === "Digit2") { e.preventDefault(); zoomSelection(); return; }
-      }
-      if (ctrl && k === "a" && !typing) {
-        e.preventDefault();
-        const all = draftRef.current?.widgets.flatMap((w,i) => w.visible === false ? [] : [i]) ?? [];
-        setMulti(all); setSelected(all[all.length - 1] ?? null); setSelPrompt(false); return;
-      }
-      if (ctrl && (k === "z" || k === "y") && !typing) {
-        e.preventDefault();
-        if (k === "y" || e.shiftKey) redoEdit();
-        else undoEdit();
-        return;
-      }
-      if (ctrl && k === "g" && !typing) {
-        e.preventDefault();
-        if (e.shiftKey) ungroupSel();
-        else groupSel();
-        return;
-      }
-      if (e.key === "Escape" && !typing) {
-        if (grpEnteredRef.current) {
-          const segs = grpEnteredRef.current.split("/");
-          segs.pop();
-          enterGrp(segs.join("/"));
-          return;
-        }
-        setSelected(null); setSelPrompt(false); setMulti([]); setCtxMenu(null); setAddOpen(false);
-        return;
-      }
-      if (e.key === "Enter" && !typing && (selected != null || multiRef.current.length > 0)) {
-        const at = selected ?? multiRef.current[multiRef.current.length - 1];
-        if (at != null && at >= 0) { e.preventDefault(); enterGroupAt(at); }
-        return;
-      }
-      if (!typing && e.code === "Space" && !ctrl) {
-        if (t?.closest("button") && t.matches(":focus-visible")) return;
-        if (!e.repeat) setSpaceDown(true);
-        e.preventDefault();
-        return;
-      }
-      if (e.shiftKey && !ctrl && !typing) {
-        if (e.code === "Digit1") { e.preventDefault(); setZoom(null); return; }
-        if (e.code === "Digit0") { e.preventDefault(); setZoom(1); return; }
-      }
-      if (selected == null && !selPrompt) return;
-      if (ctrl && k === "d" && !typing) {
-        e.preventDefault();
-        if (multiRef.current.length > 1) duplicateWidgets(multiRef.current);
-        else if (selected != null) duplicateWidget(selected);
-        else toast.default("命令行装饰只有一个，不支持复制", { timeout: 2000 });
-        return;
-      }
-      if (e.key === "Delete" && !typing) {
-        if (multiRef.current.length > 1) removeWidgets(multiRef.current);
-        else if (selected != null) removeWidget(selected);
-        else removePrompt();
-        return;
-      }
-      if (!typing && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
-        e.preventDefault();
-        const step = e.shiftKey ? 10 : 1;
-        const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
-        const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
-        if (multiRef.current.length > 1) {
-          for (const j of multiRef.current) nudge(j, dx, dy);
-        } else if (selected != null) nudge(selected, dx, dy);
-        else nudgePrompt(dx, dy);
-      }
-    };
-    const onUp = (e: KeyboardEvent) => {
-      if (e.code === "Space") setSpaceDown(false);
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("keyup", onUp);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("keyup", onUp);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, selPrompt, save, undoEdit, redoEdit, saveComp, tplOpen, preview, focus, multi, setZoom, zoom, pvScale]);
+  useEditorShortcuts({
+    draftRef, multiRef, grpEnteredRef,
+    selected, selPrompt, preview, focus,
+    disabled: Boolean(saveComp || tplOpen),
+    cancelTreeDrag, save, undoEdit, redoEdit, togglePreview,
+    setDrawing, setHand, setFocus, setSpaceDown, setZoom, zoomSelection,
+    setMulti, setSelected, setSelPrompt, setCtxMenu, setAddOpen,
+    enterGrp, enterGroupAt, groupSel, ungroupSel,
+    duplicateWidget, duplicateWidgets, removeWidget, removeWidgets, removePrompt,
+    nudgeWidgets, nudgePrompt,
+  });
 
   // --- 渲染 ------------------------------------------------------------------
 
@@ -1108,7 +835,7 @@ export default function EditorPage({ shared }: { shared: Shared }) {
 
   return (
     <main className="studio-root" data-preview={preview}>
-      <EditorToolbar dirty={dirty} saving={saving} conflict={conflict} preview={preview}
+      <EditorToolbar isolated={meta?.studio_preview} simulation={simulation} setSimulation={setSimulation} metrics={metrics} dirty={dirty} saving={saving} conflict={conflict} preview={preview}
         classicCount={classicCount} canUndo={!!histRef.current.length} canRedo={!!redoRef.current.length}
         undo={undoEdit} redo={redoEdit} save={save} discard={discardDraft} revert={undoSaved}
         explode={explodeAllClassic} refresh={() => { void shared.refreshAll(); void loadConfig(); }} templates={() => setTplOpen(true)}
@@ -1168,9 +895,28 @@ export default function EditorPage({ shared }: { shared: Shared }) {
           draft={draft} meta={meta} pvKey={pvKey} pvScale={pvScale} spaceDown={spaceRef.current}
           preview={preview} focus={focus} zoom={setZoom} addFree={addFree} hover={hover} onHover={setHover}
           rects={rects} promptRect={promptRect} multi={multi} selPrompt={selPrompt}
+          drawing={drawing}
+          onCancelDraw={() => setDrawing(false)}
+          onFinishCurve={geom => {
+            const d = draftRef.current;
+            if (!d) return;
+            pushHistory();
+            const created = createWidget("curve", d.widgets.length, metrics, meta);
+            Object.assign(created, geom);
+            if (grpEnteredRef.current) created.group = grpEnteredRef.current;
+            d.widgets.push(created);
+            const idx = d.widgets.length - 1;
+            setDrawing(false);
+            setSelected(idx);
+            setMulti([idx]);
+            setSelPrompt(false);
+            onDraftCommit();
+          }}
+          onCurveBeginEdit={pushHistory}
+          onCurveMutate={onDraftCommit}
           wrapRef={wrapRef} canvasBoxRef={canvasBoxRef} frameRef={frameRef}
           boxRefs={boxRefs} promptBoxRef={promptBoxRef} multiBoxRef={multiBoxRef}
-          vgRef={vgRef} hgRef={hgRef} dimRef={dimRef} bandRef={bandRef}
+          vgRef={vgRef} hgRef={hgRef} spaceGuideRef={spaceGuideRef} dimRef={dimRef} bandRef={bandRef}
           pushPreview={pushPreview}
           onBgMouseDown={e => {
             if (e.button === 1 || (e.button === 0 && spaceRef.current)) startPan(e);
@@ -1184,7 +930,8 @@ export default function EditorPage({ shared }: { shared: Shared }) {
           enterGroupAt={enterGroupAt} openCtx={openCtx}
         >
           {!preview && <CanvasTools scale={pvScale} zoom={setZoom} grid={gridOn} step={gridStep}
-            snap={snapOn} hand={hand} setHand={setHand} toggleGrid={() => setGridOn(v=>!v)}
+            snap={snapOn} hand={hand} setHand={setHand} drawing={drawing} setDrawing={setDrawing}
+            toggleGrid={() => setGridOn(v=>!v)}
             toggleSnap={() => setSnapOn(v=>!v)} showLayers={showLayers} showProps={showProps}
             toggleLayers={() => togglePanel(true)} toggleProps={() => togglePanel(false)}
             focus={focus} toggleFocus={() => setFocus(v=>!v)} hasSelection={!!multi.length || selPrompt}
@@ -1206,7 +953,7 @@ export default function EditorPage({ shared }: { shared: Shared }) {
         )}
       </div>
 
-      {!preview && <StudioStatus check={check} msg={msg.text} count={multi.length} prompt={selPrompt} focus={zoomSelection}/>}
+      {!preview && <StudioStatus check={clipping ? {errors:check?.errors??[],warnings:[...(check?.warnings??[]),clipping]} : check} msg={msg.text} count={multi.length} prompt={selPrompt} focus={zoomSelection}/>}
 
       {ctxMenu && <EditorContextMenu menu={ctxMenu} close={closeCtx} multi={multi}
           widgetType={draft.widgets[ctxMenu.i]?.type}

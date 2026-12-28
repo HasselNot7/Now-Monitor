@@ -1,24 +1,112 @@
 /** 与 FastAPI 端点一一对应的类型定义。字段以 hwobs 各模块的返回为准。 */
 
-export type Widget = (CardsWidget | ChipsWidget | TextWidget | StatWidget | ProgressWidget | HtmlWidget | GaugeWidget | SparkWidget | PanelWidget | ValueWidget | IconWidget | ImageWidget | DividerWidget | BadgeWidget | BarsWidget | LightWidget | StackbarWidget | DynIconWidget | TableWidget | ClockWidget | SegmentWidget | TrendWidget | RangeWidget) & StyledWidget & GroupedWidget & NodeBase;
+export interface Channel { metric:string; label?:string; color?:string; min?:number; ceiling?:number }
+export interface Trigger {
+  metric:string;
+  op:">=" | "<=" | "=" | "!=" | ">" | "<" | "missing";
+  value:number;
+  effect:"pulse" | "glow" | "tint" | "hide" | "warn" | "show";
+  color?:string;
+}
+export interface Simulation { mode:"idle"|"game"|"full"|"hot"; values:Record<string,number|null> }
+export type Instrument = FreePos & (
+  | {type:"liquid"|"needle"|"spectrum"|"fan"|"orbit"|"seven"; metric:string; min?: number; ceiling?: number}
+  | {type:"radar"|"rings"; metrics:Channel[]}
+  | {type:"cores"; layout?:"cards"|"btop"; columns?:number; offset?:number; limit?:number}
+  | {type:"ticker"; text:string; speed?:number; size?:number}
+);
+export type Widget = (Instrument | MatrixWidget | MeterWidget | FrameWidget | CardsWidget | ChipsWidget | TextWidget | StatWidget | ProgressWidget | HtmlWidget | GaugeWidget | SparkWidget | PanelWidget | ValueWidget | IconWidget | ImageWidget | DividerWidget | BadgeWidget | BarsWidget | LightWidget | StackbarWidget | DynIconWidget | TableWidget | ClockWidget | SegmentWidget | TrendWidget | RangeWidget | MultisparkWidget | DisksWidget | TimerWidget | AlertbarWidget | CurveWidget) & StyledWidget & GroupedWidget & NodeBase;
 
+export interface MatrixWidget extends FreePos {
+  type: "matrix"; metric: string; samples?: number; pitch?: number; min?: number; ceiling?: number; pivot?: number;
+  mode?: "mirror" | "rise" | "fall" | "heat"; shape?: "braille" | "dots" | "blocks" | "bars";
+}
+export interface MeterWidget extends FreePos {
+  type: "meter"; metric: string; label?: string; count?: number; thickness?: number; track_style?: "solid" | "dots"; size?: number; min?: number; ceiling?: number; pivot?: number;
+}
+export interface FrameWidget extends FreePos {
+  type: "frame"; title?: string; index?: string; tag?: string; radius?: number; stroke?: number; size?: number;
+}
 export interface ClockWidget extends FreePos {
-  type: "clock"; language?: "auto" | "zh" | "en"; size?: number; date?: boolean; seconds?: boolean; hour12?: boolean;
+  type: "clock"; language?: "auto" | "zh" | "en"; size?: number; date?: boolean; seconds?: boolean; hour12?: boolean; align?: "left" | "center" | "right";
 }
 export interface SegmentWidget extends FreePos {
-  type: "segments"; metric: string; count?: number; gap?: number; h?: number;
+  type: "segments"; metric: string; count?: number; gap?: number; h?: number; min?: number; ceiling?: number;
 }
 export interface TrendWidget extends FreePos {
-  type: "trend"; metric: string; label?: string; samples?: number; size?: number; h?: number;
+  type: "trend"; metric: string; label?: string; samples?: number; size?: number; h?: number; min?: number; ceiling?: number;
 }
 export interface RangeWidget extends FreePos {
-  type: "range"; language?: "auto" | "zh" | "en"; metric: string; samples?: number; size?: number;
+  type: "range"; language?: "auto" | "zh" | "en"; metric: string; samples?: number; scope?: "window" | "session"; size?: number;
+}
+export interface MultisparkWidget extends FreePos {
+  type: "multispark"; metrics: GroupDef; samples?: number; mode?: "overlay" | "mirror"; min?: number; ceiling?: number;
+}
+export interface DisksWidget extends FreePos {
+  type: "disks"; max_rows?: number; row_h?: number; show_temp?: boolean; warn_temp?: number; show_rate?: boolean; language?: "auto" | "zh" | "en";
+}
+export interface TimerWidget extends FreePos {
+  type: "timer"; mode?: "uptime" | "countdown"; prefix?: string; minutes?: number; size?: number; show_seconds?: boolean;
+}
+export interface AlertRule {
+  metric: string;
+  op: ">=" | "<=" | "zero" | "nonzero";
+  value?: number;
+  level?: "high" | "warn";
+  message?: string;
+}
+export interface AlertbarWidget extends FreePos {
+  type: "alertbar";
+  ok_text?: string;
+  effect?: "glow" | "solid" | "minimal";
+  auto_warn?: boolean;
+  show_history?: boolean;
+  hide_ok?: boolean;
+  preview_alert?: boolean;
+  size?: number;
+  language?: "auto" | "zh" | "en";
+  items?: AlertRule[];
+}
+
+export interface CurveAnchor {
+  x: number;
+  y: number;
+  in?: [number, number];
+  out?: [number, number];
+  mode?: "smooth" | "corner";
+}
+
+export type CurvePoint = [number, number] | CurveAnchor;
+
+export interface CurveWidget extends FreePos {
+  type: "curve";
+  points?: CurvePoint[];
+  smooth?: boolean;
+  closed?: boolean;
+  thickness?: number;
+  dash?: "solid" | "dashed" | "dotted";
+  arrow_start?: "none" | "arrow" | "dot" | "diamond";
+  arrow_end?: "none" | "arrow" | "dot" | "diamond";
 }
 
 /** 统一 Node 模型的公共字段：画布上每个部件都有的变换与状态。
  * 全部可选 —— 旧版式没有这些字段，零迁移。渲染器消费 rotation/visible；
  * locked 纯编辑器语义（不可拖/不可删），渲染器不读。 */
+export interface TextFormat {
+  font?: string;
+  fontZh?: string;
+  size?: number;
+  weight?: number;
+  color?: string;
+  spacing?: number;
+  italic?: boolean;
+}
+
 export interface NodeBase {
+  typography?: Record<string, TextFormat>;
+  fontFamily?: string;
+  fontZh?: string;
+  rules?: Trigger[];
   /** 旋转（度，顺时针，绕部件中心） */
   rotation?: number;
   /** false = 隐藏：渲染器不画、编辑器不回报几何（图层面板仍列出） */
@@ -170,6 +258,8 @@ export interface SparkWidget extends FreePos {
   h?: number;
   /** 采样秒数（10~300） */
   samples?: number;
+  min?: number;
+  ceiling?: number;
 }
 
 /** 柱状条：卡片内嵌迷你曲线的独立形态（canvas 直方图，字段与 spark 同构） */
@@ -179,6 +269,8 @@ export interface BarsWidget extends FreePos {
   w?: number;
   h?: number;
   samples?: number;
+  min?: number;
+  ceiling?: number;
 }
 
 export interface PanelWidget extends FreePos {
@@ -200,6 +292,10 @@ export interface MetricRef {
   digits2?: number;
   pair?: string[];
   diff?: string[];
+  /** 多序列部件（multispark / stackbar）的单条自定义色与独立量程 */
+  color?: string;
+  min?: number;
+  ceiling?: number;
 }
 
 export interface GroupDef {
@@ -214,6 +310,7 @@ export interface GroupDef {
 export interface CardItem {
   key: string;
   label: string;
+  icon?: string;
   bar?: string;
   bar_full?: number;
   value?: GroupDef;
@@ -231,8 +328,10 @@ export interface CardsWidget {
 
 export interface ChipsWidget {
   type: "chips";
+  variant?: "pill" | "soft" | "plain";
   font?: number;
   margin_top?: number;
+  wrap?: boolean;
   fit?: "none" | "shrink";
   items: string[];
 }
@@ -242,6 +341,7 @@ export interface TextWidget {
   text: string;
   size?: number;
   margin_top?: number;
+  align?: "left" | "center" | "right";
 }
 
 /** 自由画布部件的定位字段：mode=free 时生效 */
@@ -257,6 +357,7 @@ export interface StatWidget extends FreePos {
   metric: string;
   label?: string;
   size?: number;
+  align?: "left" | "center" | "right";
 }
 
 export interface ProgressWidget extends FreePos {
@@ -266,6 +367,8 @@ export interface ProgressWidget extends FreePos {
   height?: number;
   /** N2（D3-A）：竖向进度条 —— 长吃几何 h、粗吃几何 w */
   orientation?: "h" | "v";
+  min?: number;
+  ceiling?: number;
 }
 
 export interface HtmlWidget extends FreePos {
@@ -281,10 +384,18 @@ export interface GaugeWidget extends FreePos {
   ring?: number;
   /** N2（D6）：half = 上半环 180°，指针惯例朝上 */
   arc?: "full" | "half";
+  min?: number;
+  ceiling?: number;
 }
 
 
 export interface Canvas {
+  font?: string;
+  fontZh?: string;
+  fps?: number;
+  radius?: number;
+  motion?: number;
+  interval?: number;
   language?: "zh" | "en";
   w: number;
   h: number;
@@ -304,6 +415,7 @@ export interface OverlayConfig {
   /** 组显示名（路径 → 名字）：纯编辑器层组织信息，渲染器不读 */
   groups?: Record<string, string>;
   prompt?: {
+    typography?: NodeBase["typography"];
     user?: string; cmd?: string; cursor?: boolean; size?: number;
     /** 自由画布专用：可拖到任意位置，不写回退画布内边距 */
     x?: number;
@@ -314,6 +426,8 @@ export interface OverlayConfig {
 
 /** 模板库里的一条：一个不同尺寸的常用版式。 */
 export interface LayoutPreset {
+  scene?: string;
+  series?: string;
   id: string;
   name: string;
   desc: string;
@@ -426,6 +540,21 @@ export interface UnknownSensor {
   id: string;
   label: string;
   value: string;
+  unit?: string;
+  provider?: "aida64" | "hwinfo";
+}
+
+export interface SourceStatus {
+  online: boolean;
+  enabled: boolean;
+  count: number;
+}
+
+export interface SourcesConfig {
+  order: string[];
+  disabled: string[];
+  meta: Record<string, { label: string; desc: string }>;
+  status: Record<string, SourceStatus>;
 }
 
 export interface Sample {
@@ -447,10 +576,20 @@ export interface HW {
   net?: {up_mbps?: number; down_mbps?: number};
   ok: boolean;
   degraded?: string | null;
+  active_sources?: string[];
+  source_order?: string[];
+  source_status?: Record<string, SourceStatus>;
   exported: number;
   missing: string[];
   sources: Record<string, string | null>;
   [key: string]: unknown;
+}
+
+export interface AssetItem {
+  name: string;
+  url: string;
+  size: number;
+  mtime: number;
 }
 
 /** 部件注册表元数据（/api/widgets/meta）：编辑器的组件菜单、默认值和
@@ -459,7 +598,7 @@ export interface HW {
 export interface StyleField {
   key: string;
   label: string;
-  type: "color" | "range" | "int" | "bool";
+  type: "color" | "range" | "int" | "bool" | "stops";
   min?: number;
   max?: number;
   step?: number;
@@ -532,6 +671,7 @@ export interface MetaCategory {
 }
 
 export interface WidgetsMeta {
+  studio_preview?:boolean;
   order: string[];
   categories?: MetaCategory[];
   /** 共享内置图标名清单（SSOT 在 widgets.py 的 ICON_NAMES） */
@@ -539,5 +679,5 @@ export interface WidgetsMeta {
   /** 共享映射条件算子清单（SSOT 在 widgets.py 的 MAPPING_OPS） */
   mapping_ops?: MappingOp[];
   widgets: Record<string, WidgetMeta>;
-  themes: Record<string, { label: string; vars: Record<string, string> }>;
+  themes: Record<string, { label: string; vars: Record<string, string>; source?: "user" | "builtin" }>;
 }

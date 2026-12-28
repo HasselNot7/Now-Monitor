@@ -57,5 +57,8 @@ assets/app_preview.png
 # skills CLI 的本地安装锁（指向临时克隆路径，机器专属）
 skills-lock.json
 
-# 本机保存的自定义组件
+# 本机保存的自定义组件 / 主题 / 数据源配置 / 上传图片
 overlays/user_components.json
+overlays/user_themes.json
+overlays/sources.json
+overlays/assets/

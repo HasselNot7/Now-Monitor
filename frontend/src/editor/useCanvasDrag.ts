@@ -4,8 +4,8 @@ import type {
   DynIconWidget, FreePos, GaugeWidget, HtmlWidget, NodeBase, OverlayConfig,
   ProgressWidget, WidgetsMeta,
 } from "../types";
-import { resizeTo, snapAxis } from "./geometry";
-import type { DragState, Rect } from "./geometry";
+import { computeSpacingGuides, resizeTo, snapAxis } from "./geometry";
+import type { DragState, Rect, SpacingGuide } from "./geometry";
 import { selTargetsAt } from "./groupTree";
 import { geomOf, heightEditable, stretchable } from "./widgetRegistry";
 
@@ -76,8 +76,37 @@ export function useCanvasDrag({
   const multiBoxRef = useRef<HTMLDivElement>(null);
   const vgRef = useRef<HTMLDivElement>(null);
   const hgRef = useRef<HTMLDivElement>(null);
+  const spaceGuideRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
+
+  const renderSpaceGuides = (guides: SpacingGuide[], scale: number) => {
+    const el = spaceGuideRef.current;
+    if (!el) return;
+    if (!guides.length) { el.replaceChildren(); return; }
+    const frag = document.createDocumentFragment();
+    for (const g of guides) {
+      const line = document.createElement("div");
+      const label = document.createElement("span");
+      label.textContent = String(g.dist);
+      if (g.axis === "h") {
+        const len = Math.max(1, (g.x2 - g.x1) * scale);
+        line.className = "space-guide space-guide-h";
+        line.style.left = g.x1 * scale + "px";
+        line.style.top = g.y1 * scale + "px";
+        line.style.width = len + "px";
+      } else {
+        const len = Math.max(1, (g.y2 - g.y1) * scale);
+        line.className = "space-guide space-guide-v";
+        line.style.left = g.x1 * scale + "px";
+        line.style.top = g.y1 * scale + "px";
+        line.style.height = len + "px";
+      }
+      line.appendChild(label);
+      frag.appendChild(line);
+    }
+    el.replaceChildren(frag);
+  };
 
   const startPan = (e: React.MouseEvent) => {
     const el = wrapRef.current;
@@ -519,6 +548,18 @@ export function useCanvasDrag({
         if (snY != null) { hg.style.display = "block"; hg.style.top = snY * scale + "px"; }
         else hg.style.display = "none";
       }
+      if (d.target === "widget") {
+        const skip = new Set(d.targets && d.targets.length > 1 ? d.targets : [d.i]);
+        const others: Rect[] = [];
+        const rs = rectsRef.current;
+        for (let j = 0; j < cur.widgets.length; j++) {
+          if (skip.has(j)) continue;
+          const r = rs[j];
+          if (r && cur.widgets[j]?.visible !== false) others.push(r);
+        }
+        const bw = d.stretch ? W - nx : d.ow;
+        renderSpaceGuides(computeSpacingGuides({ x: nx, y: ny, w: bw, h: d.oh }, others), scale);
+      }
     };
 
     const up = () => {
@@ -526,6 +567,7 @@ export function useCanvasDrag({
       dragRef.current = null;
       if (vgRef.current) vgRef.current.style.display = "none";
       if (hgRef.current) hgRef.current.style.display = "none";
+      if (spaceGuideRef.current) spaceGuideRef.current.replaceChildren();
       if (dimRef.current) dimRef.current.style.display = "none";
       const cur = draftRef.current;
       const flush = () => {
@@ -591,25 +633,46 @@ export function useCanvasDrag({
       pendingRectsRef.current = null;
       commitRef.current.pushHistory();
       if (d.target === "widget" && d.mode === "move" && d.targets && d.targets.length > 1) {
+        const scale = scaleRef.current;
         for (const j of d.targets) {
           const p = j === d.i ? { x: d.nx, y: d.ny } : (d.npos?.[j] ?? d.origins?.[j]);
           const wj = cur.widgets[j] as FreePos | undefined;
           if (!wj || !p || (cur.widgets[j] as NodeBase)?.locked) continue;
           wj.x = p.x;
           wj.y = p.y;
+          const jnode = boxRefs.current.get(j);
+          if (jnode) { jnode.style.left = p.x * scale + "px"; jnode.style.top = p.y * scale + "px"; }
         }
         setDraft({ ...cur });
         commitRef.current.onChange();
         return;
       }
+      const scale = scaleRef.current;
       if (d.target === "prompt") {
         if (cur.prompt) { cur.prompt.x = d.nx; cur.prompt.y = d.ny; }
+        if (promptBoxRef.current) {
+          promptBoxRef.current.style.left = d.nx * scale + "px";
+          promptBoxRef.current.style.top = d.ny * scale + "px";
+        }
       } else {
         const w = cur.widgets[d.i] as FreePos | undefined;
         if (!w) return;
         if (d.mode === "move") {
           w.x = d.nx;
           w.y = d.ny;
+          // 吸附回原网格坐标时 React props 未变不会覆写行内样式，此处主动同步消除错位
+          const node = boxRefs.current.get(d.i);
+          if (node) {
+            node.style.left = d.nx * scale + "px";
+            node.style.top = d.ny * scale + "px";
+          }
+          const host = frameRef.current?.contentDocument?.querySelector(
+            `[data-wi="${d.i}"]`,
+          ) as HTMLElement | null;
+          if (host) {
+            host.style.left = d.nx + "px";
+            host.style.top = d.ny + "px";
+          }
         } else {
           w.x = d.nx;
           w.y = d.ny;
@@ -653,6 +716,7 @@ export function useCanvasDrag({
     multiBoxRef,
     vgRef,
     hgRef,
+    spaceGuideRef,
     dimRef,
     bandRef,
     startPan,

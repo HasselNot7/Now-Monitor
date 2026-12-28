@@ -23,6 +23,7 @@ export const PSEUDO_REFS = {
 // 三件套/主题表），不许出现两个模块各自持有一份的可疑全局。
 export const state = {
   HW: null,
+  motion: 400, fps: 25, refreshMs: REFRESH_MS,
   byOut: new Map(),   // 输出路径 -> 注册表条目
   instances: [],
   tickSeq: 0,         // 每次实际采样自增：一条曲线被多张卡引用时，一帧只补一个采样
@@ -42,9 +43,29 @@ probe.style.cssText =
 // 单一采样器：指标路径 -> { buf, cap, sampled }。一帧每路径只补一个采样
 // （sampled !== tickSeq 判据），容量取所有消费者声明的最大 cap；
 // 消费方（cards 内嵌曲线 / spark / bars / HWOB.history）各自 tail 末尾 N 个。
-const sampler = new Map();
+const liveSamples = new Map();
+let sampler = liveSamples;
+export function previewSamples(mock) {
+  sampler = mock ? new Map() : liveSamples;
+}
+export function updateSimulatedSample() {
+  if (sampler === liveSamples) return;
+  for (const [path,s] of sampler) {
+    if (s.buf.length) s.buf[s.buf.length-1]=dig(state.HW,path);
+  }
+}
+export function recordLive(frame) {
+  for (const path of state.byOut.keys()) {
+    const s = liveSamples.get(path) || {buf: [], cap: 300};
+    s.cap = Math.max(s.cap, 300);
+    s.sampled = state.tickSeq;
+    s.buf.push(dig(frame,path));
+    if (s.buf.length > s.cap) s.buf.shift();
+    liveSamples.set(path,s);
+  }
+}
 
-// 只用于独立的模板缩略图文档。示例曲线不会进入预览、OBS 或采样接口。
+// 仅在独立的缩略图文档和编辑器的模拟采样表中载入示例历史。
 export function seedThumbnail(history) {
   for (const [path, buf] of Object.entries(history)) {
     sampler.set(path, {buf, cap:buf.length, sampled:state.tickSeq});
@@ -63,14 +84,39 @@ export function sample(path, cap) {
 }
 export const tail = (buf, n) => (buf.length > n ? buf.slice(buf.length - n) : buf);
 
+// 本次运行极值（Session Peak）：按指标路径累积自页面启动以来的最低/均值/最高值，
+// 供 range(scope='session') 与 stat(show_peak=true) 共用，不受 300s 滑动缓冲上限限制。
+const sessionStats = new Map();
+export function sessionPeak(path) {
+  const v = state.HW ? dig(state.HW, path) : null;
+  let rec = sessionStats.get(path);
+  if (!rec) {
+    rec = { min: Infinity, max: -Infinity, sum: 0, count: 0, lastTick: -1 };
+    sessionStats.set(path, rec);
+  }
+  if (Number.isFinite(v) && rec.lastTick !== state.tickSeq) {
+    rec.lastTick = state.tickSeq;
+    if (v < rec.min) rec.min = v;
+    if (v > rec.max) rec.max = v;
+    rec.sum += v;
+    rec.count += 1;
+  }
+  return rec.count > 0
+    ? { min: rec.min, avg: rec.sum / rec.count, max: rec.max, count: rec.count }
+    : { min: null, avg: null, max: null, count: 0 };
+}
+export function resetSessionStats() {
+  sessionStats.clear();
+}
+
 // 百分比保留 20% 的最低量程。网速等小数读数按实际峰值绘制。
 export function chartPeak(values, metric) {
   return Math.max(metric?.unit === '%' ? 20 : 0, ...values.filter(Number.isFinite)) || 1;
 }
 
 // --- canvas 部件的帧间缓动（spark / bars 共用） ------------------------------
-// 时长与壳 CSS 的 --anim-ms（monitor.html :root）同源口径：400ms，改必同改。
-export const ANIM_MS = 400;
+// 与 CSS 过渡共用画布配置。容纳半毫秒时钟误差，避免刷新间隔被整帧取整。
+export const frameInterval = () => 1000 / (state.fps || 1) - .5;
 
 // 种子表：kind:path -> 该路径上一实例最后画到的显示值。仅在新实例初始化时拷贝
 // 一份当起点（preview 重建从这里续接，不闪回）；运行中的显示数组按实例私有，
@@ -78,7 +124,7 @@ export const ANIM_MS = 400;
 const shownSeeds = new Map();
 
 // 每 tick 调一次 render(target, draw)：以实例当前的显示值为起点向 target 缓动
-// （easeOutCubic），rAF 节流 ≥40ms/帧（≤25fps 红线），窗口外完全停表。
+// （easeOutCubic），受画布帧率约束，过渡结束后停表。
 // 变长的新槽立即到位（与卡片 DOM 新 <i> 一致），变短截断；null 不插值直接跳
 // （保住 spark 断线 / bars 空槽语义，缺失数据不画假值）。
 export function makeTween(key) {
@@ -95,8 +141,8 @@ export function makeTween(key) {
       const t0 = performance.now();
       let last = -Infinity;
       const step = now => {
-        const p = Math.min(1, (now - t0) / ANIM_MS);
-        if (p < 1 && now - last < 40) { raf = requestAnimationFrame(step); return; }
+        const p = state.fps && state.motion ? Math.min(1, (now - t0) / state.motion) : 1;
+        if (p < 1 && now - last < frameInterval()) { raf = requestAnimationFrame(step); return; }
         last = now;
         const e = 1 - (1 - p) ** 3;                    // easeOutCubic
         for (let i = 0; i < target.length; i++) {
@@ -213,7 +259,7 @@ export const esc = s => String(s).replace(/[&<>"']/g, c =>
 // 「全局主题 + 单组件覆盖」不需要任何优先级魔法。变量名映射见 THEME_VARS；
 // 主题清单单一来源在 hwobs/themes.py，boot 时随 /api/widgets/meta 拿到。
 export const THEME_VARS = {
-  bg: '--bg-color', text: '--text-color', label: '--label-color',
+  surface: '--surface-color', bg: '--bg-color', text: '--text-color', label: '--label-color',
   chip: '--chip-label', dim: '--dim-color', subtext: '--subtext-color',
   bar_bg: '--bar-bg', bar_fill: '--bar-fill', high: '--bar-high',
   prompt_user: '--prompt-user', prompt_symbol: '--prompt-symbol',
@@ -246,6 +292,9 @@ export function withAlpha(color, alphaPct) {
 // 组件级 style（hwobs/widgets.py 的 style_schema 是它的契约）：颜色键重定义
 // CSS 变量，bg.* 让任意组件长出卡片底。各工厂自己的特有键（brackets 等）自取。
 export function applyStyle(host, w) {
+  if (w.fontFamily || w.fontZh) {
+    host.style.setProperty('--console-font', fontStack(w.fontFamily || state.canvasFont, w.fontZh || state.canvasFontZh));
+  }
   const st = w && w.style;
   if (!st || typeof st !== 'object') return;
   const set = (name, v) => host.style.setProperty(name, v);
@@ -264,7 +313,7 @@ export function applyStyle(host, w) {
   const bg = st.bg;
   if (bg && typeof bg === 'object' && typeof bg.color === 'string' && bg.color) {
     host.style.backgroundColor = withAlpha(bg.color, bg.alpha);
-    host.style.borderRadius = Math.max(0, bg.radius ?? 12) + 'px';
+    host.style.borderRadius = bg.radius == null ? 'var(--surface-radius, 12px)' : Math.max(0, bg.radius) + 'px';
     if (Number.isFinite(bg.padding) && bg.padding > 0) host.style.padding = bg.padding + 'px';
     if (Number.isFinite(bg.border) && bg.border > 0) {
       host.style.border = bg.border + 'px solid ' +
@@ -273,9 +322,56 @@ export function applyStyle(host, w) {
   }
 }
 
+const CJK_RANGE = 'U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF';
+const cjkAliases = new Map();
+let cjkStyleEl = null;
+
+// 为指定中文字体注册仅覆盖 CJK 字符集的 @font-face 别名，
+// 即使英文字体本身内置中文字形（如 JetBrains Maple Mono），中文仍会精准落到中文字体。
+export function registerCjkFont(name) {
+  if (!name) return '';
+  if (cjkAliases.has(name)) return cjkAliases.get(name);
+  const alias = 'hwobs-cjk-' + cjkAliases.size;
+  cjkAliases.set(name, alias);
+  if (!cjkStyleEl) {
+    cjkStyleEl = document.createElement('style');
+    cjkStyleEl.id = 'hwobs-cjk-fonts';
+    document.head.appendChild(cjkStyleEl);
+  }
+  const q = JSON.stringify(name);
+  const qMed = JSON.stringify(name + ' Medium');
+  const qBold = JSON.stringify(name + ' Bold');
+  cjkStyleEl.textContent +=
+    `@font-face{font-family:${JSON.stringify(alias)};src:local(${q});font-weight:100 499;unicode-range:${CJK_RANGE};}` +
+    `@font-face{font-family:${JSON.stringify(alias)};src:local(${qMed}),local(${q});font-weight:500 599;unicode-range:${CJK_RANGE};}` +
+    `@font-face{font-family:${JSON.stringify(alias)};src:local(${qBold}),local(${q});font-weight:600 900;unicode-range:${CJK_RANGE};}`;
+  return alias;
+}
+
+export function fontStack(latin, zh) {
+  const parts = [];
+  if (zh) parts.push(JSON.stringify(registerCjkFont(zh)));
+  if (latin) parts.push(JSON.stringify(latin));
+  else parts.push('"JetBrains Maple Mono"', '"JetBrains Mono"');
+  if (zh) parts.push(JSON.stringify(zh));
+  parts.push('"JetBrains Mono"', '"Noto Sans SC"', 'sans-serif');
+  return parts.join(', ');
+}
+
 export function applyCanvas(canvas) {
   if (!canvas) return;
   applyTheme(canvas.theme);
+  state.fps = canvas.fps ?? 25;
+  state.motion = state.fps ? (canvas.motion ?? 400) : 0;
+  const iv = Number(canvas.interval);
+  state.refreshMs = Number.isFinite(iv) ? Math.max(200, Math.min(10000, Math.round(iv))) : REFRESH_MS;
+  state.canvasFont = canvas.font || '';
+  state.canvasFontZh = canvas.fontZh || '';
+  const style = document.body.style;
+  style.setProperty('--console-font', (canvas.font || canvas.fontZh) ? fontStack(canvas.font, canvas.fontZh) : '');
+  style.setProperty('--surface-radius', canvas.radius == null ? '' : canvas.radius+'px');
+  style.setProperty('--anim-ms', state.motion+'ms');
+  document.body.classList.toggle('no-motion', !state.fps);
   const free = canvas.mode === 'free';
   document.body.classList.toggle('free', free);
   document.body.classList.toggle('transparent', !!canvas.transparent);
@@ -300,14 +396,15 @@ export function compileParts(src) {
   return parts;
 }
 
-export function partsToNodes(parts) {
+export function partsToNodes(parts, formatted=false) {
+  const literal = str => formatted && str ? el("span","literal",[text(str)]) : text(str);
   return parts.map((p, i) => {
     if (p.lit !== undefined) {
       // 旧版默认文本在占位符后还写了一个百分号。
       const prev = parts[i - 1]?.ref;
       if (prev && p.lit.startsWith('%') && meta({metric:prev}).unit === '%' &&
-          Number.isFinite(dig(state.HW,prev))) return text(p.lit.slice(1));
-      return text(p.lit);
+          Number.isFinite(dig(state.HW,prev))) return literal(p.lit.slice(1));
+      return literal(p.lit);
     }
     if (PSEUDO_REFS[p.ref]) {
       const pseudo = el('span', 'tv');

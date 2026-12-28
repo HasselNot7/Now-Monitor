@@ -16,9 +16,54 @@ def _known_paths(reg):
     return {m["out"] for m in reg["metrics"] if m.get("out")} | {m["id"] for m in reg["metrics"]}
 
 
+def _valid_font(value):
+    return (isinstance(value, str) and 0 < len(value) <= 80 and
+            all(ch.isalnum() or ch in " _-." for ch in value))
+
+
+def _typography_check(w, errors):
+    formats = w.get("typography", {})
+    if not isinstance(formats, dict) or len(formats) > 512:
+        errors.append("文字样式需要对象，最多 512 个位置")
+    else:
+        for key, fmt in formats.items():
+            if (not isinstance(key, str) or not key.isascii() or not key.isalnum() or len(key) > 24
+                    or not isinstance(fmt, dict)
+                    or set(fmt) - {"font", "fontZh", "size", "weight", "spacing", "color", "italic"}
+                    or ("font" in fmt and not _valid_font(fmt["font"]))
+                    or ("fontZh" in fmt and not _valid_font(fmt["fontZh"]))
+                    or ("color" in fmt and not is_color(fmt["color"]))
+                    or ("italic" in fmt and not isinstance(fmt["italic"], bool))
+                    or any(k in fmt and (type(fmt[k]) not in (int, float) or not lo <= fmt[k] <= hi)
+                           for k, lo, hi in (("size", 1, 512), ("weight", 100, 900), ("spacing", -10, 50)))):
+                errors.append("文字位置或排版参数无效")
+                break
+
+
 def _node_check(w, errors):
     """统一 Node 公共字段（所有部件通用的变换与状态）：全部可选，写了就得类型对。
     rotation 度数绕部件中心；visible=false 渲染器不画；locked 目前只有编辑器消费。"""
+    rules = w.get("rules", [])
+    if not isinstance(rules, list) or len(rules) > 16:
+        errors.append("条件规则需要数组，最多 16 条")
+    else:
+        for rule in rules:
+            if not isinstance(rule, dict) or not isinstance(rule.get("metric"), str) or not rule["metric"]:
+                errors.append("条件规则缺少指标")
+                continue
+            if rule.get("op") not in ("<", "<=", "=", ">=", ">", "!=", "missing"):
+                errors.append("条件比较方式无效")
+            if rule.get("effect") not in ("tint", "pulse", "glow", "hide", "warn", "show"):
+                errors.append("触发效果无效")
+            if type(rule.get("value")) not in (int, float) or not -1e12 <= rule["value"] <= 1e12:
+                errors.append("条件阈值无效")
+            if "color" in rule and not is_color(rule["color"]):
+                errors.append("条件颜色无效")
+    _typography_check(w, errors)
+    if "fontFamily" in w and not _valid_font(w["fontFamily"]):
+        errors.append("部件字体名称无效")
+    if "fontZh" in w and not _valid_font(w["fontZh"]):
+        errors.append("部件中文字体名称无效")
     if "group" in w and not isinstance(w["group"], str):
         errors.append("group 必须是字符串路径")
     for key in ("w", "h"):
@@ -61,6 +106,17 @@ def _canvas_check(cfg, errors):
 
     # 主题：字符串 = 内置主题名（渲染器解析，未知名回退默认，这里不卡死清单）；
     # 对象 = 自定义色板，值必须是颜色。
+    if "font" in canvas and not _valid_font(canvas["font"]):
+        errors.append("画布字体名称无效")
+    if "fontZh" in canvas and not _valid_font(canvas["fontZh"]):
+        errors.append("画布中文字体名称无效")
+    for key, maximum in (("radius", 100), ("motion", 2000)):
+        if key in canvas and (type(canvas[key]) is not int or not 0 <= canvas[key] <= maximum):
+            errors.append(f"{key} 需要 0~{maximum} 的整数")
+    if "interval" in canvas and (type(canvas["interval"]) is not int or not 200 <= canvas["interval"] <= 10000):
+        errors.append("采样间隔需要 200~10000 毫秒的整数")
+    if type(canvas.get("fps", 25)) is not int or canvas.get("fps", 25) not in (0, 15, 25, 30, 60):
+        errors.append("动画帧率无效")
     theme = canvas.get("theme")
     if theme is not None:
         if isinstance(theme, dict):
@@ -78,6 +134,7 @@ def _prompt_check(cfg, errors, free, width=None, height=None):
     p = cfg.get("prompt")
     if not p:
         return 0
+    _typography_check(p, errors)
     size = p.get("size", 19)
     if not isinstance(size, int) or not 8 <= size <= 60:
         errors.append(f"prompt.size 必须是 8~60 的整数（现在是 {size!r}）")

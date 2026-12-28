@@ -2,10 +2,15 @@
 // （hwobs-preview / hwobs-ready / hwobs-rects）。
 // 部件工厂在 registry.js，公共设施（状态/取值/样式/采样器）在 core.js。
 
-import { REFRESH_MS, state, seedThumbnail, probe, applyCanvas, applyStyle, el, text } from './core.js';
+import { typeset } from './typography.js';
+import { REFRESH_MS, state, dig, frameInterval, recordLive, resetSessionStats, updateSimulatedSample, previewSamples, seedThumbnail, probe, applyCanvas, applyStyle, el, text } from './core.js';
+import { conditional } from './rules.js';
+import { simulate } from './simulation.js';
 import { WIDGET_TYPES } from './registry.js';
 
-const thumbnail = state.PREVIEW && new URLSearchParams(location.search).has("thumbnail");
+const urlParams = new URLSearchParams(location.search);
+const thumbnail = state.PREVIEW && urlParams.has("thumbnail");
+const PROFILE = !state.PREVIEW ? (urlParams.get("profile") || "") : "";
 
 function buildPrompt(p) {
   const line = el('div', 'prompt-line', [
@@ -13,6 +18,7 @@ function buildPrompt(p) {
     el('span', 'prompt-symbol', [text('>')]),
     el('span', 'prompt-cmd', [text(p.cmd)]),
   ]);
+  typeset(line,{type:'prompt',typography:p.typography});
   if (p.size) line.style.fontSize = p.size + 'px';
   if (p.cursor) line.appendChild(el('div', 'cursor'));
   line.dataset.prompt = '1';   // 编辑器拖拽手柄靠它直改这个节点的样式跟手
@@ -42,6 +48,9 @@ function build(layout) {
       const language = !w.language || w.language === "auto" ? layout.canvas?.language : w.language;
       inst = make(w, language);
       applyStyle(inst.host, w);
+      if (w.typography && w.type !== 'ticker') inst.typeset = () => typeset(inst.host,w);
+      inst.static = ['frame','panel','divider','image','icon','curve'].includes(w.type);
+      inst.hidden = w.visible === false;
     } catch (error) {
       while (document.body.lastElementChild && document.body.lastElementChild !== before)
         document.body.lastElementChild.remove();
@@ -67,15 +76,23 @@ function build(layout) {
       host.style.top = (w.y || 0) + 'px';
       // 方向型部件的短边由线粗决定，圆形部件的外框与 size 同步。
       const line = w.type === 'divider';
+      const flexMinH = [
+        'meter', 'ticker', 'alertbar', 'multispark', 'trend', 'frame',
+        'clock', 'range', 'cards', 'chips', 'text', 'stat', 'value', 'badge',
+        'light', 'table', 'disks', 'timer',
+      ];
       if (w.w && !(line && w.vertical) && !['gauge','dynicon','icon'].includes(w.type))
         host.style.width = w.w + 'px';
-      if (w.h && !(line && !w.vertical) && !(w.type === 'progress' && w.orientation !== 'v'))
-        host.style.height = w.h + 'px';
+      if (w.h && !(line && !w.vertical) && !(w.type === 'progress' && w.orientation !== 'v')) {
+        if (flexMinH.includes(w.type)) host.style.minHeight = w.h + 'px';
+        else host.style.height = w.h + 'px';
+      }
       if (!w.w && (w.type === 'cards' || w.type === 'chips' || w.type === 'text' || w.type === 'table')) {
         host.style.right = '0px';
       }
       host.style.marginTop = '0px';
     }
+    inst.condition = conditional(host,w);
   });
   document.body.appendChild(probe);
   if (state.PREVIEW && !thumbnail) watchRects();
@@ -117,7 +134,48 @@ function watchRects() {
 }
 if (state.PREVIEW && !thumbnail) document.fonts.ready.then(reportRectsSoon);
 
+let animation = 0, previousFrame = 0;
+function animate(now) {
+  animation = 0;
+  if (!state.fps) return;
+  if (now - previousFrame < frameInterval()) {
+    animation = requestAnimationFrame(animate);
+    return;
+  }
+  previousFrame = now;
+  let active = false;
+  for (const inst of state.instances) {
+    if (!inst.moving || inst.broken) continue;
+    try {
+      inst.moving = inst.paint(now);
+      active ||= inst.moving;
+    } catch (error) {
+      inst.broken = true;
+      console.error('仪表动画失败', error);
+    }
+  }
+  if (active) animation = requestAnimationFrame(animate);
+}
+
+let animatePreview = false, previewTimer, diagnosticFrame;
+function previewDiagnostics() {
+  if (!state.PREVIEW || thumbnail || diagnosticFrame) return;
+  diagnosticFrame=requestAnimationFrame(()=>{
+    diagnosticFrame=0;
+    const clipped=[];
+    for (const {host,hidden} of state.instances) {
+      if(hidden || host.style.visibility==='hidden' || !host.hasAttribute('data-wi') ||
+         host.classList.contains('instrument-ticker')) continue;
+      if(host.offsetTop+host.offsetHeight>document.body.offsetHeight+1 ||
+         host.offsetLeft+host.offsetWidth>document.body.offsetWidth+1 ||
+         host.scrollWidth-host.clientWidth>3 || host.scrollHeight-host.clientHeight>3)
+        clipped.push(+host.dataset.wi+1);
+    }
+    parent.postMessage({type:'hwobs-diagnostics',clipped},location.origin);
+  });
+}
 function render() {
+  previewDiagnostics();
   document.body.classList.toggle('offline', !state.HW);
   document.body.classList.toggle('degraded', !!(state.HW && state.HW.degraded));
   // P2b：一个部件抛错不许带走整张叠加层。update() 里的配置性崩溃（拿 undefined 去
@@ -126,8 +184,18 @@ function render() {
   // 刻意不给坏件加 .err 视觉态：观感契约的四个状态色（灰=缺数据 黄=名字 绿=正常
   // 红=告警）已满，不为此发明第五态 —— 坏件停在最后一次画面上，配置问题由 layout-check 报。
   for (const inst of state.instances) {
-    if (inst.broken) continue;
-    try { inst.update(); }
+    if (inst.broken || inst.hidden) continue;
+    try {
+      const changed = inst.condition?.();
+      if (inst.host.style.visibility === 'hidden') { inst.moving = false; continue; }
+      if (!changed && inst.static && inst.drawn) continue;
+      inst.moving = !!inst.update() && !!inst.paint;
+      inst.typeset?.();
+      inst.afterTypeset?.();
+      inst.drawn = true;
+      if (inst.moving && !animation && state.fps && (!thumbnail || animatePreview))
+        animation = requestAnimationFrame(animate);
+    }
     catch (e) {
       inst.broken = true;
       console.error('部件 update 抛错，已停用该件（其余件继续更新）：', e);
@@ -136,6 +204,8 @@ function render() {
 }
 
 function clearDom() {
+  cancelAnimationFrame(animation);
+  animation = 0;
   // body 里静态的只有壳页面的 <script> 标签，其余都是 build 出来的节点
   for (const n of Array.from(document.body.children)) {
     if (n.tagName === 'SCRIPT') continue;
@@ -147,9 +217,15 @@ function clearDom() {
 function acceptPreview(layout) {
   state.pendingPreview = layout;
   if (!state.booted) return;
+  const prevMs = state.refreshMs;
   clearDom();
   build(layout);
   render();
+  // 预览中把采样间隔改短时立即重排下一次 tick，不必干等旧的长间隔
+  if (state.refreshMs < prevMs && tickTimer) {
+    clearTimeout(tickTimer);
+    tickTimer = setTimeout(tick, Math.max(100, state.refreshMs));
+  }
 }
 
 // G2 预览网格：编辑器推 {on, step, scale} —— step 是画布像素步长（吸附同源值），
@@ -181,18 +257,40 @@ if (state.PREVIEW) {
       });
       state.byOut = new Map(d.metrics.filter(m => m.out).map(m=>[m.out,m]));
       state.THEME_TABLE = d.themes;
+      clearInterval(previewTimer);
+      animatePreview = !!d.animate;
       state.HW = d.example;
+      previewSamples(true);
       seedThumbnail(d.history);
       clearDom();
       build({...d.layout, widgets});
       render();
+      if (animatePreview) {
+        previewTimer = setInterval(()=>{
+          state.tickSeq++;
+          state.HW = simulate(d.example,{mode:"game",values:{}},state.tickSeq);
+          render();
+        },1000);
+      }
       return;
     }
     if (!d || d.type !== 'hwobs-preview') return;
+    if (d.themes && typeof d.themes === 'object') state.THEME_TABLE = d.themes;
+    if (d.resetPeaks) { resetSessionStats(); if (state.booted) render(); }
     // 网格参数与版式解耦：缩放/开关网格只推 grid-only 消息，不触发整画布重建
     if (d.grid) applyGrid(d.grid);
+    let changed = false;
+    if ('simulation' in d && JSON.stringify(d.simulation) !== JSON.stringify(simulation)) {
+      const reset = simulation?.mode !== d.simulation?.mode;
+      simulation = d.simulation;
+      usePreviewFrame(reset);
+      if (!reset) updateSimulatedSample();
+      changed = true;
+    }
     if (d.layout) acceptPreview(d.layout);
+    else if (changed && state.booted) render();
   });
+  if (thumbnail) parent.postMessage({ type: 'hwobs-thumb-ready' }, location.origin);
 }
 
 async function getJSON(url) {
@@ -207,14 +305,31 @@ async function getJSON(url) {
   }
 }
 
+let simulation = null, liveFrame = null;
+function usePreviewFrame(reset) {
+  if (reset) previewSamples(!!simulation);
+  state.HW = simulation ? simulate(liveFrame, simulation, state.tickSeq) : liveFrame;
+  if (reset && simulation && state.byOut.size) {
+    const history = Object.create(null);
+    for (const [path] of state.byOut) history[path] = [];
+    for (let i = 59; i >= 0; i--) {
+      const frame = simulate(null, simulation, state.tickSeq-i);
+      for (const path of state.byOut.keys()) history[path].push(dig(frame,path));
+    }
+    seedThumbnail(history);
+  }
+}
+
 let runtime = null;
 async function syncLayout() {
   const frame = state.HW;
-  if (runtime && (!frame || (frame.metrics_revision === runtime.metrics_revision &&
+  if (runtime && !PROFILE && (!frame || (frame.metrics_revision === runtime.metrics_revision &&
       (state.PREVIEW || frame.layout_revision === runtime.layout_revision)))) return;
+  if (runtime && PROFILE && frame && frame.metrics_revision === runtime.metrics_revision) return;
 
   // 一个响应内读取版式、指标、版本。拉取失败保留上一版，下一帧重试。
-  const next = await getJSON('/api/runtime' + (state.PREVIEW ? '?preview=1' : ''));
+  const qs = state.PREVIEW ? '?preview=1' : (PROFILE ? '?profile=' + encodeURIComponent(PROFILE) : '');
+  const next = await getJSON('/api/runtime' + qs);
   if (runtime && runtime.metrics_revision === next.metrics_revision &&
       (state.PREVIEW || runtime.layout_revision === next.layout_revision)) return;
   const layout = state.PREVIEW ? state.pendingPreview : next.layout;
@@ -222,6 +337,7 @@ async function syncLayout() {
     throw new Error('发布版式格式不正确');
   state.byOut = new Map(next.metrics.filter(m => m.out).map(m => [m.out, m]));
   state.THEME_TABLE = next.themes;
+  if (simulation) usePreviewFrame(true);
   if (layout) {
     clearDom();
     build(layout);
@@ -232,18 +348,61 @@ async function syncLayout() {
   state.booted = true;
 }
 
+let tickTimer = 0;
+let sse = null;
+let sseReady = false;
+
+async function handleFrame(frame) {
+  state.HW = frame;
+  liveFrame = frame;
+  try { await syncLayout(); }
+  catch (err) { console.warn('无法更新版式，将重试', err); }
+  state.tickSeq++;  // 编辑器重绘不会伪造新的历史采样。
+  // 编辑期间保留最近五分钟的读数，切换模板、改采样窗口时无需从头等。
+  if (state.PREVIEW) {
+    recordLive(liveFrame);
+    usePreviewFrame(false);
+  }
+  render();
+}
+
 async function tick() {
+  tickTimer = 0;
   const start = performance.now();
   try {
-    try { state.HW = await getJSON('/hw.json'); }
-    catch { state.HW = null; }
-    try { await syncLayout(); }
-    catch (err) { console.warn('无法更新版式，将重试', err); }
-    state.tickSeq++;  // 编辑器重绘不会伪造新的历史采样。
-    render();
+    let frame = null;
+    try { frame = await getJSON('/hw.json'); }
+    catch { frame = null; }
+    await handleFrame(frame);
   } finally {
-    setTimeout(tick, Math.max(100, REFRESH_MS - (performance.now() - start)));
+    if (!sseReady) {
+      const interval = state.refreshMs || REFRESH_MS;
+      tickTimer = setTimeout(tick, Math.max(100, interval - (performance.now() - start)));
+    }
   }
 }
 
-if (!thumbnail) tick();
+function connectStream() {
+  if (typeof EventSource === 'undefined') { tick(); return; }
+  try {
+    sse = new EventSource('/api/stream');
+    sse.onmessage = e => {
+      sseReady = true;
+      if (tickTimer) { clearTimeout(tickTimer); tickTimer = 0; }
+      try {
+        void handleFrame(JSON.parse(e.data));
+      } catch (err) {
+        console.warn('SSE 帧解析失败', err);
+      }
+    };
+    sse.onerror = () => {
+      // 断线时无缝回退 HTTP 轮询，EventSource 自身会自动重连
+      sseReady = false;
+      if (!tickTimer) tickTimer = setTimeout(tick, Math.max(500, state.refreshMs || REFRESH_MS));
+    };
+  } catch {
+    tick();
+  }
+}
+
+if (!thumbnail) connectStream();

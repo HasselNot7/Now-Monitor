@@ -5,6 +5,7 @@ export function makeClock(w, language) {
   const date = el('div', 'clock-date');
   const host = el('div', 'free-clock', [clock]);
   host.style.width = (w.w ?? 216) + 'px';
+  host.style.textAlign = w.align ?? 'left';
   clock.style.fontSize = (w.size ?? 32) + 'px';
   if (w.date ?? true) host.appendChild(date);
   document.body.appendChild(host);

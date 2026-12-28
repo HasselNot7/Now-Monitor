@@ -6,6 +6,9 @@ export function makeDivider(w) {
   const th = Math.max(1, Math.min(40, w.thickness ?? 2));
   host.style.width = (w.vertical ? th : w.w ?? 200) + 'px';
   host.style.height = (w.vertical ? (w.h != null ? w.h : 40) : th) + 'px';
+  if (Number.isFinite(w.style?.radius) && w.style.radius > 0) {
+    host.style.borderRadius = Math.max(0, Math.min(20, w.style.radius)) + 'px';
+  }
   document.body.appendChild(host);
   return { host, update() {} };
 }

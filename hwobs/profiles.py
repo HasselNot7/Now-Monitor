@@ -108,6 +108,18 @@ def activate(name):
     return {"name": name, "active": True, "modified": False}, None
 
 
+def read(name):
+    """按档位名只读加载配置与版本号（用于 OBS 独立场景 URL `/?profile=<name>`）。
+    不存在或不合法返回 (None, None)。"""
+    name = _valid_name(name)
+    if not name:
+        return None, None
+    p = _path(name)
+    if not p.is_file():
+        return None, None
+    return json.loads(p.read_text(encoding="utf-8")), storage.revision(p)
+
+
 @storage.serialized
 def remove(name):
     """删除档位；若删的是生效档，清掉 active 标记（不碰 monitor.json）。"""

@@ -3,6 +3,7 @@
 import type {
   AidaPlan,
   AidaStatus,
+  AssetItem,
   CustomComponent,
   HW, Sample,
   LayoutCheck,
@@ -10,6 +11,7 @@ import type {
   Metric,
   OverlayConfig,
   Profile,
+  SourcesConfig,
   UnknownSensor,
   WidgetsMeta,
   Widget,
@@ -45,6 +47,7 @@ export const api = {
   },
   metrics: () => getJSON<{ metrics: Metric[]; error?: string }>("/metrics.json"),
   widgetsMeta: () => getJSON<WidgetsMeta>("/api/widgets/meta"),
+  fonts: () => getJSON<{ recommended: string[]; recommended_zh?: string[]; system: string[] }>("/api/fonts"),
   layoutCheck: () => getJSON<LayoutCheck>("/api/layout-check"),
   layoutCheckDraft: (cfg: unknown) =>
     sendJSON<LayoutCheck & { errors?: string[] }>("/api/layout-check", "POST", cfg),
@@ -84,10 +87,50 @@ export const api = {
     const r = await fetch(`/api/profiles?name=${encodeURIComponent(name)}`, { method: "DELETE" });
     return r.json() as Promise<{ removed: boolean; error?: string }>;
   },
-  addCustomMetric: (spec: { sensor_id: string; name: string; unit: string; digits: number; na_zero: boolean }) =>
-    sendJSON<{ saved: boolean; error?: string }>("/api/metrics/custom", "POST", spec),
+  addCustomMetric: (spec: {
+    sensor_id?: string;
+    expr?: string;
+    out_key?: string;
+    name: string;
+    unit: string;
+    digits: number;
+    na_zero?: boolean;
+    warn_op?: ">=" | "<=";
+    warn_value?: number;
+    provider?: "aida64" | "hwinfo" | "formula";
+  }) => sendJSON<{ saved: boolean; error?: string }>("/api/metrics/custom", "POST", spec),
+  updateCustomMetric: (spec: {
+    id: string;
+    name: string;
+    out_key?: string;
+    unit: string;
+    digits: number;
+    expr?: string;
+    na_zero?: boolean;
+    warn_op?: "" | ">=" | "<=";
+    warn_value?: number;
+  }) => sendJSON<{ saved: boolean; error?: string }>("/api/metrics/custom", "PUT", spec),
+  previewFormula: (expr: string) =>
+    sendJSON<{ ok: boolean; value?: number | null; error?: string }>("/api/metrics/formula/preview", "POST", { expr }),
+  sources: () => getJSON<SourcesConfig>("/api/sources"),
+  saveSources: (spec: { order: string[]; disabled: string[] }) =>
+    sendJSON<{ saved: boolean; order?: string[]; disabled?: string[]; error?: string }>("/api/sources", "PUT", spec),
   removeCustomMetric: async (id: string) => {
     const r = await fetch(`/api/metrics/custom?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    return r.json() as Promise<{ removed: boolean; error?: string }>;
+  },
+  saveCustomTheme: (label: string, vars: Record<string, string>) =>
+    sendJSON<{ saved: boolean; id?: string; themes?: WidgetsMeta["themes"]; error?: string }>(
+      "/api/themes/custom", "POST", { label, vars }),
+  removeCustomTheme: async (id: string) => {
+    const r = await fetch(`/api/themes/custom?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    return r.json() as Promise<{ removed: boolean; themes?: WidgetsMeta["themes"]; error?: string }>;
+  },
+  assets: () => getJSON<{ assets: AssetItem[] }>("/api/assets"),
+  uploadAsset: (name: string, data: string) =>
+    sendJSON<{ saved: boolean; entry?: AssetItem; error?: string }>("/api/assets", "POST", { name, data }),
+  removeAsset: async (name: string) => {
+    const r = await fetch(`/api/assets?name=${encodeURIComponent(name)}`, { method: "DELETE" });
     return r.json() as Promise<{ removed: boolean; error?: string }>;
   },
   shutdownApp: () =>

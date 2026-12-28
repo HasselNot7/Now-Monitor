@@ -26,11 +26,45 @@ import { makeClock } from './widgets/clock.js';
 import { makeTrend } from './widgets/trend.js';
 import { makeSegments } from './widgets/segments.js';
 import { makeRange } from './widgets/range.js';
+import { makeMatrix } from './widgets/matrix.js';
+import { makeMeter } from './widgets/meter.js';
+import { makeFrame } from './widgets/frame.js';
+import { makeMultispark } from './widgets/multispark.js';
+import { makeDisks } from './widgets/disks.js';
+import { makeTimer } from './widgets/timer.js';
+import { makeAlertbar } from './widgets/alertbar.js';
+import { makeLiquid } from './widgets/liquid.js';
+import { makeNeedle } from './widgets/needle.js';
+import { makeRadar } from './widgets/radar.js';
+import { makeCores } from './widgets/cores.js';
+import { makeSpectrum } from './widgets/spectrum.js';
+import { makeOrbit } from './widgets/orbit.js';
+import { makeRings } from './widgets/rings.js';
+import { makeSeven } from './widgets/seven.js';
+import { makeTicker } from './widgets/ticker.js';
+import { makeFan } from './widgets/fan.js';
+import { makeCurve } from './widgets/curve.js';
 export const WIDGET_TYPES = {
+  curve: makeCurve,
+  liquid: makeLiquid,
+  needle: makeNeedle,
+  radar: makeRadar,
+  cores: makeCores,
+  spectrum: makeSpectrum,
+  orbit: makeOrbit,
+  rings: makeRings,
+  seven: makeSeven,
+  ticker: makeTicker,
+  fan: makeFan,
   range: makeRange,
   segments: makeSegments,
   trend: makeTrend,
   clock: makeClock,
+  matrix: makeMatrix, meter: makeMeter, frame: makeFrame,
+  multispark: makeMultispark,
+  disks: makeDisks,
+  timer: makeTimer,
+  alertbar: makeAlertbar,
   cards: makeCards, chips: makeChips, text: makeText,
   stat: makeStat, progress: makeProgress, html: makeHtml,
   gauge: makeGauge, spark: makeSpark, panel: makePanel, value: makeValue,

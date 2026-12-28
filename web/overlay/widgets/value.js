@@ -6,7 +6,7 @@ import { el, text, asRef, dig, meta, pairText, diffText, txt, isHigh, state } fr
 export function makeValue(w) {
   const host = el('div', 'free-value');
   host.style.fontSize = (w.size ?? 19) + 'px';
-  if (w.align) host.style.textAlign = w.align;
+  host.style.textAlign = w.align ?? 'left';
   if (w.w) host.style.width = w.w + 'px';
   document.body.appendChild(host);
   const def = w.metrics || {};
@@ -23,7 +23,7 @@ export function makeValue(w) {
         const name = o.label ?? (w.show_name ? mt.name : null);
         if (name) {
           const n = el('span', 'vn', [text(name + ' ')]);
-          nodes.push(n);
+          n.dataset.slot=i; nodes.push(n);
         }
         if (o.pair) {
           nodes.push(el('span', 'vv', [text(pairText(o) ?? '--')]));
@@ -37,7 +37,7 @@ export function makeValue(w) {
         const cls = 'vv' + (isHigh(v, mt.warn) ? ' vwarn' : '') + (v == null ? ' tmiss' : '');
         nodes.push(el('span', cls, [text(txt(v, mt))]));
         // F3：后缀独立 span（数值色），原样拼接、缺省不占位；pair 的后缀已在 pairText 里
-        if (o.suffix) nodes.push(el('span', 'vs', [text(o.suffix)]));
+        if (o.suffix) { const suffix=el('span', 'vs', [text(o.suffix)]); suffix.dataset.slot=i; nodes.push(suffix); }
       });
       host.replaceChildren(...nodes);
     },

@@ -9,11 +9,11 @@ import webbrowser
 
 import uvicorn
 
-from . import config, overlay, paths
+from . import config, overlay, paths, presets, registry
 from .api import create_app
 from .sources import aida64
 
-PORT = 8765
+PORT = 8875 if paths.STUDIO_PREVIEW else 8765
 
 
 def print_banner(port):
@@ -61,7 +61,8 @@ def already_running():
     import ctypes
     ERROR_ALREADY_EXISTS = 183
     ctypes.windll.kernel32.CreateMutexW.restype = ctypes.c_void_p
-    handle = ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\Now-Monitor.single")
+    mutex = "Local\\Now-Monitor.single" + (".preview" if paths.STUDIO_PREVIEW else "")
+    handle = ctypes.windll.kernel32.CreateMutexW(None, False, mutex)
     return ctypes.windll.kernel32.GetLastError() == ERROR_ALREADY_EXISTS, handle
 
 
@@ -99,8 +100,11 @@ def open_admin(ports):
             conn = HTTPConnection("127.0.0.1", port, timeout=.25)
             try:
                 conn.request("GET", "/api/health")
-                if conn.getresponse().getheader("X-Now-Monitor") == "1":
-                    webbrowser.open(f"http://127.0.0.1:{port}/admin/")
+                response = conn.getresponse()
+                if (response.getheader("X-Now-Monitor") == "1" and
+                        (response.getheader("X-Now-Preview") == "1") == paths.STUDIO_PREVIEW):
+                    route = "#/editor" if paths.STUDIO_PREVIEW else ""
+                    webbrowser.open(f"http://127.0.0.1:{port}/admin/{route}")
                     return
             except (OSError, HTTPException):
                 pass
@@ -117,6 +121,12 @@ def main():
         if "--no-open" not in sys.argv:
             open_admin(range(PORT, PORT + 6))
         return
+    if paths.STUDIO_PREVIEW and not config.OVERLAY_FILE.exists():
+        registry.seed_builtin()
+        starter = next((p for p in presets.list_all()
+                        if p["source"] == "builtin" and p["id"] == "studio-tide"), None)
+        if starter:
+            config.save(starter["config"])
     paths.ensure_overlay("monitor")
     port = bind_port()
     print_banner(port)

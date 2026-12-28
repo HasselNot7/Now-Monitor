@@ -10,6 +10,8 @@ import type { Rect } from "./geometry";
 export function usePreviewBridge({
   draft,
   draftRef,
+  metaRef,
+  simulation,
   ready,
   gridOn,
   propsOpen,
@@ -23,7 +25,9 @@ export function usePreviewBridge({
   setPromptRect,
 }: {
   draft: OverlayConfig | null;
+  simulation: import("../types").Simulation|null;
   draftRef: React.RefObject<OverlayConfig | null>;
+  metaRef?: React.RefObject<import("../types").WidgetsMeta | null>;
   ready: boolean;
   gridOn: boolean;
   propsOpen: boolean;
@@ -36,6 +40,7 @@ export function usePreviewBridge({
   setRects: React.Dispatch<React.SetStateAction<(Rect | null)[]>>;
   setPromptRect: React.Dispatch<React.SetStateAction<Rect | null>>;
 }) {
+  const [clipping,setClipping]=useState("");
   const [pvScale, setPvScale] = useState(0.45);
   const [zoom, setManual] = useState<number | null>(null);
   const [reset, recenter] = useState(0);
@@ -50,16 +55,23 @@ export function usePreviewBridge({
   gridRef.current = gridOn;
   gridStepRef.current = gridStep;
 
+  const simulationRef = useRef(simulation);
+  simulationRef.current = simulation;
+  useEffect(()=>{
+    frameRef.current?.contentWindow?.postMessage({type:"hwobs-preview",simulation},location.origin);
+  },[frameRef,simulation]);
+
   const pushPreview = useCallback(() => {
     frameRef.current?.contentWindow?.postMessage(
       {
         type: "hwobs-preview",
-        layout: draft,
+        layout: draft, simulation:simulationRef.current,
+        themes: metaRef?.current?.themes,
         grid: { on: gridRef.current, step: gridStepRef.current, scale: scaleRef.current },
       },
       location.origin,
     );
-  }, [draft, frameRef]);
+  }, [draft, frameRef, metaRef]);
 
   useEffect(() => { pushPreview(); }, [pushPreview]);
 
@@ -77,7 +89,11 @@ export function usePreviewBridge({
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== location.origin || e.source !== frameRef.current?.contentWindow) return;
-      const d = e.data as { type?: string; rects?: (Rect | null)[]; prompt?: Rect | null };
+      const d = e.data as { type?: string; clipped?:number[]; rects?: (Rect | null)[]; prompt?: Rect | null };
+      if (d?.type === "hwobs-diagnostics" && Array.isArray(d.clipped)) {
+        setClipping(d.clipped.length?"第 "+d.clipped.join("、")+" 个部件可能超出边界，请检查位置或读数宽度。":"");
+        return;
+      }
       if (d?.type === "hwobs-ready") { pushRef.current(); return; }
       if (d?.type === "hwobs-rects" && Array.isArray(d.rects)) {
         if (isBusyRef.current()) {
@@ -180,7 +196,7 @@ export function usePreviewBridge({
   }, [ready, wrapRef, zoomAtPoint]);
 
   return {
-    pvScale, zoom, setZoom, gridStep,
+    pvScale, zoom, setZoom, gridStep, clipping,
     scaleRef, gridRef, gridStepRef,
     pushPreview,
   };

@@ -10,7 +10,7 @@ import re
 
 # dict 上表示"直接引用一个输出路径"的键；list/dict 继续往下递归
 REF_KEYS = ("metric", "bar", "spark")
-GROUP_KEYS = ("metrics", "pair", "diff", "items", "value", "sub")
+GROUP_KEYS = ("metrics", "pair", "diff", "items", "value", "sub", "rules")
 
 # text 部件正文里的 {输出路径} 插值
 TEXT_REF_RX = re.compile(r"\{([a-zA-Z0-9_.]+)\}")
@@ -59,7 +59,7 @@ def iter_refs(node, out=None):
     if isinstance(node, str):
         out.append(node)
     elif isinstance(node, dict):
-        if node.get("type") in ("text", "badge") and isinstance(node.get("text"), str):
+        if node.get("type") in ("text", "badge", "ticker") and isinstance(node.get("text"), str):
             out.extend(_text_refs(node["text"]))
         if node.get("type") == "html" and isinstance(node.get("html"), str):
             out.extend(_html_refs(node["html"]))

@@ -31,7 +31,7 @@ export function makeStackbar(w) {
   host.style.height = H + 'px';
   const st = w.style || {};
   if (Number.isFinite(st.radius)) {
-    host.style.borderRadius = Math.max(0, Math.min(20, st.radius)) + 'px';
+    host.style.borderRadius = Math.max(0, Math.min(50, st.radius)) + 'px';
   }
   document.body.appendChild(host);
   const items = ((w.metrics || {}).metrics || []).map(asRef);
@@ -47,10 +47,11 @@ export function makeStackbar(w) {
     update() {
       if (!colored && segs.length) {
         colored = true;
-        const seed = hexHue(cssVar(host, '--bar-fill', '#a3be8c'));
+        const seed = hexHue(cssVar(host, '--bar-fill', '#98c379'));
         segs.forEach((seg, i) => {
-          seg.style.background = seed == null ? NORD_SIX[i % NORD_SIX.length]
-            : `hsl(${((seed + i * 137.5) % 360).toFixed(1)} 40% 62%)`;
+          const custom = items[i] && typeof items[i].color === 'string' && items[i].color.trim();
+          seg.style.background = custom || (seed == null ? NORD_SIX[i % NORD_SIX.length]
+            : `hsl(${((seed + i * 137.5) % 360).toFixed(1)} 45% 62%)`);
         });
       }
       let sum = 0;

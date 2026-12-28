@@ -1,9 +1,5 @@
-import { percent } from '../core.js';
-// --- gauge：环形仪表（SVG 圆环，按指标量程定标） -----------------------------
-// arc="half"（N2/D6）= 上半环 180°：直播指针仪表惯例朝上，虚线从 9 点钟顺时针
-// 扫到 3 点钟，svg 下缘正好裁掉下半环。style.show_needle 开中心指针线 ——
-// 基准朝上按 pct 旋转，走 CSS transform 过渡（与 dashoffset 同为单点时长）。
-import { el, text, dig, meta, txt, isHigh, state } from '../core.js';
+import { el, text, dig, meta, txt, isHigh, percent, state } from '../core.js';
+import { scaleFor } from '../spectrum.js';
 
 export function makeGauge(w) {
   const size = Math.max(48, w.size ?? 120);
@@ -13,6 +9,7 @@ export function makeGauge(w) {
   const st = w.style || {};
   const showValue = !(st.show_value === false);
   const showNeedle = !!st.show_needle;
+  const roundCap = st.round_cap === true;
   const host = el('div', 'free-gauge');
   host.style.width = size + 'px';
   // --gauge-size 减半让 .gauge-mid 只罩上半区，数值居中在半环里
@@ -37,6 +34,10 @@ export function makeGauge(w) {
   const track = mk('var(--bar-bg)');
   const arc = mk('var(--bar-fill)');
   arc.setAttribute('class', 'gauge-arc');
+  if (roundCap) {
+    track.setAttribute('stroke-linecap', 'round');
+    arc.setAttribute('stroke-linecap', 'round');
+  }
   // track 吃同一段弧：full 下整圆视觉不变（2πr 全长 offset 0），half 下轨道不再露出下半环
   for (const [cir, off] of [[track, 0], [arc, c]]) {
     cir.setAttribute('stroke-dasharray', c);
@@ -63,7 +64,7 @@ export function makeGauge(w) {
   const val = el('span', 'tv', [text('--')]);
   if (showValue) mid.appendChild(val);
   host.append(svg, mid);
-  host.style.height = ((half ? size / 2 : size) + (label !== null ? 20 : 0)) + 'px';
+  host.style.minHeight = ((half ? size / 2 : size) + (label !== null ? 20 : 0)) + 'px';
   if (label !== null) {
     const lab = el('span', 'gauge-label', [text(label)]);
     host.appendChild(lab);
@@ -74,7 +75,8 @@ export function makeGauge(w) {
     update() {
       const v = state.HW ? dig(state.HW, w.metric) : null;
       const mt = meta({ metric: w.metric });
-      const pct = percent(v, mt.range);
+      const range = scaleFor(w, mt, Number.isFinite(v) ? [v] : []);
+      const pct = percent(v, range);
       arc.setAttribute('stroke-dashoffset', c * (1 - pct / 100));
       if (needle) needle.style.transform = `rotate(${(half ? -90 : 0) + pct * (half ? 1.8 : 3.6)}deg)`;
       if (showValue) {

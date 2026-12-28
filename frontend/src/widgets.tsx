@@ -2,8 +2,8 @@ import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
 import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/modal";
 import { useEffect, useRef, useState } from "react";
-import { Layers, Plus, X } from "lucide-react";
-import { api } from "./api";
+import { Layers, Link2, Plus, X } from "lucide-react";
+import { api, overlayUrl } from "./api";
 import { toast } from "./lib/toast";
 import type { AidaStatus, Profile } from "./types";
 import { Btn } from "./ui";
@@ -204,6 +204,16 @@ export function ProfileSwitcher({ onPublished }: { onPublished?: () => void }) {
     else toast.danger("删除失败", { description: rep.error, timeout: 6000 });
   };
 
+  const copyProfileUrl = async (n: string) => {
+    const url = `${overlayUrl}?profile=${encodeURIComponent(n)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(`已复制「${n}」独立 OBS 链接`, { description: url, timeout: 2800 });
+    } catch {
+      toast.default(url);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-2 px-3 pb-4">
       <div className="flex items-center justify-between">
@@ -218,15 +228,20 @@ export function ProfileSwitcher({ onPublished }: { onPublished?: () => void }) {
       {profiles.length === 0 ? <span className="text-xs text-color-desc">尚未保存档位</span> : (
         <div className="flex flex-wrap gap-1.5">
           {profiles.map(p => (
-            <span key={p.name} className="group relative max-w-full break-all">
+            <span key={p.name} className="group relative inline-flex max-w-full items-center break-all">
               <button type="button" disabled={busy} onClick={() => activate(p.name)}
                 title={p.active ? "当前生效档位" : `切换到「${p.name}」并发布到 OBS`}
-                className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
+                className={`cursor-pointer rounded-full border px-2.5 py-1 pr-6 text-xs font-medium transition-all duration-150 ${
                   p.active
                     ? "border-primary bg-primary/15 text-primary"
                     : "border-white/10 text-default-500 hover:border-primary/50 hover:text-foreground"
                 }`}>
                 {p.name}{p.modified ? " ·已改" : ""}
+              </button>
+              <button type="button" onClick={() => void copyProfileUrl(p.name)}
+                title={`复制「${p.name}」独立 OBS 场景 URL（多场景同时挂载）`}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-default-400 transition-colors hover:text-primary">
+                <Link2 size={11} />
               </button>
               <button type="button" onClick={() => del(p.name)} title={`删除档位「${p.name}」`}
                 className="absolute -right-1 -top-1 hidden size-3.5 place-items-center rounded-full bg-[#3a3a40] text-[9px] text-default-500 hover:bg-danger hover:text-white group-hover:grid">

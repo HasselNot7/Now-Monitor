@@ -1,7 +1,7 @@
 {
   "version": 2,
   "name": "widget-gallery",
-  "canvas": { "w": 1600, "h": 1080, "mode": "free", "theme": "nord-console" },
+  "canvas": { "w": 1600, "h": 1240, "mode": "free", "theme": "nord-console" },
   "prompt": {
     "user": "gallery",
     "cmd": "./now-monitor --widgets=36",
@@ -102,6 +102,11 @@
     {"type": "clock", "x": 24, "y": 960},
     {"type": "range", "x": 270, "y": 960, "metric": "cpu.usage"},
     {"type": "segments", "x": 600, "y": 970, "metric": "ram.pct"},
-    {"type": "trend", "x": 880, "y": 930, "w": 310, "h": 115, "metric": "gpu.usage", "label": "GPU", "size": 26, "samples": 30, "style": {"accent": "#6faeff", "bg": {"color": "#1d2739", "radius": 12, "padding": 14, "alpha": 100}}}
+    {"type": "trend", "x": 880, "y": 930, "w": 310, "h": 115, "metric": "gpu.usage", "label": "GPU", "size": 26, "samples": 30, "style": {"accent": "#6faeff", "bg": {"color": "#1d2739", "radius": 12, "padding": 14, "alpha": 100}}},
+    {"type": "multispark", "x": 24, "y": 1080, "w": 340, "h": 120, "samples": 45, "mode": "overlay", "metrics": {"metrics": [{"metric": "cpu.usage", "label": "CPU"}, {"metric": "gpu.usage", "label": "GPU"}]}, "style": {"bg": {"color": "#242936", "alpha": 95, "radius": 12, "padding": 10}}},
+    {"type": "multispark", "x": 388, "y": 1080, "w": 340, "h": 120, "samples": 45, "mode": "mirror", "metrics": {"metrics": [{"metric": "net.up_mbps", "label": "↑"}, {"metric": "net.down_mbps", "label": "↓"}]}, "style": {"bg": {"color": "#242936", "alpha": 95, "radius": 12, "padding": 10}}},
+    {"type": "disks", "x": 752, "y": 1080, "w": 420, "row_h": 28, "max_rows": 3, "style": {"zebra": true, "bg": {"color": "#242936", "alpha": 95, "radius": 10, "padding": 8}}},
+    {"type": "timer", "x": 1200, "y": 1086, "mode": "uptime", "prefix": "LIVE", "size": 20},
+    {"type": "alertbar", "x": 1200, "y": 1136, "w": 360, "size": 14, "ok_text": "ALL SYSTEMS NOMINAL"}
   ]
 }

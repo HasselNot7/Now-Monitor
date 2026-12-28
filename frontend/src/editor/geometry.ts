@@ -178,3 +178,62 @@ export function rotatedBounds(w: FreePos & NodeBase, r: Rect) {
     vh: s * r.w + c * r.h,
   };
 }
+
+export interface SpacingGuide {
+  axis: "h" | "v";
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  dist: number;
+}
+
+/** 计算拖动部件与上下左右最近相邻部件的像素间距辅助线（Figma 风格）。 */
+export function computeSpacingGuides(active: Rect, others: Rect[], maxDist = 420): SpacingGuide[] {
+  const ax1 = active.x, ax2 = active.x + active.w;
+  const ay1 = active.y, ay2 = active.y + active.h;
+  let left: SpacingGuide | null = null;
+  let right: SpacingGuide | null = null;
+  let top: SpacingGuide | null = null;
+  let bottom: SpacingGuide | null = null;
+
+  for (const r of others) {
+    const rx1 = r.x, rx2 = r.x + r.w;
+    const ry1 = r.y, ry2 = r.y + r.h;
+
+    // 纵向有投影重叠 → 测左右水平间距
+    const ovY1 = Math.max(ay1, ry1), ovY2 = Math.min(ay2, ry2);
+    if (ovY2 > ovY1) {
+      const midY = Math.round((ovY1 + ovY2) / 2);
+      if (rx2 <= ax1) {
+        const d = Math.round(ax1 - rx2);
+        if (d > 0 && d <= maxDist && (!left || d < left.dist)) {
+          left = { axis: "h", x1: rx2, y1: midY, x2: ax1, y2: midY, dist: d };
+        }
+      } else if (rx1 >= ax2) {
+        const d = Math.round(rx1 - ax2);
+        if (d > 0 && d <= maxDist && (!right || d < right.dist)) {
+          right = { axis: "h", x1: ax2, y1: midY, x2: rx1, y2: midY, dist: d };
+        }
+      }
+    }
+
+    // 横向有投影重叠 → 测上下垂直间距
+    const ovX1 = Math.max(ax1, rx1), ovX2 = Math.min(ax2, rx2);
+    if (ovX2 > ovX1) {
+      const midX = Math.round((ovX1 + ovX2) / 2);
+      if (ry2 <= ay1) {
+        const d = Math.round(ay1 - ry2);
+        if (d > 0 && d <= maxDist && (!top || d < top.dist)) {
+          top = { axis: "v", x1: midX, y1: ry2, x2: midX, y2: ay1, dist: d };
+        }
+      } else if (ry1 >= ay2) {
+        const d = Math.round(ry1 - ay2);
+        if (d > 0 && d <= maxDist && (!bottom || d < bottom.dist)) {
+          bottom = { axis: "v", x1: midX, y1: ay2, x2: midX, y2: ry1, dist: d };
+        }
+      }
+    }
+  }
+  return [left, right, top, bottom].filter((g): g is SpacingGuide => g !== null);
+}

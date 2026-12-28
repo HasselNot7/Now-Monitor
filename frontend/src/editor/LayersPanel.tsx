@@ -1,9 +1,10 @@
 import {
   ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Layers, Search, X, Blocks, Code, Eye, EyeOff, Group as GroupIcon,
-  Lock, LockOpen, Package, Pencil, Plus, Trash2, Ungroup as UngroupIcon,
+  Star, Lock, LockOpen, Package, Pencil, Plus, Trash2, Ungroup as UngroupIcon,
 } from "lucide-react";
 import type React from "react";
 import { useState, useEffect } from "react";
+import { AssetPreview, savedAssets } from "./AssetPreview";
 import { api } from "../api";
 import type { CustomComponent, NodeBase, OverlayConfig, WidgetsMeta } from "../types";
 import { buildLayerTree, subtreeOf } from "./groupTree";
@@ -13,7 +14,7 @@ import { layerName, widgetIcon, widgetLabel } from "./widgetRegistry";
 export type RenameState = { path?: string; leaf?: number; v: string } | null;
 
 const FALLBACK_ADD_TYPES = [
-  "stat", "value", "clock", "trend", "range", "segments", "progress", "gauge", "spark", "bars", "stackbar", "html",
+  "frame", "matrix", "meter", "stat", "value", "clock", "trend", "range", "segments", "progress", "gauge", "spark", "bars", "stackbar", "html",
   "icon", "image", "divider", "badge", "light", "dynicon", "table",
   "cards", "chips", "text", "panel",
 ];
@@ -67,6 +68,9 @@ export function LayersPanel({
   addFree: (type: string) => void;
   insertComponent: (c: CustomComponent) => void;
 }) {
+  const [favorites,setFavorites]=useState(()=>savedAssets("favorites"));
+  const [shelf,setShelf]=useState("all");
+  const [highlight,setHighlight]=useState("liquid");
   const [query, setQuery] = useState("");
   useEffect(() => { setQuery(""); }, [addOpen]);
   useEffect(() => {
@@ -99,10 +103,14 @@ export function LayersPanel({
       ...groups.map(p => draft.groups?.[p]), JSON.stringify((w as {metrics?:unknown}).metrics), (w as {metric?:string}).metric].join(" "))) found.add(i);
   });
   const promptMatch = draft.prompt && matches(`命令行装饰 ${draft.prompt.user} ${draft.prompt.cmd}`);
-  const sections = addSections.map(sec => ({...sec,
+  const catalog=shelf==="all" ? addSections : [{
+    id:shelf,label:shelf==="favorites"?"收藏的部件":"最近使用",
+    types:(shelf==="favorites"?favorites:savedAssets("recent")).filter(t=>!!meta?.widgets[t]),
+  }];
+  const sections = catalog.map(sec => ({...sec,
     types: sec.types.filter(t => matches([t,labelOf(t),sec.label,meta?.widgets[t]?.summary].join(" ")))
   })).filter(sec => sec.types.length);
-  const custom = components.filter(c => matches(c.name));
+  const custom = shelf!=="all"?[]:components.filter(c => matches(c.name));
   const renderLayerNode = (node: LayerNode, depth: number): React.ReactNode => {
     if (node.i !== undefined) {
       const i = node.i;
@@ -265,6 +273,13 @@ export function LayersPanel({
         {closedGrp.size ? <ChevronsUpDown/> : <ChevronsDownUp/>}
       </button>}
     </div>
+    {addOpen && <>
+      <AssetPreview type={highlight} meta={meta}/>
+      <div className="studio-line asset-tabs">
+        {[["all","全部"],["favorites","收藏"],["recent","最近"]].map(([id,label])=>
+          <button key={id} className="studio-btn" aria-pressed={shelf===id} onClick={()=>setShelf(id)}>{label}</button>)}
+      </div>
+    </>}
     {addOpen ? <div className="asset-browser" ref={addMenuRef}>
       <p className="studio-hint">单击添加，或拖到画布指定位置</p>
       {!!custom.length && <details open><summary>我的组件</summary>
@@ -283,11 +298,18 @@ export function LayersPanel({
         <summary>{sec.label}<small>{sec.types.length}</small></summary>
         <div className="asset-grid">{sec.types.map(t => {
           const Icon = widgetIcon(t,meta);
-          return <button key={t} draggable data-asset={t} title={meta?.widgets[t]?.summary || labelOf(t)}
+          return <div key={t} className="asset-item" onMouseEnter={()=>setHighlight(t)} onFocus={()=>setHighlight(t)}>
+            <button draggable data-asset={t} title={meta?.widgets[t]?.summary || labelOf(t)}
             onClick={() => addFree(t)}
             onDragStart={e => { e.dataTransfer.setData("application/x-now-widget",t); e.dataTransfer.effectAllowed = "copy"; }}>
-            <Icon size={24} strokeWidth={1.65}/>{labelOf(t)}
-          </button>;
+            <Icon size={23} strokeWidth={1.65}/>{labelOf(t)}
+          </button>
+          <button className="asset-favorite" title={favorites.includes(t)?"取消收藏":"收藏部件"} aria-pressed={favorites.includes(t)}
+            onClick={()=>{
+              const next=favorites.includes(t)?favorites.filter(k=>k!==t):[t,...favorites];
+              setFavorites(next);localStorage.setItem("studio.favorites",JSON.stringify(next));
+            }}><Star size={13}/></button>
+          </div>;
         })}</div>
       </details>)}
       {!custom.length && !sections.length && <p className="studio-hint">没有匹配的部件</p>}

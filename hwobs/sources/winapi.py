@@ -54,8 +54,9 @@ def windows_ram():
 
 def net_bytes_total():
     """所有网卡累计 (发送字节, 接收字节)。取不到时抛 RuntimeError。"""
+    # 只解析数字。保留字节流，避免中文系统的错误输出被 UTF-8 模式错误解码。
     out = subprocess.run(["powershell", "-NoProfile", "-Command", _POWERSHELL],
-                         capture_output=True, text=True, timeout=10,
+                         capture_output=True, timeout=10,
                          creationflags=_NO_WINDOW).stdout.split()
     if len(out) < 2:
         raise RuntimeError(f"取不到网卡计数：{out!r}")
@@ -124,3 +125,44 @@ def net_state():
         return {"sampling": bool(_THREAD and _THREAD.is_alive()), "error": _STATE["error"],
                 "up_mbps": _STATE["up_mbps"], "down_mbps": _STATE["down_mbps"],
                 "samples": 2 if _STATE["up_mbps"] is not None else (1 if _STATE["last"] else 0)}
+
+
+class _ProcessorTime(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_int64) for name in ("idle", "kernel", "user", "dpc", "interrupt")] + [
+        ("interrupt_count", ctypes.c_uint32)]
+
+
+_previous_times = []
+_core_lock = threading.Lock()
+
+
+def _processor_times():
+    try:
+        count = _k32.GetActiveProcessorCount(0xffff)
+        if not 0 < count <= 1024:
+            return []
+        buf = (_ProcessorTime * count)()
+        length = ctypes.c_ulong()
+        status = ctypes.windll.ntdll.NtQuerySystemInformation(
+            8, buf, ctypes.sizeof(buf), ctypes.byref(length))
+        if status != 0 or length.value != ctypes.sizeof(buf):
+            return []
+        return [(p.idle, p.kernel + p.user) for p in buf]
+    except (AttributeError, OSError):
+        return []
+
+
+def core_usage():
+    """差分逻辑处理器计数器。KernelTime 包含 IdleTime，第一帧没有基线。"""
+    global _previous_times
+    with _core_lock:
+        current = _processor_times()
+        old, _previous_times = _previous_times, current
+        if len(old) != len(current):
+            return [None] * len(current)
+        result = []
+        for (idle, total), (prev_idle, prev_total) in zip(current, old):
+            elapsed = total - prev_total
+            busy = 1 - (idle - prev_idle) / elapsed if elapsed > 0 else None
+            result.append(round(max(0, min(1, busy)) * 100, 1) if busy is not None else None)
+        return result

@@ -14,6 +14,8 @@ from pathlib import Path
 from . import storage
 
 FROZEN = bool(getattr(sys, "frozen", False))
+# 模块初始化时注册表和版式就会确定路径，必须先选定工作区。
+STUDIO_PREVIEW = "--studio-preview" in sys.argv
 
 # 首次运行生成的空白版式：只留画布和装饰性命令行，部件等用户自己加
 EMPTY_LAYOUT = {
@@ -39,6 +41,10 @@ def resource_root():
 
 def data_root():
     """可写配置目录。开发态就是仓库根，避免两套文件来回分叉。"""
+    if STUDIO_PREVIEW:
+        folder = Path(os.environ.get("LOCALAPPDATA") or str(Path.home())) / "Now-Monitor-Preview"
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder
     if not FROZEN:
         return resource_root()
     base = Path(os.environ.get("LOCALAPPDATA") or str(Path.home())) / "Now-Monitor"

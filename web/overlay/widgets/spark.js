@@ -1,91 +1,131 @@
-// --- spark：独立迷你曲线（canvas 面积图，窗口内峰值定标） ----------------------
-// 颜色跟随主题/style（--bar-fill / --bar-high），每秒从画布上的计算样式现读，
-// 主题切色不用重建部件。fill=false 时只描线不填充；style.show_peak（N2）开启时
-// 右上角标注窗口峰值（txt 格式化），绘图顶边内收避让，默认关、旧版式逐像素不变。
-import { chartPeak, el, state, sample, tail, cssVar, isHigh, makeTween, meta, txt } from '../core.js';
+// --- spark：独立迷你曲线（canvas 面积图，平滑水平滚动 + 单调样条） -----------
+// 支持自定义 Y 轴下限 min / 上限 ceiling（0 自动）、线宽 line_width、参考虚线 grid、
+// 平滑曲线 smooth、面积填充 fill / gradient 与右上角峰值 show_peak。
+import { canvasFont } from '../typography.js';
+import { cssVar, el, isHigh, meta, sample, tail, txt } from '../core.js';
+import { curveBounds, drawScrollCurve, makeScroller } from '../curve.js';
 
 export function makeSpark(w) {
   const W = Math.max(40, w.w ?? 120);
   const H = Math.max(12, w.h ?? 32);
   const samples = Math.max(10, Math.min(300, w.samples ?? 30));
-  const fill = !(w.style && w.style.fill === false);
-  const showPeak = !!(w.style && w.style.show_peak);
+  const minVal = w.min ?? 0;
+  const maxVal = w.ceiling ?? 0;
+  const st = w.style || {};
+  const fill = st.fill !== false;
+  const gradient = st.gradient !== false;
+  const smooth = st.smooth !== false;
+  const autoScale = st.auto_scale === true;
+  const showGrid = st.grid === true;
+  const lineWidth = Math.max(1, Math.min(6, st.line_width ?? 2));
+  const showPeak = !!st.show_peak;
+
   const host = el('div', 'free-spark');
   host.style.width = W + 'px';
   host.style.height = H + 'px';
+  const wrap = el('div', 'spark-wrap');
   const cv = document.createElement('canvas');
   const dpr = window.devicePixelRatio || 1;
-  cv.width = W * dpr;
-  cv.height = H * dpr;
-  cv.style.width = '100%';
-  cv.style.height = '100%';
-  host.appendChild(cv);
+  let cw = W, ch = H;
+  cv.width = Math.round(cw * dpr);
+  cv.height = Math.round(ch * dpr);
+  wrap.appendChild(cv);
+  host.appendChild(wrap);
   document.body.appendChild(host);
   const ctx = cv.getContext('2d');
-  ctx.scale(dpr, dpr);
-  const tween = makeTween('spark:' + w.metric);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const scroller = makeScroller('spark:' + w.metric, host);
+  let lastDraw = null;
+
+  function syncSize() {
+    const nw = Math.max(20, Math.round(wrap.clientWidth));
+    const nh = Math.max(12, Math.round(wrap.clientHeight));
+    if (!nw || !nh || (nw === cw && nh === ch)) return false;
+    cw = nw; ch = nh;
+    cv.width = Math.round(cw * dpr);
+    cv.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+
+  function paint(buf, visible, p, lo, hi, mt) {
+    lastDraw = { buf, visible, p, lo, hi, mt };
+    syncSize();
+    drawSparkArea(cv, cw, ch, buf, visible, samples, p, lo, hi, mt, fill, gradient, smooth, showGrid, lineWidth, showPeak ? mt : null, w.typography?.peak);
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      if (syncSize() && lastDraw) {
+        paint(lastDraw.buf, lastDraw.visible, lastDraw.p, lastDraw.lo, lastDraw.hi, lastDraw.mt);
+      }
+    }).observe(wrap);
+  }
+
   return {
     host,
     update() {
       const mt = meta({ metric: w.metric });
-      tween.render(tail(sample(w.metric, samples), samples), hist =>
-        drawSparkArea(cv, W, H, hist, mt, fill,
-          showPeak ? mt : null));
+      const buf = tail(sample(w.metric, samples + 1), samples + 1);
+      const visible = buf.slice(-samples);
+      const [lo, targetHi] = curveBounds(visible, mt, autoScale, minVal, maxVal);
+      scroller.render([targetHi], (p, peaks) =>
+        paint(buf, visible, p, lo, peaks[0], mt));
+    },
+    afterTypeset() {
+      if (syncSize() && lastDraw) {
+        paint(lastDraw.buf, lastDraw.visible, lastDraw.p, lastDraw.lo, lastDraw.hi, lastDraw.mt);
+      }
     },
   };
 }
 
-function drawSparkArea(cv, W, H, hist, mt, fill, peakMt) {
+function drawSparkArea(cv, W, H, buf, visible, samples, p, lo, hi, mt, fill, gradient, smooth, showGrid, lineWidth, peakMt, fmt = {}) {
   const ctx = cv.getContext('2d');
-  const cFill = cssVar(cv, '--bar-fill', '#a3be8c');
-  const cHigh = cssVar(cv, '--bar-high', '#bf616a');
+  const cFill = cssVar(cv, '--bar-fill', '#98c379');
+  const cHigh = cssVar(cv, '--bar-high', '#e06c75');
   ctx.clearRect(0, 0, W, H);
-  const n = hist.length;
-  if (!n) return;
-  const seen = hist.filter(v => v != null);
-  const peak = chartPeak(seen, mt);
+  if (!buf.length) return;
+
+  if (showGrid) {
+    ctx.save();
+    ctx.strokeStyle = cssVar(cv, '--dim-color', '#4c566a');
+    ctx.globalAlpha = 0.24;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    for (const f of [0.25, 0.5, 0.75]) {
+      const y = Math.round(H * f) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const seen = visible.filter(Number.isFinite);
   const peakReal = seen.length ? Math.max(...seen) : null;
-  const topPad = peakMt ? Math.min(12,H/2) : 0;
-  const px = i => n === 1 ? W - 3 : 2 + (i * (W-4)) / (n - 1);
-  const py = v => H - 1 - (Math.max(0, Math.min(peak, v)) / peak) * (H - 2 - topPad);
-  const colorOf = v => (isHigh(v, mt.warn) ? cHigh : cFill);
-  let run = [];
-  const flush = () => {
-    if (!run.length) return;
-    if (run.length === 1) {
-      const {i,v} = run[0];
-      ctx.fillStyle = colorOf(v);
-      ctx.beginPath(); ctx.arc(px(i), py(v), 2, 0, Math.PI*2); ctx.fill();
-      run = [];
-      return;
-    }
-    const x0 = px(run[0].i), x1 = px(run[run.length - 1].i);
-    if (fill) {
-      ctx.beginPath();
-      ctx.moveTo(x0, H);
-      for (const p of run) ctx.lineTo(px(p.i), py(p.v));
-      ctx.lineTo(x1, H);
-      ctx.closePath();
-      ctx.globalAlpha = 0.3;
-      ctx.fillStyle = colorOf(run[run.length - 1].v);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    ctx.beginPath();
-    for (let k = 0; k < run.length; k++) {
-      k === 0 ? ctx.moveTo(px(run[k].i), py(run[k].v)) : ctx.lineTo(px(run[k].i), py(run[k].v));
-    }
-    ctx.strokeStyle = colorOf(run[run.length - 1].v);
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    run = [];
-  };
-  hist.forEach((v, i) => { v == null ? flush() : run.push({ i, v }); });
-  flush();
+  let lastValid = null;
+  for (let i = buf.length - 1; i >= 0; i--) {
+    if (Number.isFinite(buf[i])) { lastValid = buf[i]; break; }
+  }
+  const col = isHigh(lastValid, mt.warn) ? cHigh : cFill;
+  const peakPx = fmt.size || 10;
+  const topPad = peakMt ? Math.min(peakPx + 4, Math.max(12, H * 0.55)) : 0;
+  const span = Math.max(1e-6, (hi || 1) - lo);
+  const py = v => H - 2 - Math.max(0, Math.min(1, (v - lo) / span)) * (H - 4 - topPad);
+
+  drawScrollCurve(ctx, {
+    buf, samples, p, left: 2, right: W - 2, top: 0, bottom: H,
+    baseY: H, py, color: col, fill, gradient, fillAlpha: 0.30, lineWidth, smooth, tipRadius: 0,
+  });
+
   if (peakMt && peakReal != null) {
-    ctx.font = '10px ' + cssVar(cv, '--console-font', 'monospace');
+    ctx.save();
+    ctx.font = canvasFont(fmt, cssVar(cv, '--console-font', 'monospace'), 10, 400);
+    ctx.letterSpacing = (fmt.spacing || 0) + 'px';
     ctx.textAlign = 'right';
-    ctx.fillStyle = cssVar(cv, '--label-color', '#ebcb8b');
-    ctx.fillText(txt(peakReal, peakMt), W - 2, 10);
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = fmt.color || cssVar(cv, '--label-color', '#e5c07b');
+    ctx.fillText(txt(peakReal, peakMt), W - 2, 1, Math.max(10, W - 4));
+    ctx.restore();
   }
 }

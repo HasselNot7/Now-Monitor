@@ -3,25 +3,25 @@
 </p>
 
 <h3 align="center">为 OBS 直播设计的实时硬件监控叠加层</h3>
-<p align="center">23 种部件 · 8 套模板 · 本地编辑 · 实时预览</p>
+<p align="center">Studio 0.6.0 · 41 种部件 · 53 套模板 · 多源采集 · 运算指标 · 条件动画</p>
 
 <p align="center">
-  <a href="https://github.com/HasselNot7/Now-Monitor/releases/download/v0.4.4/Now-Monitor-0.4.4-win64.zip"><img src="images/download.svg" height="42" alt="下载 Windows x64 整合包 v0.4.4"></a>
+  <a href="https://github.com/HasselNot7/Now-Monitor/releases/download/v0.6.0/Now-Monitor-0.6.0-win64.zip"><img src="images/download.svg" height="42" alt="下载 Windows x64 整合包 v0.6.0"></a>
   &nbsp;
-  <a href="https://github.com/HasselNot7/Now-Monitor/releases/tag/v0.4.4"><img src="images/release.svg" height="42" alt="查看 v0.4.4 更新说明"></a>
+  <a href="https://github.com/HasselNot7/Now-Monitor/releases/tag/v0.6.0"><img src="images/release.svg" height="42" alt="查看 v0.6.0 更新说明"></a>
 </p>
 
 <p align="center">
   <a href="#快速开始">快速开始</a> · <a href="#模板画廊">模板画廊</a> · <a href="#版式编辑器">版式编辑器</a> · <a href="#开发与参考">开发与参考</a>
 </p>
 
-![极光横幅 · 时钟与 CPU、GPU、RAM 实时趋势](images/horizon.png)
+![潮汐控制台 · 环形历史、峰值频谱与液位球，使用示例数据](images/studio-tide.png)
 
 ## 快速开始
 
-准备好 Windows 10 或 11（64 位）、OBS Studio 和支持共享内存的 [AIDA64](https://www.aida64.com/)。整合包已包含运行环境。
+准备好 Windows 10 或 11（64 位）与 OBS Studio。内置 NVML（NVIDIA 显卡直读）与 Windows 系统计数器开箱即用，搭配 [AIDA64](https://www.aida64.com/) 或 HWiNFO64 共享内存可补齐更多传感器。整合包已包含运行环境。
 
-1. **启动程序**　[下载整合包](https://github.com/HasselNot7/Now-Monitor/releases/download/v0.4.4/Now-Monitor-0.4.4-win64.zip)并完整解压，运行 `Now-Monitor.exe`。管理页会自动打开，直播时请保持程序运行。
+1. **启动程序**　[下载整合包](https://github.com/HasselNot7/Now-Monitor/releases/download/v0.6.0/Now-Monitor-0.6.0-win64.zip)并完整解压，运行 `Now-Monitor.exe`。管理页会自动打开，直播时请保持程序运行。
 2. **连接传感器**　在 AIDA64 → Sensor Data 开启 Shared Memory，勾选传感器。在「开始使用」检查连接和内存预算。
 3. **设计版式**　打开「版式编辑 → 模板库」，选择一套模板。预览满意后点击「保存并发布」。
 4. **接入 OBS**　发布后从总览复制地址。在 OBS 新建「浏览器」源，取消「本地文件」，粘贴地址并填写画布宽高。
@@ -46,7 +46,17 @@
 
 </details>
 
+### 先在独立工作区试用
+
+在 v0.6.0 解压目录打开 PowerShell，运行 `.\Now-Monitor.exe --studio-preview`。试用工作区默认使用 8875 端口，第一次打开会载入「潮汐控制台」。版式和指标单独保存在 `%LOCALAPPDATA%\Now-Monitor-Preview`，可与正式工作区同时运行。想把设计带回正式工作区时，在模板库导出 JSON，再用相同或更新版本导入。
+
 ## 模板画廊
+
+![弯道极限 · 三联指针](images/studio-apex.png)
+
+![虹膜 · 负载雷达与 Windows 逻辑处理器矩阵](images/studio-iris.png)
+
+
 
 游戏画面只留了一个角落？试试「透明角标」。想让观众看到温度波动？「温控面板」会把当前温度、分段仪表和最近一分钟的统计放在一起。
 
@@ -61,12 +71,12 @@
 | 局部叠加 | 透明角标 · 三环仪表 | `590 × 74` · `480 × 180` |
 | 温度与带宽 | 温控面板 · 双向网速 | `628 × 190` · `380 × 242` |
 
-可按名称或尺寸搜索 8 套内置模板，也能把自己的版式存为模板，或导入、导出 JSON 文件。载入模板会按需补齐默认指标，只修改草稿，支持撤销。
+可按场景、形状和透明背景筛选 50 套内置模板，按部件或尺寸搜索，放大查看动态示例，试用不同配色，也能把自己的版式存为模板，或导入、导出 JSON 文件。载入模板会按需补齐默认指标，只修改草稿，支持撤销。
 
 <details>
-<summary><strong>展开查看全部 8 套模板</strong></summary>
+<summary><strong>浏览 Studio 模板库</strong></summary>
 
-![模板库中的 8 套内置版式](images/templates.png)
+![Studio 模板库 · 场景筛选与主题试色](images/studio-library.png)
 
 缩略图使用示例数据，图片和 HTML 显示为占位符。
 
@@ -74,9 +84,24 @@
 
 ## 版式编辑器
 
-在左侧部件库挑选 **23 种部件**，拖到画布上定位，右侧调整数据和外观。按 `P` 预览，满意后再发布。
+在左侧部件库挑选 **40 种部件**，拖到画布上定位，右侧调整数据和外观。按 `P` 预览，满意后再发布。
 
 ![版式编辑器 · 搜索温度指标并插入正文](images/metric-picker.png)
+
+### 试一条高温告警
+
+1. 在模板库搜索「温度」，打开「云上温度计」。双击进入分组，再选中 CPU 温度数字。
+2. 在右侧「条件」里调整阈值和颜色。可选变色、呼吸、发光、警告标记、隐藏、仅满足时显示。阈值按显示单位比较，多条规则同时满足时最后一条优先。
+3. 点工具栏「模拟」，切换待机、游戏、满载或高温，也可选择任意指标，输入极端值或模拟缺失。底部状态栏会提示可能溢出的读数。
+4. 点击「返回实时数据」。模拟值只留在编辑器预览中，保存、发布和导出都只包含版式与规则。
+
+### 复用自己的样式
+
+- 点击画布空白处，在「全局样式」选择字体、背景圆角、过渡时间和帧率。可选 15、25、30、60 FPS 或低功耗静态模式。内置仪表按此限制动画，传感器仍约每秒采样一次。自定义 HTML 的脚本自行控制动画。
+- 配色主题可以转成自定义色板。点击「保存样式」把当前颜色、字体、圆角和动画偏好保存在本机浏览器，之后可应用到其他版式。使用自定义字体时，请在运行 OBS 的机器上安装该字体。
+- 内置模板默认使用纯色底板。在「背景面板 → 属性 → 面板材质」可以手动开启柔光、玻璃或网格。
+- 在「文字」中选中标签、数值或单位，再用「应用到」指定某一列或某一项。可以独立调整字体、字号、字重、字距、字形和颜色。「重置此处」恢复继承。自定义 HTML 内部的文字由组件自己的 CSS 控制。
+- 选中部件，在「外观」里单独换字体、复制或粘贴兼容样式。拖动 X、Y、W、H 字段名可调整位置和大小，按住 Shift 加速。选中三个以上可移动对象，可按水平或垂直方向等距排列。
 
 ### 搜索一下，插入实时读数
 
@@ -99,15 +124,22 @@
 - 按 V 选择，按 H 平移，也可以按住空格拖动。Ctrl + 滚轮围绕指针缩放。F 隐藏两侧面板，P 预览未发布的草稿，Esc 退出预览。
 - 在「图层」搜索名称或指标，双击名称改名，拖动调整顺序。按住 Shift 多选，Ctrl + G 成组。右键打开图层菜单，按 Esc 关闭菜单并保留选区。切到「部件库」可单击添加或拖入画布。
 - 右侧可设置画布尺寸、主题和透明背景。选中部件后在「属性」里调整位置、对齐和数据，在「外观」里调整样式。单选时相对画布对齐，多选时相对选区对齐。
-- 点击左上角「版式编辑器」菜单可切换已发布档位、拆解经典部件、还原上一版或放弃草稿。管理界面内置 Inter 和 Noto Sans SC，叠加层字体保持不变。
+- 点击左上角「版式编辑器」菜单可切换已发布档位、拆解经典部件、还原上一版或放弃草稿。管理界面内置 Inter 和 Noto Sans SC，叠加层可独立选择字体。
 
 </details>
 
 <details>
-<summary><strong>查看 23 种部件与版式字段</strong></summary>
+<summary><strong>查看 40 种部件与版式字段</strong></summary>
 
 | type | 说明 |
 |:---:|:---|
+| `liquid` / `needle` / `fan` | 液位球、指针仪表、转速驱动的风扇。转速缺失时显示占位符 |
+| `radar` / `rings` | 雷达图 3–8 路，同心环 2–6 路。每路可设置简称、量程、颜色 |
+| `cores` | Windows 逻辑处理器占用率，支持起始编号、数量和列数。第一帧等待差分样本 |
+| `spectrum` / `orbit` | 历史读数的峰值频谱与环形历史 |
+| `seven` / `ticker` | 七段数码管、可插入指标的连续滚动信息栏 |
+| `matrix` / `meter` / `frame` | 终端点阵波形、渐变标尺和嵌入标题的边框 |
+| `multispark` / `disks` / `timer` / `alertbar` | 对比曲线、磁盘列表、计时器和告警状态条 |
 | `cards` | 指标卡片网格：标题 + 进度条 + 大数字 + 小字 + 迷你曲线，逐槽位可换指标 |
 | `chips` | 小指标行，一行摆一串传感器 |
 | `stat` | 大数字 |

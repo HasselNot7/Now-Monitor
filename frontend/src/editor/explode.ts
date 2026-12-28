@@ -57,15 +57,30 @@ export function createWidget(
     ...structuredClone(meta?.widgets[type]?.defaults ?? {}),
   };
   if (
-    type === "range" || type === "segments" || type === "trend" || type === "stat" || type === "progress" || type === "gauge" || type === "spark"
+    type === "matrix" || type === "meter" || type === "range" || type === "segments" || type === "trend" || type === "stat" || type === "progress" || type === "gauge" || type === "spark"
     || type === "bars" || type === "light" || type === "dynicon"
   ) {
     Object.assign(base, { type, metric: first });
+  }
+  if (["liquid","needle","orbit","seven","spectrum","fan"].includes(type)) {
+    base.metric = type === "fan" && paths.includes("cpu.fan_rpm") ? "cpu.fan_rpm" : first;
+    if (type === "fan" && base.metric !== "cpu.fan_rpm") base.ceiling = 0;
+  }
+  if (type === "ticker" && first) base.text = "NOW MONITOR    /    {time}    /    {"+first+"}";
+  if (type === "rings" || type === "radar") {
+    base.metrics = Array.from({length:3}, (_,i)=>({metric:common[i % common.length] || first}));
   }
   if (type === "dynicon") base.mapping = [{op: ">=", value: 80, icon: "alert", high: true}];
   if (type === "trend") base.style = {bg:{color:"#202b40",alpha:95,padding:12,radius:12},accent:"#6da5ff"};
   if (type === "value" || type === "stackbar") {
     Object.assign(base, { type, metrics: { metrics: type === "stackbar" ? common : [first] } });
+  }
+  if (type === "multispark") {
+    const pair = common.slice(0, 2);
+    Object.assign(base, {
+      type,
+      metrics: { metrics: pair.length ? pair : [first] },
+    });
   }
   if (type === "html") {
     Object.assign(base, {
@@ -74,16 +89,40 @@ export function createWidget(
     });
   }
   if (type === "cards") {
+    const second = common[1] ?? first;
+    const stamp = Date.now() % 10000;
     Object.assign(base, {
       type,
-      cols: 1, w: 340,
-      items: [{
-        key: `card${Date.now() % 10000}`, label: metricName(metrics,first), bar: first,
-        value: { metrics: [first] }, sub: { sep: " · ", metrics: common.slice(1).length ? common.slice(1) : [first] },
-      }],
+      cols: 2, w: 560, gap: 14, item_height: 84,
+      items: [
+        {
+          key: `card${stamp}a`, label: metricName(metrics, first), icon: "cpu",
+          bar: first, spark: first,
+          value: { metrics: [first] },
+          sub: { sep: " · ", metrics: paths.includes("cpu.temp") ? ["cpu.temp"] : [] },
+        },
+        {
+          key: `card${stamp}b`, label: metricName(metrics, second), icon: "gpu",
+          bar: second, spark: second,
+          value: { metrics: [second] },
+          sub: { sep: " · ", metrics: paths.includes("gpu.temp") ? ["gpu.temp"] : [] },
+        },
+      ],
     });
   }
-  if (type === "chips") Object.assign(base, { type, w: 500, items: common });
+  if (type === "chips") Object.assign(base, { type, w: 520, items: common });
+  if (type === "curve") {
+    Object.assign(base, {
+      type,
+      w: 220, h: 90,
+      points: [
+        { x: 0.04, y: 0.82, out: [0.14, -0.02], mode: "smooth" },
+        { x: 0.36, y: 0.18, in: [-0.14, 0], out: [0.14, 0], mode: "smooth" },
+        { x: 0.66, y: 0.82, in: [-0.14, 0], out: [0.14, 0], mode: "smooth" },
+        { x: 0.96, y: 0.18, in: [-0.14, 0.02], mode: "smooth" },
+      ],
+    });
+  }
   if (type === "text") Object.assign(base, { type, w: 240, text: first ? "{"+first+"}" : "{time}" });
   if (type === "table") {
     Object.assign(base, {

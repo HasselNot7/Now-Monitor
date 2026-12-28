@@ -5,12 +5,15 @@ import { el, compileParts, partsToNodes } from '../core.js';
 export function makeBadge(w) {
   const host = el('div', 'free-badge');
   host.style.fontSize = (w.size ?? 15) + 'px';
+  if (Number.isFinite(w.style?.radius)) {
+    host.style.borderRadius = Math.max(0, Math.min(50, w.style.radius)) + 'px';
+  }
   document.body.appendChild(host);
   const parts = compileParts(w.text);
   return {
     host,
     update() {
-      host.replaceChildren(...partsToNodes(parts));
+      host.replaceChildren(...partsToNodes(parts, !!w.typography));
     }
   };
 }

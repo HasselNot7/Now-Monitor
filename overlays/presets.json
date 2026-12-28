@@ -1,6 +1,6721 @@
 {
   "presets": [
     {
+      "id": "btop-panoramic",
+      "name": "终端全景",
+      "desc": "极客终端美学：盲文点阵双波形、密集核心行、点状渐变标尺与极细圆角嵌套边框。",
+      "scene": "benchmark",
+      "series": "Terminal",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1200,
+          "h": 544,
+          "mode": "free",
+          "theme": "btop",
+          "font": "JetBrains Mono"
+        },
+        "groups": {
+          "g_cpu": "1 · CPU",
+          "g_gpu": "2 · GPU",
+          "g_mem": "3 · MEM",
+          "g_disk": "4 · DISKS",
+          "g_net": "5 · NET"
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 10,
+            "y": 8,
+            "w": 1180,
+            "h": 174,
+            "group": "g_cpu",
+            "index": "1",
+            "title": "cpu",
+            "tag": "60s",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "matrix",
+            "x": 20,
+            "y": 30,
+            "w": 584,
+            "h": 140,
+            "group": "g_cpu",
+            "metric": "cpu.usage",
+            "mode": "mirror",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 100,
+            "ceiling": 100
+          },
+          {
+            "type": "frame",
+            "x": 614,
+            "y": 24,
+            "w": 564,
+            "h": 149,
+            "group": "g_cpu",
+            "title": "PROCESSOR",
+            "tag": "CORES",
+            "size": 12,
+            "radius": 5,
+            "stroke": 1
+          },
+          {
+            "type": "meter",
+            "x": 626,
+            "y": 42,
+            "w": 366,
+            "h": 20,
+            "group": "g_cpu",
+            "metric": "cpu.usage",
+            "label": "CPU",
+            "count": 1,
+            "thickness": 7,
+            "track_style": "dots",
+            "size": 13,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "text",
+            "x": 998,
+            "y": 44,
+            "w": 82,
+            "group": "g_cpu",
+            "text": "{cpu.temp}",
+            "size": 13,
+            "align": "right"
+          },
+          {
+            "type": "text",
+            "x": 1086,
+            "y": 44,
+            "w": 80,
+            "group": "g_cpu",
+            "text": "{cpu.clock_mhz}",
+            "size": 13,
+            "align": "right"
+          },
+          {
+            "type": "cores",
+            "x": 624,
+            "y": 66,
+            "w": 544,
+            "h": 100,
+            "group": "g_cpu",
+            "layout": "btop",
+            "columns": 4,
+            "offset": 0,
+            "limit": 20
+          },
+          {
+            "type": "frame",
+            "x": 10,
+            "y": 188,
+            "w": 1180,
+            "h": 174,
+            "group": "g_gpu",
+            "index": "2",
+            "title": "gpu0",
+            "tag": "60s",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "matrix",
+            "x": 20,
+            "y": 210,
+            "w": 732,
+            "h": 140,
+            "group": "g_gpu",
+            "metric": "gpu.usage",
+            "mode": "mirror",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 110,
+            "ceiling": 100
+          },
+          {
+            "type": "frame",
+            "x": 762,
+            "y": 204,
+            "w": 416,
+            "h": 149,
+            "group": "g_gpu",
+            "title": "GRAPHICS",
+            "tag": "GPU0",
+            "size": 12,
+            "radius": 5,
+            "stroke": 1
+          },
+          {
+            "type": "meter",
+            "x": 774,
+            "y": 222,
+            "w": 304,
+            "h": 20,
+            "group": "g_gpu",
+            "metric": "gpu.usage",
+            "label": "GPU",
+            "count": 1,
+            "thickness": 7,
+            "track_style": "dots",
+            "size": 13,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "text",
+            "x": 1084,
+            "y": 224,
+            "w": 82,
+            "group": "g_gpu",
+            "text": "{gpu.temp}",
+            "size": 13,
+            "align": "right"
+          },
+          {
+            "type": "meter",
+            "x": 774,
+            "y": 246,
+            "w": 304,
+            "h": 20,
+            "group": "g_gpu",
+            "metric": "gpu.power_w",
+            "label": "PWR",
+            "count": 1,
+            "thickness": 7,
+            "track_style": "dots",
+            "size": 13,
+            "ceiling": 300,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "text",
+            "x": 1084,
+            "y": 248,
+            "w": 82,
+            "group": "g_gpu",
+            "text": "{gpu.clock_mhz}",
+            "size": 13,
+            "align": "right"
+          },
+          {
+            "type": "frame",
+            "x": 772,
+            "y": 271,
+            "w": 396,
+            "h": 73,
+            "group": "g_gpu",
+            "title": "VRAM",
+            "tag": "USED",
+            "size": 11,
+            "radius": 4,
+            "stroke": 1
+          },
+          {
+            "type": "meter",
+            "x": 782,
+            "y": 287,
+            "w": 376,
+            "h": 18,
+            "group": "g_gpu",
+            "metric": "gpu.mem_pct",
+            "label": "MEM",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "matrix",
+            "x": 782,
+            "y": 308,
+            "w": 376,
+            "h": 30,
+            "group": "g_gpu",
+            "metric": "gpu.mem_pct",
+            "mode": "rise",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 80,
+            "ceiling": 100
+          },
+          {
+            "type": "frame",
+            "x": 10,
+            "y": 368,
+            "w": 344,
+            "h": 168,
+            "group": "g_mem",
+            "index": "3",
+            "title": "mem",
+            "tag": "RAM",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "meter",
+            "x": 22,
+            "y": 390,
+            "w": 320,
+            "h": 20,
+            "group": "g_mem",
+            "metric": "ram.pct",
+            "label": "USED",
+            "count": 1,
+            "thickness": 7,
+            "track_style": "dots",
+            "size": 13,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "matrix",
+            "x": 22,
+            "y": 416,
+            "w": 320,
+            "h": 78,
+            "group": "g_mem",
+            "metric": "ram.pct",
+            "mode": "rise",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 70,
+            "ceiling": 100
+          },
+          {
+            "type": "text",
+            "x": 22,
+            "y": 506,
+            "w": 320,
+            "group": "g_mem",
+            "text": "Used {ram.used}  /  Total {ram.total}",
+            "size": 12
+          },
+          {
+            "type": "frame",
+            "x": 362,
+            "y": 368,
+            "w": 398,
+            "h": 168,
+            "group": "g_disk",
+            "index": "4",
+            "title": "disks",
+            "tag": "io",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "disks",
+            "x": 374,
+            "y": 392,
+            "w": 374,
+            "group": "g_disk",
+            "max_rows": 4,
+            "row_h": 32,
+            "show_temp": true,
+            "warn_temp": 65,
+            "show_rate": true,
+            "language": "en"
+          },
+          {
+            "type": "frame",
+            "x": 768,
+            "y": 368,
+            "w": 422,
+            "h": 168,
+            "group": "g_net",
+            "index": "5",
+            "title": "net",
+            "tag": "RX / TX",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "matrix",
+            "x": 780,
+            "y": 389,
+            "w": 398,
+            "h": 50,
+            "group": "g_net",
+            "metric": "net.down_mbps",
+            "mode": "rise",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 80
+          },
+          {
+            "type": "matrix",
+            "x": 780,
+            "y": 441,
+            "w": 398,
+            "h": 50,
+            "group": "g_net",
+            "metric": "net.up_mbps",
+            "mode": "fall",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 80,
+            "style": {
+              "gradient": true,
+              "stops": [
+                [
+                  0,
+                  "#61afef"
+                ],
+                [
+                  55,
+                  "#c678dd"
+                ],
+                [
+                  100,
+                  "#d9686f"
+                ]
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "x": 780,
+            "y": 504,
+            "w": 398,
+            "group": "g_net",
+            "text": "▼ {net.down_mbps}     ▲ {net.up_mbps}",
+            "size": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "btop-hud",
+      "name": "终端紧凑底栏",
+      "desc": "单排紧凑终端底栏：三联细线框 + 盲文双波形 + 点状标尺，不挡画面。",
+      "scene": "gaming",
+      "series": "Terminal",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1080,
+          "h": 154,
+          "mode": "free",
+          "theme": "btop",
+          "font": "JetBrains Mono"
+        },
+        "groups": {
+          "g_cpu": "1 · CPU",
+          "g_gpu": "2 · GPU",
+          "g_net": "3 · MEM & NET"
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 8,
+            "y": 6,
+            "w": 366,
+            "h": 142,
+            "group": "g_cpu",
+            "index": "1",
+            "title": "cpu",
+            "tag": "60s",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "matrix",
+            "x": 18,
+            "y": 27,
+            "w": 346,
+            "h": 62,
+            "group": "g_cpu",
+            "metric": "cpu.usage",
+            "mode": "mirror",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 80,
+            "ceiling": 100
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 95,
+            "w": 346,
+            "h": 20,
+            "group": "g_cpu",
+            "metric": "cpu.usage",
+            "label": "CPU",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 119,
+            "w": 346,
+            "h": 20,
+            "group": "g_cpu",
+            "metric": "cpu.temp",
+            "label": "TMP",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "min": 20,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "frame",
+            "x": 382,
+            "y": 6,
+            "w": 366,
+            "h": 142,
+            "group": "g_gpu",
+            "index": "2",
+            "title": "gpu0",
+            "tag": "60s",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "matrix",
+            "x": 392,
+            "y": 27,
+            "w": 346,
+            "h": 62,
+            "group": "g_gpu",
+            "metric": "gpu.usage",
+            "mode": "mirror",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 80,
+            "ceiling": 100
+          },
+          {
+            "type": "meter",
+            "x": 392,
+            "y": 95,
+            "w": 346,
+            "h": 20,
+            "group": "g_gpu",
+            "metric": "gpu.usage",
+            "label": "GPU",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "meter",
+            "x": 392,
+            "y": 119,
+            "w": 346,
+            "h": 20,
+            "group": "g_gpu",
+            "metric": "gpu.temp",
+            "label": "TMP",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "min": 20,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "frame",
+            "x": 756,
+            "y": 6,
+            "w": 316,
+            "h": 142,
+            "group": "g_net",
+            "index": "3",
+            "title": "mem / net",
+            "tag": "IO",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "meter",
+            "x": 766,
+            "y": 26,
+            "w": 296,
+            "h": 19,
+            "group": "g_net",
+            "metric": "ram.pct",
+            "label": "RAM ",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "meter",
+            "x": 766,
+            "y": 48,
+            "w": 296,
+            "h": 19,
+            "group": "g_net",
+            "metric": "gpu.mem_pct",
+            "label": "VRAM",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "matrix",
+            "x": 766,
+            "y": 71,
+            "w": 296,
+            "h": 24,
+            "group": "g_net",
+            "metric": "net.down_mbps",
+            "mode": "rise",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "matrix",
+            "x": 766,
+            "y": 97,
+            "w": 296,
+            "h": 24,
+            "group": "g_net",
+            "metric": "net.up_mbps",
+            "mode": "fall",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 60,
+            "style": {
+              "gradient": true,
+              "stops": [
+                [
+                  0,
+                  "#61afef"
+                ],
+                [
+                  55,
+                  "#c678dd"
+                ],
+                [
+                  100,
+                  "#d9686f"
+                ]
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "x": 766,
+            "y": 125,
+            "w": 296,
+            "group": "g_net",
+            "text": "▼ {net.down_mbps}   ▲ {net.up_mbps}",
+            "size": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "btop-tower",
+      "name": "终端竖屏侧栏",
+      "desc": "竖向终端侧栏：含盲文波形、双列紧凑核心行、点状标尺与双向流量，适配副屏与竖播。",
+      "scene": "minimal",
+      "series": "Terminal",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 320,
+          "h": 672,
+          "mode": "free",
+          "theme": "btop",
+          "font": "JetBrains Mono"
+        },
+        "groups": {
+          "g_cpu": "1 · CPU",
+          "g_gpu": "2 · GPU",
+          "g_mem": "3 · MEM",
+          "g_net": "4 · NET"
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 8,
+            "y": 8,
+            "w": 304,
+            "h": 214,
+            "group": "g_cpu",
+            "index": "1",
+            "title": "cpu",
+            "tag": "60s",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "matrix",
+            "x": 18,
+            "y": 29,
+            "w": 284,
+            "h": 56,
+            "group": "g_cpu",
+            "metric": "cpu.usage",
+            "mode": "mirror",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 70,
+            "ceiling": 100
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 90,
+            "w": 284,
+            "h": 20,
+            "group": "g_cpu",
+            "metric": "cpu.usage",
+            "label": "CPU",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 113,
+            "w": 284,
+            "h": 20,
+            "group": "g_cpu",
+            "metric": "cpu.temp",
+            "label": "TMP",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "min": 20,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "cores",
+            "x": 16,
+            "y": 137,
+            "w": 288,
+            "h": 78,
+            "group": "g_cpu",
+            "layout": "btop",
+            "columns": 2,
+            "offset": 0,
+            "limit": 8
+          },
+          {
+            "type": "frame",
+            "x": 8,
+            "y": 228,
+            "w": 304,
+            "h": 176,
+            "group": "g_gpu",
+            "index": "2",
+            "title": "gpu0",
+            "tag": "60s",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "matrix",
+            "x": 18,
+            "y": 249,
+            "w": 284,
+            "h": 68,
+            "group": "g_gpu",
+            "metric": "gpu.usage",
+            "mode": "mirror",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 70,
+            "ceiling": 100
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 322,
+            "w": 284,
+            "h": 20,
+            "group": "g_gpu",
+            "metric": "gpu.usage",
+            "label": "GPU",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 346,
+            "w": 284,
+            "h": 20,
+            "group": "g_gpu",
+            "metric": "gpu.temp",
+            "label": "TMP",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "min": 20,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 370,
+            "w": 284,
+            "h": 20,
+            "group": "g_gpu",
+            "metric": "gpu.power_w",
+            "label": "PWR",
+            "count": 1,
+            "thickness": 6,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 300,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "frame",
+            "x": 8,
+            "y": 410,
+            "w": 304,
+            "h": 112,
+            "group": "g_mem",
+            "index": "3",
+            "title": "mem",
+            "tag": "RAM",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 434,
+            "w": 284,
+            "h": 22,
+            "group": "g_mem",
+            "metric": "ram.pct",
+            "label": "RAM ",
+            "count": 1,
+            "thickness": 7,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "meter",
+            "x": 18,
+            "y": 462,
+            "w": 284,
+            "h": 22,
+            "group": "g_mem",
+            "metric": "gpu.mem_pct",
+            "label": "VRAM",
+            "count": 1,
+            "thickness": 7,
+            "track_style": "dots",
+            "size": 12,
+            "ceiling": 100,
+            "style": {
+              "radius": 2
+            }
+          },
+          {
+            "type": "text",
+            "x": 18,
+            "y": 492,
+            "w": 284,
+            "group": "g_mem",
+            "text": "Used {ram.used} / {ram.total}",
+            "size": 12
+          },
+          {
+            "type": "frame",
+            "x": 8,
+            "y": 528,
+            "w": 304,
+            "h": 136,
+            "group": "g_net",
+            "index": "4",
+            "title": "net",
+            "tag": "RX / TX",
+            "size": 13,
+            "radius": 6,
+            "stroke": 1
+          },
+          {
+            "type": "matrix",
+            "x": 18,
+            "y": 549,
+            "w": 284,
+            "h": 40,
+            "group": "g_net",
+            "metric": "net.down_mbps",
+            "mode": "rise",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 65
+          },
+          {
+            "type": "matrix",
+            "x": 18,
+            "y": 591,
+            "w": 284,
+            "h": 40,
+            "group": "g_net",
+            "metric": "net.up_mbps",
+            "mode": "fall",
+            "shape": "braille",
+            "pitch": 4,
+            "samples": 65,
+            "style": {
+              "gradient": true,
+              "stops": [
+                [
+                  0,
+                  "#61afef"
+                ],
+                [
+                  55,
+                  "#c678dd"
+                ],
+                [
+                  100,
+                  "#d9686f"
+                ]
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "x": 18,
+            "y": 638,
+            "w": 284,
+            "group": "g_net",
+            "text": "▼ {net.down_mbps}   ▲ {net.up_mbps}",
+            "size": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "studio-tide",
+      "name": "潮汐控制台",
+      "desc": "液位、环形历史和峰值频谱。适合全屏展示与直播间场景切换。",
+      "series": "Ocean",
+      "scene": "硬件评测",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1000,
+          "h": 408,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 20,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 14,
+            "y": 14,
+            "w": 302,
+            "group": "g1",
+            "finish": "surface",
+            "h": 262
+          },
+          {
+            "type": "text",
+            "x": 36,
+            "y": 35,
+            "w": 260,
+            "group": "g1",
+            "text": "01    /    PROCESSOR",
+            "size": 16
+          },
+          {
+            "type": "orbit",
+            "x": 74,
+            "y": 76,
+            "w": 182,
+            "group": "g1",
+            "caption": "CPU",
+            "h": 182,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 328,
+            "y": 14,
+            "w": 354,
+            "group": "g2",
+            "finish": "surface",
+            "h": 262
+          },
+          {
+            "type": "text",
+            "x": 350,
+            "y": 35,
+            "w": 298,
+            "group": "g2",
+            "text": "02    /    GRAPHICS",
+            "size": 16
+          },
+          {
+            "type": "stat",
+            "x": 348,
+            "y": 62,
+            "w": 176,
+            "group": "g2",
+            "size": 54,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 533,
+            "y": 76,
+            "w": 140,
+            "group": "g2",
+            "text": "TEMP   {gpu.temp}",
+            "size": 15
+          },
+          {
+            "type": "text",
+            "x": 533,
+            "y": 101,
+            "w": 140,
+            "group": "g2",
+            "text": "VRAM  {gpu.mem_pct}",
+            "size": 15
+          },
+          {
+            "type": "spectrum",
+            "x": 350,
+            "y": 146,
+            "w": 310,
+            "group": "g2",
+            "samples": 39,
+            "h": 106,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 694,
+            "y": 14,
+            "w": 292,
+            "group": "g3",
+            "finish": "surface",
+            "h": 262
+          },
+          {
+            "type": "text",
+            "x": 716,
+            "y": 35,
+            "w": 240,
+            "group": "g3",
+            "text": "03    /    MEMORY",
+            "size": 16
+          },
+          {
+            "type": "liquid",
+            "x": 752,
+            "y": 78,
+            "w": 176,
+            "group": "g3",
+            "caption": "RAM",
+            "h": 176,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "panel",
+            "x": 14,
+            "y": 288,
+            "w": 234,
+            "group": "g4",
+            "finish": "surface",
+            "h": 106
+          },
+          {
+            "type": "text",
+            "x": 31,
+            "y": 305,
+            "w": 194,
+            "group": "g4",
+            "text": "CPU  TEMP",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 31,
+            "y": 328,
+            "w": 202,
+            "group": "g4",
+            "size": 26,
+            "rules": [
+              {
+                "metric": "cpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "spark",
+            "x": 31,
+            "y": 358,
+            "w": 200,
+            "group": "g4",
+            "samples": 45,
+            "h": 26,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 260,
+            "y": 288,
+            "w": 234,
+            "group": "g5",
+            "finish": "surface",
+            "h": 106
+          },
+          {
+            "type": "text",
+            "x": 277,
+            "y": 305,
+            "w": 194,
+            "group": "g5",
+            "text": "GPU  TEMP",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 277,
+            "y": 328,
+            "w": 202,
+            "group": "g5",
+            "size": 26,
+            "rules": [
+              {
+                "metric": "gpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "spark",
+            "x": 277,
+            "y": 358,
+            "w": 200,
+            "group": "g5",
+            "samples": 45,
+            "h": 26,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 506,
+            "y": 288,
+            "w": 234,
+            "group": "g6",
+            "finish": "surface",
+            "h": 106
+          },
+          {
+            "type": "text",
+            "x": 523,
+            "y": 305,
+            "w": 194,
+            "group": "g6",
+            "text": "DOWNLOAD",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 523,
+            "y": 328,
+            "w": 202,
+            "group": "g6",
+            "size": 26,
+            "rules": [],
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "spark",
+            "x": 523,
+            "y": 358,
+            "w": 200,
+            "group": "g6",
+            "samples": 45,
+            "h": 26,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "panel",
+            "x": 752,
+            "y": 288,
+            "w": 234,
+            "group": "g7",
+            "finish": "surface",
+            "h": 106
+          },
+          {
+            "type": "text",
+            "x": 769,
+            "y": 305,
+            "w": 194,
+            "group": "g7",
+            "text": "UPLOAD",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 769,
+            "y": 328,
+            "w": 202,
+            "group": "g7",
+            "size": 26,
+            "rules": [],
+            "metric": "net.up_mbps"
+          },
+          {
+            "type": "spark",
+            "x": 769,
+            "y": 358,
+            "w": 200,
+            "group": "g7",
+            "samples": 45,
+            "h": 26,
+            "metric": "net.up_mbps"
+          }
+        ],
+        "groups": {
+          "g1": "处理器",
+          "g2": "图形负载",
+          "g3": "内存",
+          "g4": "CPU  TEMP",
+          "g5": "GPU  TEMP",
+          "g6": "DOWNLOAD",
+          "g7": "UPLOAD"
+        }
+      }
+    },
+    {
+      "id": "studio-apex",
+      "name": "弯道极限",
+      "desc": "模拟赛车的三联指针与红区，温度达到 85 °C 时高亮。",
+      "series": "Racing",
+      "scene": "游戏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 920,
+          "h": 266,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 10,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 12,
+            "w": 292,
+            "group": "g1",
+            "finish": "surface",
+            "h": 242
+          },
+          {
+            "type": "panel",
+            "x": 30,
+            "y": 32,
+            "w": 28,
+            "group": "g1",
+            "finish": "stripe",
+            "h": 4
+          },
+          {
+            "type": "text",
+            "x": 70,
+            "y": 25,
+            "w": 220,
+            "group": "g1",
+            "text": "01     CPU  /  °C",
+            "size": 15
+          },
+          {
+            "type": "needle",
+            "x": 39,
+            "y": 55,
+            "w": 238,
+            "group": "g1",
+            "caption": "PROCESSOR",
+            "redline": 85,
+            "ceiling": 100,
+            "rules": [
+              {
+                "metric": "cpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "glow",
+                "color": "#e06c75"
+              }
+            ],
+            "h": 186,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 314,
+            "y": 12,
+            "w": 292,
+            "group": "g2",
+            "finish": "surface",
+            "h": 242
+          },
+          {
+            "type": "panel",
+            "x": 332,
+            "y": 32,
+            "w": 28,
+            "group": "g2",
+            "finish": "stripe",
+            "h": 4
+          },
+          {
+            "type": "text",
+            "x": 372,
+            "y": 25,
+            "w": 220,
+            "group": "g2",
+            "text": "02     GPU LOAD",
+            "size": 15
+          },
+          {
+            "type": "needle",
+            "x": 341,
+            "y": 55,
+            "w": 238,
+            "group": "g2",
+            "caption": "GRAPHICS",
+            "redline": 85,
+            "ceiling": 100,
+            "rules": [],
+            "h": 186,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 616,
+            "y": 12,
+            "w": 292,
+            "group": "g3",
+            "finish": "surface",
+            "h": 242
+          },
+          {
+            "type": "panel",
+            "x": 634,
+            "y": 32,
+            "w": 28,
+            "group": "g3",
+            "finish": "stripe",
+            "h": 4
+          },
+          {
+            "type": "text",
+            "x": 674,
+            "y": 25,
+            "w": 220,
+            "group": "g3",
+            "text": "03     GPU  /  °C",
+            "size": 15
+          },
+          {
+            "type": "needle",
+            "x": 643,
+            "y": 55,
+            "w": 238,
+            "group": "g3",
+            "caption": "THERMAL",
+            "redline": 85,
+            "ceiling": 100,
+            "rules": [
+              {
+                "metric": "gpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "glow",
+                "color": "#e06c75"
+              }
+            ],
+            "h": 186,
+            "metric": "gpu.temp"
+          }
+        ],
+        "groups": {
+          "g1": "CPU  /  °C",
+          "g2": "GPU LOAD",
+          "g3": "GPU  /  °C"
+        }
+      }
+    },
+    {
+      "id": "studio-iris",
+      "name": "虹膜 · 机能评测",
+      "desc": "五轴负载雷达、逻辑处理器热图和双温告警，定位性能瓶颈。",
+      "series": "Cyberpunk",
+      "scene": "硬件评测",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 900,
+          "h": 360,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 14,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 12,
+            "w": 342,
+            "group": "g1",
+            "finish": "surface",
+            "h": 336
+          },
+          {
+            "type": "radar",
+            "x": 23,
+            "y": 24,
+            "w": 320,
+            "group": "g1",
+            "metrics": [
+              {
+                "metric": "cpu.usage",
+                "label": "CPU"
+              },
+              {
+                "metric": "gpu.usage",
+                "label": "GPU"
+              },
+              {
+                "metric": "ram.pct",
+                "label": "RAM"
+              },
+              {
+                "metric": "gpu.mem_pct",
+                "label": "VRAM"
+              },
+              {
+                "metric": "gpu.temp",
+                "label": "TEMP"
+              }
+            ],
+            "caption": "LOAD",
+            "h": 310
+          },
+          {
+            "type": "panel",
+            "x": 366,
+            "y": 12,
+            "w": 522,
+            "group": "g2",
+            "finish": "surface",
+            "h": 203
+          },
+          {
+            "type": "text",
+            "x": 385,
+            "y": 30,
+            "w": 350,
+            "group": "g2",
+            "text": "CPU   /   LOGICAL PROCESSORS",
+            "size": 17
+          },
+          {
+            "type": "text",
+            "x": 756,
+            "y": 30,
+            "w": 122,
+            "group": "g2",
+            "text": "{cpu.clock_mhz}",
+            "size": 17
+          },
+          {
+            "type": "cores",
+            "x": 386,
+            "y": 65,
+            "w": 482,
+            "group": "g2",
+            "columns": 8,
+            "h": 130
+          },
+          {
+            "type": "panel",
+            "x": 366,
+            "y": 227,
+            "w": 255,
+            "group": "g3",
+            "finish": "surface",
+            "h": 121
+          },
+          {
+            "type": "text",
+            "x": 384,
+            "y": 244,
+            "w": 118,
+            "group": "g3",
+            "text": "CPU TEMP",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 384,
+            "y": 272,
+            "w": 118,
+            "group": "g3",
+            "size": 28,
+            "rules": [
+              {
+                "metric": "cpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "matrix",
+            "x": 508,
+            "y": 248,
+            "w": 94,
+            "group": "g3",
+            "mode": "rise",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 24,
+            "ceiling": 100,
+            "h": 74,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 633,
+            "y": 227,
+            "w": 255,
+            "group": "g4",
+            "finish": "surface",
+            "h": 121
+          },
+          {
+            "type": "text",
+            "x": 651,
+            "y": 244,
+            "w": 118,
+            "group": "g4",
+            "text": "GPU TEMP",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 651,
+            "y": 272,
+            "w": 118,
+            "group": "g4",
+            "size": 28,
+            "rules": [
+              {
+                "metric": "gpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "matrix",
+            "x": 775,
+            "y": 248,
+            "w": 94,
+            "group": "g4",
+            "mode": "rise",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 24,
+            "ceiling": 100,
+            "h": 74,
+            "metric": "gpu.temp"
+          }
+        ],
+        "groups": {
+          "g1": "雷达",
+          "g2": "逻辑处理器",
+          "g3": "CPU TEMP",
+          "g4": "GPU TEMP"
+        }
+      }
+    },
+    {
+      "id": "studio-mint",
+      "name": "薄荷工作台",
+      "desc": "浅色桌面面板，集中显示系统占用、内存容量及网络历史。",
+      "series": "Bento",
+      "scene": "日常监控",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 760,
+          "h": 354,
+          "mode": "free",
+          "theme": "sage",
+          "radius": 22,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 12,
+            "w": 276,
+            "group": "g1",
+            "finish": "surface",
+            "h": 330
+          },
+          {
+            "type": "text",
+            "x": 36,
+            "y": 32,
+            "w": 230,
+            "group": "g1",
+            "text": "SYSTEM  /  系统负载",
+            "size": 17
+          },
+          {
+            "type": "rings",
+            "x": 38,
+            "y": 72,
+            "w": 224,
+            "group": "g1",
+            "metrics": [
+              {
+                "metric": "cpu.usage",
+                "label": "CPU"
+              },
+              {
+                "metric": "gpu.usage",
+                "label": "GPU"
+              },
+              {
+                "metric": "ram.pct",
+                "label": "RAM"
+              }
+            ],
+            "h": 224
+          },
+          {
+            "type": "text",
+            "x": 35,
+            "y": 305,
+            "w": 241,
+            "group": "g1",
+            "text": "RAM    {ram.used} / {ram.total}",
+            "size": 15
+          },
+          {
+            "type": "panel",
+            "x": 300,
+            "y": 12,
+            "w": 448,
+            "group": "g2",
+            "finish": "surface",
+            "h": 159
+          },
+          {
+            "type": "trend",
+            "x": 322,
+            "y": 31,
+            "w": 404,
+            "group": "g2",
+            "label": "下载速率",
+            "size": 28,
+            "samples": 60,
+            "h": 121,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "panel",
+            "x": 300,
+            "y": 183,
+            "w": 448,
+            "group": "g3",
+            "finish": "surface",
+            "h": 159
+          },
+          {
+            "type": "trend",
+            "x": 322,
+            "y": 202,
+            "w": 404,
+            "group": "g3",
+            "label": "上传速率",
+            "size": 28,
+            "samples": 60,
+            "h": 121,
+            "metric": "net.up_mbps"
+          }
+        ],
+        "groups": {
+          "g1": "系统占用",
+          "g2": "下载速率",
+          "g3": "上传速率"
+        }
+      }
+    },
+    {
+      "id": "studio-crystal",
+      "name": "透明冰晶",
+      "desc": "透明背景上的三块玻璃仪表，适合叠加游戏或摄像头画面。",
+      "series": "Glass",
+      "scene": "游戏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 792,
+          "h": 146,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 24,
+          "font": "Inter",
+          "fps": 30,
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 6,
+            "w": 256,
+            "group": "g1",
+            "finish": "surface",
+            "h": 134
+          },
+          {
+            "type": "liquid",
+            "x": 18,
+            "y": 21,
+            "w": 104,
+            "group": "g1",
+            "caption": "",
+            "readout": false,
+            "h": 104,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 138,
+            "y": 30,
+            "w": 110,
+            "group": "g1",
+            "text": "CPU   /   01",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 137,
+            "y": 55,
+            "w": 112,
+            "group": "g1",
+            "size": 34,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "spark",
+            "x": 138,
+            "y": 103,
+            "w": 99,
+            "group": "g1",
+            "samples": 45,
+            "h": 19,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 268,
+            "y": 6,
+            "w": 256,
+            "group": "g2",
+            "finish": "surface",
+            "h": 134
+          },
+          {
+            "type": "orbit",
+            "x": 280,
+            "y": 21,
+            "w": 104,
+            "group": "g2",
+            "caption": "",
+            "readout": false,
+            "h": 104,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 400,
+            "y": 30,
+            "w": 110,
+            "group": "g2",
+            "text": "GPU   /   02",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 399,
+            "y": 55,
+            "w": 112,
+            "group": "g2",
+            "size": 34,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "spark",
+            "x": 400,
+            "y": 103,
+            "w": 99,
+            "group": "g2",
+            "samples": 45,
+            "h": 19,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 530,
+            "y": 6,
+            "w": 256,
+            "group": "g3",
+            "finish": "surface",
+            "h": 134
+          },
+          {
+            "type": "rings",
+            "x": 542,
+            "y": 21,
+            "w": 104,
+            "group": "g3",
+            "metrics": [
+              {
+                "metric": "ram.pct",
+                "label": "RAM"
+              },
+              {
+                "metric": "gpu.mem_pct",
+                "label": "VRAM"
+              }
+            ],
+            "readout": false,
+            "h": 104
+          },
+          {
+            "type": "text",
+            "x": 662,
+            "y": 30,
+            "w": 110,
+            "group": "g3",
+            "text": "RAM   /   03",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 661,
+            "y": 55,
+            "w": 112,
+            "group": "g3",
+            "size": 34,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "spark",
+            "x": 662,
+            "y": 103,
+            "w": 99,
+            "group": "g3",
+            "samples": 45,
+            "h": 19,
+            "metric": "ram.pct"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM"
+        }
+      }
+    },
+    {
+      "id": "studio-tube",
+      "name": "辉光数字钟",
+      "desc": "七段数码管监看温度，搭配滚动频率和风扇读数。",
+      "series": "Retro",
+      "scene": "日常监控",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 680,
+          "h": 206,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 8,
+          "font": "JetBrains Mono",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 10,
+            "w": 325,
+            "group": "g1",
+            "finish": "surface",
+            "h": 142
+          },
+          {
+            "type": "text",
+            "x": 28,
+            "y": 25,
+            "w": 290,
+            "group": "g1",
+            "text": "CPU   /   THERMAL",
+            "size": 15
+          },
+          {
+            "type": "seven",
+            "x": 30,
+            "y": 54,
+            "w": 285,
+            "group": "g1",
+            "digits": 2,
+            "rules": [
+              {
+                "metric": "cpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "h": 80,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 345,
+            "y": 10,
+            "w": 325,
+            "group": "g2",
+            "finish": "surface",
+            "h": 142
+          },
+          {
+            "type": "text",
+            "x": 363,
+            "y": 25,
+            "w": 290,
+            "group": "g2",
+            "text": "GPU   /   THERMAL",
+            "size": 15
+          },
+          {
+            "type": "seven",
+            "x": 365,
+            "y": 54,
+            "w": 285,
+            "group": "g2",
+            "digits": 2,
+            "rules": [
+              {
+                "metric": "gpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "h": 80,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "ticker",
+            "x": 20,
+            "y": 161,
+            "w": 640,
+            "group": "g3",
+            "text": "SYS   {time}     /     CPU   {cpu.clock_mhz}     /     GPU   {gpu.clock_mhz}     /     FAN   {cpu.fan_rpm}",
+            "size": 16,
+            "speed": 52,
+            "h": 34
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "底栏"
+        }
+      }
+    },
+    {
+      "id": "studio-relay",
+      "name": "赛事实况条",
+      "desc": "左侧时钟、硬件比分与滚动信息带，适合赛事转播下三分之一。",
+      "series": "Broadcast",
+      "scene": "赛事转播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1280,
+          "h": 138,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 6,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 8,
+            "y": 8,
+            "w": 227,
+            "group": "g1",
+            "finish": "surface",
+            "h": 122
+          },
+          {
+            "type": "panel",
+            "x": 27,
+            "y": 29,
+            "w": 15,
+            "group": "g1",
+            "finish": "stripe",
+            "h": 4
+          },
+          {
+            "type": "text",
+            "x": 54,
+            "y": 21,
+            "w": 166,
+            "group": "g1",
+            "text": "SYSTEM FEED",
+            "size": 16
+          },
+          {
+            "type": "clock",
+            "x": 24,
+            "y": 54,
+            "w": 201,
+            "group": "g1",
+            "seconds": true,
+            "date": false,
+            "size": 42
+          },
+          {
+            "type": "panel",
+            "x": 243,
+            "y": 8,
+            "w": 251,
+            "group": "g2",
+            "finish": "surface",
+            "h": 74
+          },
+          {
+            "type": "text",
+            "x": 258,
+            "y": 33,
+            "w": 67,
+            "group": "g2",
+            "text": "CPU",
+            "size": 17
+          },
+          {
+            "type": "stat",
+            "x": 330,
+            "y": 24,
+            "w": 78,
+            "group": "g2",
+            "size": 31,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "matrix",
+            "x": 412,
+            "y": 23,
+            "w": 68,
+            "group": "g2",
+            "mode": "rise",
+            "shape": "bars",
+            "samples": 20,
+            "pitch": 3,
+            "h": 42,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 502,
+            "y": 8,
+            "w": 251,
+            "group": "g3",
+            "finish": "surface",
+            "h": 74
+          },
+          {
+            "type": "text",
+            "x": 517,
+            "y": 33,
+            "w": 67,
+            "group": "g3",
+            "text": "GPU",
+            "size": 17
+          },
+          {
+            "type": "stat",
+            "x": 589,
+            "y": 24,
+            "w": 78,
+            "group": "g3",
+            "size": 31,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "matrix",
+            "x": 671,
+            "y": 23,
+            "w": 68,
+            "group": "g3",
+            "mode": "rise",
+            "shape": "bars",
+            "samples": 20,
+            "pitch": 3,
+            "h": 42,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 761,
+            "y": 8,
+            "w": 251,
+            "group": "g4",
+            "finish": "surface",
+            "h": 74
+          },
+          {
+            "type": "text",
+            "x": 776,
+            "y": 33,
+            "w": 67,
+            "group": "g4",
+            "text": "RAM",
+            "size": 17
+          },
+          {
+            "type": "stat",
+            "x": 848,
+            "y": 24,
+            "w": 78,
+            "group": "g4",
+            "size": 31,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "matrix",
+            "x": 930,
+            "y": 23,
+            "w": 68,
+            "group": "g4",
+            "mode": "rise",
+            "shape": "bars",
+            "samples": 20,
+            "pitch": 3,
+            "h": 42,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "panel",
+            "x": 1020,
+            "y": 8,
+            "w": 251,
+            "group": "g5",
+            "finish": "surface",
+            "h": 74
+          },
+          {
+            "type": "text",
+            "x": 1035,
+            "y": 33,
+            "w": 67,
+            "group": "g5",
+            "text": "VRAM",
+            "size": 17
+          },
+          {
+            "type": "stat",
+            "x": 1107,
+            "y": 24,
+            "w": 78,
+            "group": "g5",
+            "size": 31,
+            "metric": "gpu.mem_pct"
+          },
+          {
+            "type": "matrix",
+            "x": 1189,
+            "y": 23,
+            "w": 68,
+            "group": "g5",
+            "mode": "rise",
+            "shape": "bars",
+            "samples": 20,
+            "pitch": 3,
+            "h": 42,
+            "metric": "gpu.mem_pct"
+          },
+          {
+            "type": "ticker",
+            "x": 253,
+            "y": 91,
+            "w": 1002,
+            "group": "g6",
+            "text": "PROCESSOR    {cpu.clock_mhz}   ·   {cpu.temp}     /     GRAPHICS    {gpu.clock_mhz}   ·   {gpu.temp}     /     NETWORK    ↓ {net.down_mbps}    ↑ {net.up_mbps}",
+            "size": 18,
+            "speed": 52,
+            "h": 32
+          }
+        ],
+        "groups": {
+          "g1": "时间",
+          "g2": "CPU",
+          "g3": "GPU",
+          "g4": "RAM",
+          "g5": "VRAM",
+          "g6": "数据滚动"
+        }
+      }
+    },
+    {
+      "id": "studio-mono",
+      "name": "留白 · 极简底栏",
+      "desc": "低干扰黑白横条，仅保留读数和 45 秒负载趋势。",
+      "series": "Monochrome",
+      "scene": "游戏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1060,
+          "h": 86,
+          "mode": "free",
+          "theme": "ink",
+          "radius": 4,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "text",
+            "x": 20,
+            "y": 15,
+            "w": 100,
+            "group": "g1",
+            "text": "CPU",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 20,
+            "y": 35,
+            "w": 106,
+            "group": "g1",
+            "size": 30,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "spark",
+            "x": 132,
+            "y": 22,
+            "w": 120,
+            "group": "g1",
+            "samples": 45,
+            "h": 42,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 280,
+            "y": 15,
+            "w": 100,
+            "group": "g2",
+            "text": "GPU",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 280,
+            "y": 35,
+            "w": 106,
+            "group": "g2",
+            "size": 30,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "spark",
+            "x": 392,
+            "y": 22,
+            "w": 120,
+            "group": "g2",
+            "samples": 45,
+            "h": 42,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 540,
+            "y": 15,
+            "w": 100,
+            "group": "g3",
+            "text": "RAM",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 540,
+            "y": 35,
+            "w": 106,
+            "group": "g3",
+            "size": 30,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "spark",
+            "x": 652,
+            "y": 22,
+            "w": 120,
+            "group": "g3",
+            "samples": 45,
+            "h": 42,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "text",
+            "x": 800,
+            "y": 15,
+            "w": 100,
+            "group": "g4",
+            "text": "VRAM",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 800,
+            "y": 35,
+            "w": 106,
+            "group": "g4",
+            "size": 30,
+            "metric": "gpu.mem_pct"
+          },
+          {
+            "type": "spark",
+            "x": 912,
+            "y": 22,
+            "w": 120,
+            "group": "g4",
+            "samples": 45,
+            "h": 42,
+            "metric": "gpu.mem_pct"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM",
+          "g4": "VRAM"
+        }
+      }
+    },
+    {
+      "id": "studio-silk",
+      "name": "樱花手帐",
+      "desc": "浅色竖向小窗，时钟、液位球与独立温度刻度。",
+      "series": "Minimal",
+      "scene": "竖屏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 296,
+          "h": 606,
+          "mode": "free",
+          "theme": "orchid",
+          "radius": 22,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "clock",
+            "x": 23,
+            "y": 22,
+            "w": 250,
+            "group": "g1",
+            "date": true,
+            "size": 41
+          },
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 120,
+            "w": 272,
+            "group": "g2",
+            "finish": "surface",
+            "h": 115
+          },
+          {
+            "type": "liquid",
+            "x": 24,
+            "y": 132,
+            "w": 91,
+            "group": "g2",
+            "caption": "",
+            "amplitude": 3,
+            "speed": 2,
+            "h": 91,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 132,
+            "y": 139,
+            "w": 132,
+            "group": "g2",
+            "text": "CPU",
+            "size": 19
+          },
+          {
+            "type": "spark",
+            "x": 132,
+            "y": 177,
+            "w": 132,
+            "group": "g2",
+            "samples": 45,
+            "h": 36,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 247,
+            "w": 272,
+            "group": "g3",
+            "finish": "surface",
+            "h": 115
+          },
+          {
+            "type": "liquid",
+            "x": 24,
+            "y": 259,
+            "w": 91,
+            "group": "g3",
+            "caption": "",
+            "amplitude": 3,
+            "speed": 2,
+            "h": 91,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 132,
+            "y": 266,
+            "w": 132,
+            "group": "g3",
+            "text": "GPU",
+            "size": 19
+          },
+          {
+            "type": "spark",
+            "x": 132,
+            "y": 304,
+            "w": 132,
+            "group": "g3",
+            "samples": 45,
+            "h": 36,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 374,
+            "w": 272,
+            "group": "g4",
+            "finish": "surface",
+            "h": 115
+          },
+          {
+            "type": "liquid",
+            "x": 24,
+            "y": 386,
+            "w": 91,
+            "group": "g4",
+            "caption": "",
+            "amplitude": 3,
+            "speed": 2,
+            "h": 91,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "text",
+            "x": 132,
+            "y": 393,
+            "w": 132,
+            "group": "g4",
+            "text": "RAM",
+            "size": 19
+          },
+          {
+            "type": "spark",
+            "x": 132,
+            "y": 431,
+            "w": 132,
+            "group": "g4",
+            "samples": 45,
+            "h": 36,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 501,
+            "w": 272,
+            "group": "g5",
+            "finish": "surface",
+            "h": 93
+          },
+          {
+            "type": "meter",
+            "x": 28,
+            "y": 518,
+            "w": 240,
+            "group": "g5",
+            "label": "CPU",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 100,
+            "h": 24,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "meter",
+            "x": 28,
+            "y": 552,
+            "w": 240,
+            "group": "g5",
+            "label": "GPU",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 100,
+            "h": 24,
+            "metric": "gpu.temp"
+          }
+        ],
+        "groups": {
+          "g1": "时钟",
+          "g2": "CPU",
+          "g3": "GPU",
+          "g4": "RAM",
+          "g5": "双温"
+        }
+      }
+    },
+    {
+      "id": "studio-lab",
+      "name": "绿磷终端",
+      "desc": "逐线程矩阵、热力波形和 IO 流量，紧凑的桌面终端。",
+      "series": "Terminal",
+      "scene": "硬件评测",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 850,
+          "h": 356,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 4,
+          "font": "JetBrains Mono",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 12,
+            "w": 490,
+            "group": "g1",
+            "finish": "surface",
+            "h": 332
+          },
+          {
+            "type": "text",
+            "x": 29,
+            "y": 28,
+            "w": 325,
+            "group": "g1",
+            "text": "01  /  CPU THREADS",
+            "size": 16
+          },
+          {
+            "type": "text",
+            "x": 405,
+            "y": 28,
+            "w": 82,
+            "group": "g1",
+            "text": "{cpu.usage}",
+            "size": 16
+          },
+          {
+            "type": "cores",
+            "x": 28,
+            "y": 65,
+            "w": 458,
+            "group": "g1",
+            "h": 198
+          },
+          {
+            "type": "meter",
+            "x": 28,
+            "y": 274,
+            "w": 458,
+            "group": "g1",
+            "label": "TEMP",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 100,
+            "h": 24,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "meter",
+            "x": 28,
+            "y": 303,
+            "w": 458,
+            "group": "g1",
+            "label": "POWER",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 180,
+            "h": 24,
+            "metric": "cpu.power_w"
+          },
+          {
+            "type": "panel",
+            "x": 514,
+            "y": 12,
+            "w": 324,
+            "group": "g2",
+            "finish": "surface",
+            "h": 104
+          },
+          {
+            "type": "meter",
+            "x": 529,
+            "y": 25,
+            "w": 294,
+            "group": "g2",
+            "label": "GPU",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "matrix",
+            "x": 529,
+            "y": 58,
+            "w": 294,
+            "group": "g2",
+            "samples": 48,
+            "pitch": 4,
+            "h": 43,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 514,
+            "y": 126,
+            "w": 324,
+            "group": "g3",
+            "finish": "surface",
+            "h": 104
+          },
+          {
+            "type": "meter",
+            "x": 529,
+            "y": 139,
+            "w": 294,
+            "group": "g3",
+            "label": "RX",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "matrix",
+            "x": 529,
+            "y": 172,
+            "w": 294,
+            "group": "g3",
+            "samples": 48,
+            "pitch": 4,
+            "h": 43,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "panel",
+            "x": 514,
+            "y": 240,
+            "w": 324,
+            "group": "g4",
+            "finish": "surface",
+            "h": 104
+          },
+          {
+            "type": "meter",
+            "x": 529,
+            "y": 253,
+            "w": 294,
+            "group": "g4",
+            "label": "TX",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "net.up_mbps"
+          },
+          {
+            "type": "matrix",
+            "x": 529,
+            "y": 286,
+            "w": 294,
+            "group": "g4",
+            "samples": 48,
+            "pitch": 4,
+            "h": 43,
+            "metric": "net.up_mbps"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RX",
+          "g4": "TX"
+        }
+      }
+    },
+    {
+      "id": "studio-wind",
+      "name": "风洞实验室",
+      "desc": "动态风扇与 CPU 热量、功耗趋势，转速归零时扇叶停止。",
+      "series": "Racing",
+      "scene": "硬件评测",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 676,
+          "h": 246,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 20,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 10,
+            "w": 226,
+            "group": "g1",
+            "finish": "surface",
+            "h": 226
+          },
+          {
+            "type": "fan",
+            "x": 25,
+            "y": 25,
+            "w": 196,
+            "group": "g1",
+            "caption": "COOLING",
+            "ceiling": 3000,
+            "blades": 9,
+            "h": 196,
+            "metric": "cpu.fan_rpm"
+          },
+          {
+            "type": "panel",
+            "x": 247,
+            "y": 10,
+            "w": 419,
+            "group": "g2",
+            "finish": "surface",
+            "h": 226
+          },
+          {
+            "type": "text",
+            "x": 267,
+            "y": 28,
+            "w": 238,
+            "group": "g2",
+            "text": "CPU   /   THERMAL",
+            "size": 17
+          },
+          {
+            "type": "text",
+            "x": 527,
+            "y": 28,
+            "w": 128,
+            "group": "g2",
+            "text": "{cpu.clock_mhz}",
+            "size": 17
+          },
+          {
+            "type": "trend",
+            "x": 267,
+            "y": 64,
+            "w": 380,
+            "group": "g2",
+            "label": "温度",
+            "samples": 60,
+            "rules": [
+              {
+                "metric": "cpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "warn",
+                "color": "#e06c75"
+              }
+            ],
+            "h": 98,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "meter",
+            "x": 267,
+            "y": 185,
+            "w": 380,
+            "group": "g2",
+            "label": "POWER",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 180,
+            "h": 24,
+            "metric": "cpu.power_w"
+          }
+        ],
+        "groups": {
+          "g1": "散热",
+          "g2": "处理器"
+        }
+      }
+    },
+    {
+      "id": "studio-vertical",
+      "name": "深蓝观测站",
+      "desc": "为竖屏直播设计。圆形历史、内存环和网络速率分区展示。",
+      "series": "Ocean",
+      "scene": "竖屏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 280,
+          "h": 790,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 24,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 10,
+            "w": 260,
+            "group": "g1",
+            "finish": "surface",
+            "h": 219
+          },
+          {
+            "type": "orbit",
+            "x": 52,
+            "y": 22,
+            "w": 176,
+            "group": "g1",
+            "caption": "PROCESSOR",
+            "h": 176,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 73,
+            "y": 197,
+            "w": 175,
+            "group": "g1",
+            "text": "CPU    {cpu.temp}",
+            "size": 16
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 239,
+            "w": 260,
+            "group": "g2",
+            "finish": "surface",
+            "h": 219
+          },
+          {
+            "type": "orbit",
+            "x": 52,
+            "y": 251,
+            "w": 176,
+            "group": "g2",
+            "caption": "GRAPHICS",
+            "h": 176,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 73,
+            "y": 426,
+            "w": 175,
+            "group": "g2",
+            "text": "GPU    {gpu.temp}",
+            "size": 16
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 468,
+            "w": 260,
+            "group": "g3",
+            "finish": "surface",
+            "h": 190
+          },
+          {
+            "type": "rings",
+            "x": 52,
+            "y": 475,
+            "w": 176,
+            "group": "g3",
+            "metrics": [
+              {
+                "metric": "ram.pct",
+                "label": "RAM"
+              },
+              {
+                "metric": "gpu.mem_pct",
+                "label": "VRAM"
+              }
+            ],
+            "h": 176
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 668,
+            "w": 260,
+            "group": "g4",
+            "finish": "surface",
+            "h": 112
+          },
+          {
+            "type": "meter",
+            "x": 26,
+            "y": 689,
+            "w": 228,
+            "group": "g4",
+            "label": "RX",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "meter",
+            "x": 26,
+            "y": 729,
+            "w": 228,
+            "group": "g4",
+            "label": "TX",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "net.up_mbps"
+          }
+        ],
+        "groups": {
+          "g1": "PROCESSOR",
+          "g2": "GRAPHICS",
+          "g3": "内存",
+          "g4": "流量"
+        }
+      }
+    },
+    {
+      "id": "studio-echo",
+      "name": "霓虹回声",
+      "desc": "一条以 GPU 峰值频谱为中心的超宽直播横幅。",
+      "series": "Cyberpunk",
+      "scene": "游戏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1192,
+          "h": 130,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 12,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 8,
+            "y": 8,
+            "w": 1176,
+            "group": "g1",
+            "finish": "surface",
+            "h": 114
+          },
+          {
+            "type": "text",
+            "x": 28,
+            "y": 29,
+            "w": 156,
+            "group": "g1",
+            "text": "GPU   /   LOAD",
+            "size": 16
+          },
+          {
+            "type": "stat",
+            "x": 27,
+            "y": 53,
+            "w": 150,
+            "group": "g1",
+            "size": 40,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "spectrum",
+            "x": 192,
+            "y": 28,
+            "w": 570,
+            "group": "g1",
+            "samples": 80,
+            "h": 74,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "meter",
+            "x": 784,
+            "y": 22,
+            "w": 376,
+            "group": "g1",
+            "label": "CPU",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "meter",
+            "x": 784,
+            "y": 52,
+            "w": 376,
+            "group": "g1",
+            "label": "RAM",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "meter",
+            "x": 784,
+            "y": 82,
+            "w": 376,
+            "group": "g1",
+            "label": "VRAM",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "gpu.mem_pct"
+          }
+        ],
+        "groups": {
+          "g1": "显卡负载"
+        }
+      }
+    },
+    {
+      "id": "studio-folio",
+      "name": "双芯对照",
+      "desc": "两组独立雷达图，用相同维度对比 CPU 和 GPU。",
+      "series": "Bento",
+      "scene": "硬件评测",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 806,
+          "h": 384,
+          "mode": "free",
+          "theme": "sage",
+          "radius": 19,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 12,
+            "w": 385,
+            "group": "g1",
+            "finish": "surface",
+            "h": 360
+          },
+          {
+            "type": "text",
+            "x": 34,
+            "y": 34,
+            "w": 246,
+            "group": "g1",
+            "text": "CPU    /    PROCESSOR",
+            "size": 18
+          },
+          {
+            "type": "text",
+            "x": 288,
+            "y": 35,
+            "w": 104,
+            "group": "g1",
+            "text": "{cpu.clock_mhz}",
+            "size": 15
+          },
+          {
+            "type": "radar",
+            "x": 36,
+            "y": 64,
+            "w": 337,
+            "group": "g1",
+            "metrics": [
+              {
+                "metric": "cpu.usage",
+                "label": "LOAD"
+              },
+              {
+                "metric": "cpu.temp",
+                "label": "TEMP"
+              },
+              {
+                "metric": "cpu.power_w",
+                "label": "PWR",
+                "ceiling": 180
+              },
+              {
+                "metric": "ram.pct",
+                "label": "MEM"
+              }
+            ],
+            "levels": 5,
+            "h": 288
+          },
+          {
+            "type": "panel",
+            "x": 409,
+            "y": 12,
+            "w": 385,
+            "group": "g2",
+            "finish": "surface",
+            "h": 360
+          },
+          {
+            "type": "text",
+            "x": 431,
+            "y": 34,
+            "w": 246,
+            "group": "g2",
+            "text": "GPU    /    GRAPHICS",
+            "size": 18
+          },
+          {
+            "type": "text",
+            "x": 685,
+            "y": 35,
+            "w": 104,
+            "group": "g2",
+            "text": "{gpu.clock_mhz}",
+            "size": 15
+          },
+          {
+            "type": "radar",
+            "x": 433,
+            "y": 64,
+            "w": 337,
+            "group": "g2",
+            "metrics": [
+              {
+                "metric": "gpu.usage",
+                "label": "LOAD"
+              },
+              {
+                "metric": "gpu.temp",
+                "label": "TEMP"
+              },
+              {
+                "metric": "gpu.power_w",
+                "label": "PWR",
+                "ceiling": 350
+              },
+              {
+                "metric": "gpu.mem_pct",
+                "label": "MEM"
+              }
+            ],
+            "levels": 5,
+            "h": 288
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU"
+        }
+      }
+    },
+    {
+      "id": "studio-cloud",
+      "name": "云上温度计",
+      "desc": "半透明双温卡。高温时呼吸提示，默认阈值为 85 °C。",
+      "series": "Glass",
+      "scene": "日常监控",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 454,
+          "h": 152,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 21,
+          "font": "Inter",
+          "fps": 30,
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 6,
+            "w": 218,
+            "group": "g1",
+            "finish": "surface",
+            "h": 140
+          },
+          {
+            "type": "text",
+            "x": 24,
+            "y": 22,
+            "w": 184,
+            "group": "g1",
+            "text": "CPU   TEMP",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 23,
+            "y": 46,
+            "w": 185,
+            "group": "g1",
+            "size": 35,
+            "rules": [
+              {
+                "metric": "cpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "segments",
+            "x": 24,
+            "y": 106,
+            "w": 182,
+            "group": "g1",
+            "count": 16,
+            "gap": 3,
+            "h": 17,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 230,
+            "y": 6,
+            "w": 218,
+            "group": "g2",
+            "finish": "surface",
+            "h": 140
+          },
+          {
+            "type": "text",
+            "x": 248,
+            "y": 22,
+            "w": 184,
+            "group": "g2",
+            "text": "GPU   TEMP",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 247,
+            "y": 46,
+            "w": 185,
+            "group": "g2",
+            "size": 35,
+            "rules": [
+              {
+                "metric": "gpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "segments",
+            "x": 248,
+            "y": 106,
+            "w": 182,
+            "group": "g2",
+            "count": 16,
+            "gap": 3,
+            "h": 17,
+            "metric": "gpu.temp"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU"
+        }
+      }
+    },
+    {
+      "id": "studio-deck",
+      "name": "掌机侧栏",
+      "desc": "像素风竖栏，双色数字和点阵图记录最近半分钟。",
+      "series": "Retro",
+      "scene": "竖屏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 248,
+          "h": 514,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 3,
+          "font": "JetBrains Mono",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 8,
+            "y": 8,
+            "w": 232,
+            "group": "g1",
+            "finish": "surface",
+            "h": 160
+          },
+          {
+            "type": "text",
+            "x": 20,
+            "y": 20,
+            "w": 186,
+            "group": "g1",
+            "text": "01   CPU",
+            "size": 14
+          },
+          {
+            "type": "seven",
+            "x": 20,
+            "y": 48,
+            "w": 206,
+            "group": "g1",
+            "h": 60,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "matrix",
+            "x": 22,
+            "y": 119,
+            "w": 204,
+            "group": "g1",
+            "shape": "blocks",
+            "mode": "rise",
+            "pitch": 4,
+            "samples": 30,
+            "h": 35,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 8,
+            "y": 176,
+            "w": 232,
+            "group": "g2",
+            "finish": "surface",
+            "h": 160
+          },
+          {
+            "type": "text",
+            "x": 20,
+            "y": 188,
+            "w": 186,
+            "group": "g2",
+            "text": "02   GPU",
+            "size": 14
+          },
+          {
+            "type": "seven",
+            "x": 20,
+            "y": 216,
+            "w": 206,
+            "group": "g2",
+            "h": 60,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "matrix",
+            "x": 22,
+            "y": 287,
+            "w": 204,
+            "group": "g2",
+            "shape": "blocks",
+            "mode": "rise",
+            "pitch": 4,
+            "samples": 30,
+            "h": 35,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 8,
+            "y": 344,
+            "w": 232,
+            "group": "g3",
+            "finish": "surface",
+            "h": 160
+          },
+          {
+            "type": "text",
+            "x": 20,
+            "y": 356,
+            "w": 186,
+            "group": "g3",
+            "text": "03   RAM",
+            "size": 14
+          },
+          {
+            "type": "seven",
+            "x": 20,
+            "y": 384,
+            "w": 206,
+            "group": "g3",
+            "h": 60,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "matrix",
+            "x": 22,
+            "y": 455,
+            "w": 204,
+            "group": "g3",
+            "shape": "blocks",
+            "mode": "rise",
+            "pitch": 4,
+            "samples": 30,
+            "h": 35,
+            "metric": "ram.pct"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM"
+        }
+      }
+    },
+    {
+      "id": "studio-studio",
+      "name": "转播控制台",
+      "desc": "直播计时与四路读数，底部滚动显示实时时间、温度和网络。",
+      "series": "Broadcast",
+      "scene": "赛事转播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 924,
+          "h": 262,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 12,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 10,
+            "w": 308,
+            "group": "g1",
+            "finish": "surface",
+            "h": 194
+          },
+          {
+            "type": "text",
+            "x": 33,
+            "y": 32,
+            "w": 265,
+            "group": "g1",
+            "text": "SESSION   /   计时",
+            "size": 17
+          },
+          {
+            "type": "timer",
+            "x": 30,
+            "y": 73,
+            "w": 267,
+            "group": "g1",
+            "mode": "uptime",
+            "size": 38,
+            "show_seconds": true
+          },
+          {
+            "type": "text",
+            "x": 34,
+            "y": 151,
+            "w": 255,
+            "group": "g1",
+            "text": "LOCAL    {time}",
+            "size": 18
+          },
+          {
+            "type": "panel",
+            "x": 328,
+            "y": 10,
+            "w": 288,
+            "group": "g2",
+            "finish": "surface",
+            "h": 92
+          },
+          {
+            "type": "text",
+            "x": 345,
+            "y": 24,
+            "w": 104,
+            "group": "g2",
+            "text": "CPU",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 344,
+            "y": 45,
+            "w": 118,
+            "group": "g2",
+            "size": 33,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "spark",
+            "x": 469,
+            "y": 33,
+            "w": 127,
+            "group": "g2",
+            "samples": 45,
+            "h": 48,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 626,
+            "y": 10,
+            "w": 288,
+            "group": "g3",
+            "finish": "surface",
+            "h": 92
+          },
+          {
+            "type": "text",
+            "x": 643,
+            "y": 24,
+            "w": 104,
+            "group": "g3",
+            "text": "GPU",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 642,
+            "y": 45,
+            "w": 118,
+            "group": "g3",
+            "size": 33,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "spark",
+            "x": 767,
+            "y": 33,
+            "w": 127,
+            "group": "g3",
+            "samples": 45,
+            "h": 48,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 328,
+            "y": 112,
+            "w": 288,
+            "group": "g4",
+            "finish": "surface",
+            "h": 92
+          },
+          {
+            "type": "text",
+            "x": 345,
+            "y": 126,
+            "w": 104,
+            "group": "g4",
+            "text": "RAM",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 344,
+            "y": 147,
+            "w": 118,
+            "group": "g4",
+            "size": 33,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "spark",
+            "x": 469,
+            "y": 135,
+            "w": 127,
+            "group": "g4",
+            "samples": 45,
+            "h": 48,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "panel",
+            "x": 626,
+            "y": 112,
+            "w": 288,
+            "group": "g5",
+            "finish": "surface",
+            "h": 92
+          },
+          {
+            "type": "text",
+            "x": 643,
+            "y": 126,
+            "w": 104,
+            "group": "g5",
+            "text": "VRAM",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 642,
+            "y": 147,
+            "w": 118,
+            "group": "g5",
+            "size": 33,
+            "metric": "gpu.mem_pct"
+          },
+          {
+            "type": "spark",
+            "x": 767,
+            "y": 135,
+            "w": 127,
+            "group": "g5",
+            "samples": 45,
+            "h": 48,
+            "metric": "gpu.mem_pct"
+          },
+          {
+            "type": "ticker",
+            "x": 26,
+            "y": 215,
+            "w": 876,
+            "group": "g6",
+            "text": "LIVE METRICS    /    CPU  {cpu.temp}     GPU  {gpu.temp}     NET RX  {net.down_mbps}     NET TX  {net.up_mbps}",
+            "size": 16,
+            "speed": 52,
+            "h": 34
+          }
+        ],
+        "groups": {
+          "g1": "直播计时",
+          "g2": "CPU",
+          "g3": "GPU",
+          "g4": "RAM",
+          "g5": "VRAM",
+          "g6": "遥测信息"
+        }
+      }
+    },
+    {
+      "id": "studio-slate",
+      "name": "黑胶唱片",
+      "desc": "同心环形小窗。读数颜色对应外环到内环，透明背景。",
+      "series": "Monochrome",
+      "scene": "游戏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 244,
+          "h": 244,
+          "mode": "free",
+          "theme": "ink",
+          "radius": 100,
+          "font": "Inter",
+          "fps": 30,
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 4,
+            "y": 4,
+            "w": 236,
+            "group": "g1",
+            "finish": "surface",
+            "h": 236
+          },
+          {
+            "type": "rings",
+            "x": 16,
+            "y": 16,
+            "w": 212,
+            "group": "g1",
+            "metrics": [
+              {
+                "metric": "cpu.usage",
+                "label": "CPU"
+              },
+              {
+                "metric": "gpu.usage",
+                "label": "GPU"
+              },
+              {
+                "metric": "ram.pct",
+                "label": "RAM"
+              }
+            ],
+            "gap": 32,
+            "h": 212
+          }
+        ],
+        "groups": {
+          "g1": "系统占用"
+        }
+      }
+    },
+    {
+      "id": "studio-sand",
+      "name": "极简流量计",
+      "desc": "双向网络速率与上下镜像波形，适合直播角落。",
+      "series": "Minimal",
+      "scene": "日常监控",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 502,
+          "h": 182,
+          "mode": "free",
+          "theme": "orchid",
+          "radius": 18,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 10,
+            "w": 482,
+            "group": "g1",
+            "finish": "surface",
+            "h": 162
+          },
+          {
+            "type": "text",
+            "x": 30,
+            "y": 28,
+            "w": 178,
+            "group": "g1",
+            "text": "DOWNLOAD",
+            "size": 13
+          },
+          {
+            "type": "stat",
+            "x": 30,
+            "y": 48,
+            "w": 198,
+            "group": "g1",
+            "size": 24,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "matrix",
+            "x": 245,
+            "y": 30,
+            "w": 223,
+            "group": "g1",
+            "shape": "bars",
+            "mode": "rise",
+            "samples": 50,
+            "pitch": 4,
+            "h": 58,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "text",
+            "x": 30,
+            "y": 100,
+            "w": 178,
+            "group": "g1",
+            "text": "UPLOAD",
+            "size": 13
+          },
+          {
+            "type": "stat",
+            "x": 30,
+            "y": 120,
+            "w": 198,
+            "group": "g1",
+            "size": 24,
+            "metric": "net.up_mbps"
+          },
+          {
+            "type": "matrix",
+            "x": 245,
+            "y": 92,
+            "w": 223,
+            "group": "g1",
+            "shape": "bars",
+            "mode": "fall",
+            "samples": 50,
+            "pitch": 4,
+            "h": 58,
+            "metric": "net.up_mbps"
+          }
+        ],
+        "groups": {
+          "g1": "下载与上传"
+        }
+      }
+    },
+    {
+      "id": "studio-pipes",
+      "name": "串行监控条",
+      "desc": "终端风格双层横幅，传感器读数在底部连续滚动。",
+      "series": "Terminal",
+      "scene": "赛事转播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1200,
+          "h": 112,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 0,
+          "font": "JetBrains Mono",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "meter",
+            "x": 19,
+            "y": 19,
+            "w": 268,
+            "group": "g1",
+            "label": "CPU",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "meter",
+            "x": 314,
+            "y": 19,
+            "w": 268,
+            "group": "g2",
+            "label": "GPU",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "meter",
+            "x": 609,
+            "y": 19,
+            "w": 268,
+            "group": "g3",
+            "label": "RAM",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "meter",
+            "x": 904,
+            "y": 19,
+            "w": 268,
+            "group": "g4",
+            "label": "VRAM",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "gpu.mem_pct"
+          },
+          {
+            "type": "panel",
+            "x": 0,
+            "y": 59,
+            "w": 1200,
+            "group": "g5",
+            "finish": "surface",
+            "h": 53
+          },
+          {
+            "type": "ticker",
+            "x": 18,
+            "y": 68,
+            "w": 1164,
+            "group": "g5",
+            "text": "SYS   {time}     /     TEMP   {cpu.temp}    {gpu.temp}     /     CLOCK   {cpu.clock_mhz}    {gpu.clock_mhz}     /     FAN   {cpu.fan_rpm}     /     RAM   {ram.used}",
+            "size": 16,
+            "speed": 52,
+            "h": 34
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM",
+          "g4": "VRAM",
+          "g5": "滚动终端"
+        }
+      }
+    },
+    {
+      "id": "studio-corner",
+      "name": "冰川边栏",
+      "desc": "为摄像头侧面留出的窄版玻璃数字条，横向仅占 176 像素。",
+      "series": "Glass",
+      "scene": "竖屏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 176,
+          "h": 414,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 16,
+          "font": "Inter",
+          "fps": 30,
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 6,
+            "w": 164,
+            "group": "g1",
+            "finish": "surface",
+            "h": 96
+          },
+          {
+            "type": "text",
+            "x": 22,
+            "y": 19,
+            "w": 130,
+            "group": "g1",
+            "text": "CPU",
+            "size": 13
+          },
+          {
+            "type": "stat",
+            "x": 22,
+            "y": 37,
+            "w": 128,
+            "group": "g1",
+            "size": 29,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "segments",
+            "x": 22,
+            "y": 77,
+            "w": 132,
+            "group": "g1",
+            "count": 12,
+            "gap": 3,
+            "h": 10,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 108,
+            "w": 164,
+            "group": "g2",
+            "finish": "surface",
+            "h": 96
+          },
+          {
+            "type": "text",
+            "x": 22,
+            "y": 121,
+            "w": 130,
+            "group": "g2",
+            "text": "GPU",
+            "size": 13
+          },
+          {
+            "type": "stat",
+            "x": 22,
+            "y": 139,
+            "w": 128,
+            "group": "g2",
+            "size": 29,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "segments",
+            "x": 22,
+            "y": 179,
+            "w": 132,
+            "group": "g2",
+            "count": 12,
+            "gap": 3,
+            "h": 10,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 210,
+            "w": 164,
+            "group": "g3",
+            "finish": "surface",
+            "h": 96
+          },
+          {
+            "type": "text",
+            "x": 22,
+            "y": 223,
+            "w": 130,
+            "group": "g3",
+            "text": "RAM",
+            "size": 13
+          },
+          {
+            "type": "stat",
+            "x": 22,
+            "y": 241,
+            "w": 128,
+            "group": "g3",
+            "size": 29,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "segments",
+            "x": 22,
+            "y": 281,
+            "w": 132,
+            "group": "g3",
+            "count": 12,
+            "gap": 3,
+            "h": 10,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 312,
+            "w": 164,
+            "group": "g4",
+            "finish": "surface",
+            "h": 96
+          },
+          {
+            "type": "text",
+            "x": 22,
+            "y": 325,
+            "w": 130,
+            "group": "g4",
+            "text": "VRAM",
+            "size": 13
+          },
+          {
+            "type": "stat",
+            "x": 22,
+            "y": 343,
+            "w": 128,
+            "group": "g4",
+            "size": 29,
+            "metric": "gpu.mem_pct"
+          },
+          {
+            "type": "segments",
+            "x": 22,
+            "y": 383,
+            "w": 132,
+            "group": "g4",
+            "count": 12,
+            "gap": 3,
+            "h": 10,
+            "metric": "gpu.mem_pct"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM",
+          "g4": "VRAM"
+        }
+      }
+    },
+    {
+      "id": "studio-rpm",
+      "name": "涡轮仪表带",
+      "desc": "游戏底栏，三块独立扇形仪表跟踪负载、风扇与温度。",
+      "series": "Racing",
+      "scene": "游戏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1020,
+          "h": 150,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 12,
+          "font": "Inter",
+          "fps": 30,
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 6,
+            "w": 332,
+            "group": "g1",
+            "finish": "surface",
+            "h": 138
+          },
+          {
+            "type": "needle",
+            "x": 14,
+            "y": 24,
+            "w": 131,
+            "group": "g1",
+            "readout": false,
+            "ceiling": 100,
+            "h": 103,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "text",
+            "x": 154,
+            "y": 28,
+            "w": 171,
+            "group": "g1",
+            "text": "CPU LOAD",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 154,
+            "y": 52,
+            "w": 177,
+            "group": "g1",
+            "size": 28,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "spark",
+            "x": 154,
+            "y": 97,
+            "w": 153,
+            "group": "g1",
+            "samples": 45,
+            "h": 22,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 344,
+            "y": 6,
+            "w": 332,
+            "group": "g2",
+            "finish": "surface",
+            "h": 138
+          },
+          {
+            "type": "fan",
+            "x": 356,
+            "y": 18,
+            "w": 114,
+            "group": "g2",
+            "caption": "",
+            "readout": false,
+            "ceiling": 3000,
+            "h": 114,
+            "metric": "cpu.fan_rpm"
+          },
+          {
+            "type": "text",
+            "x": 492,
+            "y": 28,
+            "w": 171,
+            "group": "g2",
+            "text": "FAN SPEED",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 492,
+            "y": 52,
+            "w": 177,
+            "group": "g2",
+            "size": 28,
+            "metric": "cpu.fan_rpm"
+          },
+          {
+            "type": "spark",
+            "x": 492,
+            "y": 97,
+            "w": 153,
+            "group": "g2",
+            "samples": 45,
+            "h": 22,
+            "metric": "cpu.fan_rpm"
+          },
+          {
+            "type": "panel",
+            "x": 682,
+            "y": 6,
+            "w": 332,
+            "group": "g3",
+            "finish": "surface",
+            "h": 138
+          },
+          {
+            "type": "needle",
+            "x": 690,
+            "y": 24,
+            "w": 131,
+            "group": "g3",
+            "readout": false,
+            "ceiling": 100,
+            "h": 103,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "text",
+            "x": 830,
+            "y": 28,
+            "w": 171,
+            "group": "g3",
+            "text": "GPU TEMP",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 830,
+            "y": 52,
+            "w": 177,
+            "group": "g3",
+            "size": 28,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "spark",
+            "x": 830,
+            "y": 97,
+            "w": 153,
+            "group": "g3",
+            "samples": 45,
+            "h": 22,
+            "metric": "gpu.temp"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "FAN",
+          "g3": "GPU"
+        }
+      }
+    },
+    {
+      "id": "studio-signals",
+      "name": "负载信号塔",
+      "desc": "以显卡峰值频谱、双路环形历史和网络波形组合成竖屏仪表塔。",
+      "series": "Cyberpunk",
+      "scene": "竖屏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 328,
+          "h": 660,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 12,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 10,
+            "w": 308,
+            "group": "g1",
+            "finish": "surface",
+            "h": 204
+          },
+          {
+            "type": "text",
+            "x": 28,
+            "y": 31,
+            "w": 150,
+            "group": "g1",
+            "text": "GRAPHICS",
+            "size": 17
+          },
+          {
+            "type": "stat",
+            "x": 208,
+            "y": 25,
+            "w": 101,
+            "group": "g1",
+            "size": 32,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "spectrum",
+            "x": 29,
+            "y": 80,
+            "w": 270,
+            "group": "g1",
+            "samples": 34,
+            "h": 113,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 224,
+            "w": 151,
+            "group": "g2",
+            "finish": "surface",
+            "h": 165
+          },
+          {
+            "type": "orbit",
+            "x": 17,
+            "y": 238,
+            "w": 137,
+            "group": "g2",
+            "caption": "CPU",
+            "h": 137,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 167,
+            "y": 224,
+            "w": 151,
+            "group": "g3",
+            "finish": "surface",
+            "h": 165
+          },
+          {
+            "type": "orbit",
+            "x": 174,
+            "y": 238,
+            "w": 137,
+            "group": "g3",
+            "caption": "RAM",
+            "h": 137,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 399,
+            "w": 308,
+            "group": "g4",
+            "finish": "surface",
+            "h": 121
+          },
+          {
+            "type": "trend",
+            "x": 26,
+            "y": 413,
+            "w": 275,
+            "group": "g4",
+            "label": "DOWNLOAD",
+            "size": 20,
+            "h": 93,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 529,
+            "w": 308,
+            "group": "g5",
+            "finish": "surface",
+            "h": 121
+          },
+          {
+            "type": "trend",
+            "x": 26,
+            "y": 543,
+            "w": 275,
+            "group": "g5",
+            "label": "UPLOAD",
+            "size": 20,
+            "h": 93,
+            "metric": "net.up_mbps"
+          }
+        ],
+        "groups": {
+          "g1": "GPU",
+          "g2": "CPU",
+          "g3": "RAM",
+          "g4": "DOWNLOAD",
+          "g5": "UPLOAD"
+        }
+      }
+    },
+    {
+      "id": "studio-ice",
+      "name": "潮汐迷你窗",
+      "desc": "一体化液位与内存读数，适合悬浮在直播画面一角。",
+      "series": "Ocean",
+      "scene": "日常监控",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 344,
+          "h": 144,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 24,
+          "font": "Inter",
+          "fps": 30,
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 5,
+            "y": 5,
+            "w": 334,
+            "group": "g1",
+            "finish": "surface",
+            "h": 134
+          },
+          {
+            "type": "liquid",
+            "x": 19,
+            "y": 17,
+            "w": 110,
+            "group": "g1",
+            "caption": "RAM",
+            "h": 110,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "text",
+            "x": 150,
+            "y": 28,
+            "w": 182,
+            "group": "g1",
+            "text": "MEMORY",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 149,
+            "y": 51,
+            "w": 182,
+            "group": "g1",
+            "size": 30,
+            "metric": "ram.used"
+          },
+          {
+            "type": "text",
+            "x": 150,
+            "y": 98,
+            "w": 180,
+            "group": "g1",
+            "text": "TOTAL   {ram.total}",
+            "size": 14
+          }
+        ],
+        "groups": {
+          "g1": "内存容量"
+        }
+      }
+    },
+    {
+      "id": "studio-brief",
+      "name": "白昼便笺",
+      "desc": "竖屏四路状态小卡，组合即时读数、历史趋势与短刻度。",
+      "series": "Bento",
+      "scene": "竖屏直播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 278,
+          "h": 632,
+          "mode": "free",
+          "theme": "sage",
+          "radius": 14,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 10,
+            "w": 258,
+            "group": "g1",
+            "finish": "surface",
+            "h": 145
+          },
+          {
+            "type": "trend",
+            "x": 26,
+            "y": 23,
+            "w": 226,
+            "group": "g1",
+            "label": "CPU",
+            "size": 24,
+            "h": 90,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "segments",
+            "x": 26,
+            "y": 124,
+            "w": 226,
+            "group": "g1",
+            "count": 19,
+            "gap": 3,
+            "h": 12,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 165,
+            "w": 258,
+            "group": "g2",
+            "finish": "surface",
+            "h": 145
+          },
+          {
+            "type": "trend",
+            "x": 26,
+            "y": 178,
+            "w": 226,
+            "group": "g2",
+            "label": "GPU",
+            "size": 24,
+            "h": 90,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "segments",
+            "x": 26,
+            "y": 279,
+            "w": 226,
+            "group": "g2",
+            "count": 19,
+            "gap": 3,
+            "h": 12,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 320,
+            "w": 258,
+            "group": "g3",
+            "finish": "surface",
+            "h": 145
+          },
+          {
+            "type": "trend",
+            "x": 26,
+            "y": 333,
+            "w": 226,
+            "group": "g3",
+            "label": "RAM",
+            "size": 24,
+            "h": 90,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "segments",
+            "x": 26,
+            "y": 434,
+            "w": 226,
+            "group": "g3",
+            "count": 19,
+            "gap": 3,
+            "h": 12,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 475,
+            "w": 258,
+            "group": "g4",
+            "finish": "surface",
+            "h": 145
+          },
+          {
+            "type": "trend",
+            "x": 26,
+            "y": 488,
+            "w": 226,
+            "group": "g4",
+            "label": "VRAM",
+            "size": 24,
+            "h": 90,
+            "metric": "gpu.mem_pct"
+          },
+          {
+            "type": "segments",
+            "x": 26,
+            "y": 589,
+            "w": 226,
+            "group": "g4",
+            "count": 19,
+            "gap": 3,
+            "h": 12,
+            "metric": "gpu.mem_pct"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM",
+          "g4": "VRAM"
+        }
+      }
+    },
+    {
+      "id": "studio-slots",
+      "name": "电子跑马灯",
+      "desc": "单排电子管读数和速度可调的系统信息滚动带。",
+      "series": "Retro",
+      "scene": "赛事转播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1100,
+          "h": 114,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 5,
+          "font": "JetBrains Mono",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 8,
+            "y": 8,
+            "w": 210,
+            "group": "g1",
+            "finish": "surface",
+            "h": 98
+          },
+          {
+            "type": "text",
+            "x": 21,
+            "y": 47,
+            "w": 48,
+            "group": "g1",
+            "text": "CPU",
+            "size": 17
+          },
+          {
+            "type": "seven",
+            "x": 72,
+            "y": 29,
+            "w": 133,
+            "group": "g1",
+            "h": 54,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 227,
+            "y": 8,
+            "w": 210,
+            "group": "g2",
+            "finish": "surface",
+            "h": 98
+          },
+          {
+            "type": "text",
+            "x": 240,
+            "y": 47,
+            "w": 48,
+            "group": "g2",
+            "text": "GPU",
+            "size": 17
+          },
+          {
+            "type": "seven",
+            "x": 291,
+            "y": 29,
+            "w": 133,
+            "group": "g2",
+            "h": 54,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 446,
+            "y": 8,
+            "w": 210,
+            "group": "g3",
+            "finish": "surface",
+            "h": 98
+          },
+          {
+            "type": "text",
+            "x": 459,
+            "y": 47,
+            "w": 48,
+            "group": "g3",
+            "text": "RAM",
+            "size": 17
+          },
+          {
+            "type": "seven",
+            "x": 510,
+            "y": 29,
+            "w": 133,
+            "group": "g3",
+            "h": 54,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "panel",
+            "x": 665,
+            "y": 8,
+            "w": 427,
+            "group": "g4",
+            "finish": "surface",
+            "h": 98
+          },
+          {
+            "type": "text",
+            "x": 684,
+            "y": 23,
+            "w": 395,
+            "group": "g4",
+            "text": "MONITOR    /    {time}",
+            "size": 15
+          },
+          {
+            "type": "ticker",
+            "x": 683,
+            "y": 55,
+            "w": 390,
+            "group": "g4",
+            "text": "CPU  {cpu.temp}   GPU  {gpu.temp}   RAM  {ram.used}   NET  {net.down_mbps}",
+            "size": 20,
+            "speed": 52,
+            "h": 38
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM",
+          "g4": "跑马灯"
+        }
+      }
+    },
+    {
+      "id": "studio-match",
+      "name": "直播比分牌",
+      "desc": "对比 CPU 和 GPU，即时读数、历史曲线及连续直播计时。",
+      "series": "Broadcast",
+      "scene": "赛事转播",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 844,
+          "h": 152,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 8,
+          "font": "Inter",
+          "fps": 30,
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 6,
+            "w": 289,
+            "group": "g1",
+            "finish": "surface",
+            "h": 140
+          },
+          {
+            "type": "text",
+            "x": 24,
+            "y": 22,
+            "w": 187,
+            "group": "g1",
+            "text": "CPU   /   HOME",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 23,
+            "y": 50,
+            "w": 120,
+            "group": "g1",
+            "size": 41,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "spectrum",
+            "x": 149,
+            "y": 45,
+            "w": 123,
+            "group": "g1",
+            "samples": 24,
+            "h": 55,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "meter",
+            "x": 24,
+            "y": 110,
+            "w": 253,
+            "group": "g1",
+            "label": "°C",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 100,
+            "h": 24,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 549,
+            "y": 6,
+            "w": 289,
+            "group": "g2",
+            "finish": "surface",
+            "h": 140
+          },
+          {
+            "type": "text",
+            "x": 567,
+            "y": 22,
+            "w": 187,
+            "group": "g2",
+            "text": "GPU   /   AWAY",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 566,
+            "y": 50,
+            "w": 120,
+            "group": "g2",
+            "size": 41,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "spectrum",
+            "x": 692,
+            "y": 45,
+            "w": 123,
+            "group": "g2",
+            "samples": 24,
+            "h": 55,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "meter",
+            "x": 567,
+            "y": 110,
+            "w": 253,
+            "group": "g2",
+            "label": "°C",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 100,
+            "h": 24,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 301,
+            "y": 6,
+            "w": 242,
+            "group": "g3",
+            "finish": "surface",
+            "h": 140
+          },
+          {
+            "type": "timer",
+            "x": 317,
+            "y": 29,
+            "w": 210,
+            "group": "g3",
+            "mode": "uptime",
+            "size": 26,
+            "show_seconds": true
+          },
+          {
+            "type": "text",
+            "x": 341,
+            "y": 92,
+            "w": 185,
+            "group": "g3",
+            "text": "LOCAL    {time}",
+            "size": 17
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "时间"
+        }
+      }
+    },
+    {
+      "id": "studio-zero",
+      "name": "零度黑白",
+      "desc": "仅用明度区分温度曲线与负载标尺，适合暗色桌面。",
+      "series": "Monochrome",
+      "scene": "日常监控",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 510,
+          "h": 306,
+          "mode": "free",
+          "theme": "ink",
+          "radius": 14,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 10,
+            "w": 490,
+            "group": "g1",
+            "finish": "surface",
+            "h": 138
+          },
+          {
+            "type": "text",
+            "x": 27,
+            "y": 34,
+            "w": 145,
+            "group": "g1",
+            "text": "CPU   TEMP",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 27,
+            "y": 60,
+            "w": 151,
+            "group": "g1",
+            "size": 30,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "spark",
+            "x": 184,
+            "y": 33,
+            "w": 296,
+            "group": "g1",
+            "samples": 45,
+            "h": 57,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "meter",
+            "x": 27,
+            "y": 107,
+            "w": 453,
+            "group": "g1",
+            "label": "LOAD",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 10,
+            "y": 158,
+            "w": 490,
+            "group": "g2",
+            "finish": "surface",
+            "h": 138
+          },
+          {
+            "type": "text",
+            "x": 27,
+            "y": 182,
+            "w": 145,
+            "group": "g2",
+            "text": "GPU   TEMP",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 27,
+            "y": 208,
+            "w": 151,
+            "group": "g2",
+            "size": 30,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "spark",
+            "x": 184,
+            "y": 181,
+            "w": 296,
+            "group": "g2",
+            "samples": 45,
+            "h": 57,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "meter",
+            "x": 27,
+            "y": 255,
+            "w": 453,
+            "group": "g2",
+            "label": "LOAD",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "gpu.usage"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU"
+        }
+      }
+    },
+    {
+      "id": "studio-petal",
+      "name": "花瓣计时条",
+      "desc": "柔和浅色时钟与负载刻度，适合聊天或绘画直播。",
+      "series": "Minimal",
+      "scene": "日常监控",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 856,
+          "h": 92,
+          "mode": "free",
+          "theme": "orchid",
+          "radius": 15,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "clock",
+            "x": 21,
+            "y": 24,
+            "w": 185,
+            "group": "g1",
+            "date": false,
+            "size": 35
+          },
+          {
+            "type": "panel",
+            "x": 206,
+            "y": 8,
+            "w": 204,
+            "group": "g2",
+            "finish": "surface",
+            "h": 76
+          },
+          {
+            "type": "text",
+            "x": 221,
+            "y": 21,
+            "w": 69,
+            "group": "g2",
+            "text": "CPU",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 322,
+            "y": 15,
+            "w": 81,
+            "group": "g2",
+            "size": 22,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "segments",
+            "x": 221,
+            "y": 55,
+            "w": 174,
+            "group": "g2",
+            "count": 18,
+            "gap": 2,
+            "h": 11,
+            "metric": "cpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 420,
+            "y": 8,
+            "w": 204,
+            "group": "g3",
+            "finish": "surface",
+            "h": 76
+          },
+          {
+            "type": "text",
+            "x": 435,
+            "y": 21,
+            "w": 69,
+            "group": "g3",
+            "text": "GPU",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 536,
+            "y": 15,
+            "w": 81,
+            "group": "g3",
+            "size": 22,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "segments",
+            "x": 435,
+            "y": 55,
+            "w": 174,
+            "group": "g3",
+            "count": 18,
+            "gap": 2,
+            "h": 11,
+            "metric": "gpu.usage"
+          },
+          {
+            "type": "panel",
+            "x": 634,
+            "y": 8,
+            "w": 204,
+            "group": "g4",
+            "finish": "surface",
+            "h": 76
+          },
+          {
+            "type": "text",
+            "x": 649,
+            "y": 21,
+            "w": 69,
+            "group": "g4",
+            "text": "RAM",
+            "size": 15
+          },
+          {
+            "type": "stat",
+            "x": 750,
+            "y": 15,
+            "w": 81,
+            "group": "g4",
+            "size": 22,
+            "metric": "ram.pct"
+          },
+          {
+            "type": "segments",
+            "x": 649,
+            "y": 55,
+            "w": 174,
+            "group": "g4",
+            "count": 18,
+            "gap": 2,
+            "h": 11,
+            "metric": "ram.pct"
+          }
+        ],
+        "groups": {
+          "g1": "时间",
+          "g2": "CPU",
+          "g3": "GPU",
+          "g4": "RAM"
+        }
+      }
+    },
+    {
+      "id": "studio-transit",
+      "name": "双链路终端",
+      "desc": "紧凑网络终端，下载和上传各自使用独立量程。",
+      "series": "Terminal",
+      "scene": "日常监控",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 364,
+          "h": 200,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 3,
+          "font": "JetBrains Mono",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 8,
+            "y": 8,
+            "w": 348,
+            "group": "g1",
+            "index": "01",
+            "title": "NET",
+            "tag": "30 s",
+            "size": 14,
+            "h": 184
+          },
+          {
+            "type": "meter",
+            "x": 22,
+            "y": 34,
+            "w": 320,
+            "group": "g1",
+            "label": "RX",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "matrix",
+            "x": 22,
+            "y": 63,
+            "w": 320,
+            "group": "g1",
+            "mode": "rise",
+            "samples": 30,
+            "pitch": 3,
+            "h": 36,
+            "metric": "net.down_mbps"
+          },
+          {
+            "type": "meter",
+            "x": 22,
+            "y": 110,
+            "w": 320,
+            "group": "g1",
+            "label": "TX",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 0,
+            "h": 24,
+            "metric": "net.up_mbps"
+          },
+          {
+            "type": "matrix",
+            "x": 22,
+            "y": 139,
+            "w": 320,
+            "group": "g1",
+            "mode": "fall",
+            "samples": 30,
+            "pitch": 3,
+            "h": 36,
+            "metric": "net.up_mbps"
+          }
+        ],
+        "groups": {
+          "g1": "NET"
+        }
+      }
+    },
+    {
+      "id": "studio-iris-mini",
+      "name": "负载罗盘",
+      "desc": "透明小窗，六轴雷达监控计算、存储及双芯温度。",
+      "series": "Cyberpunk",
+      "scene": "硬件评测",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 336,
+          "h": 328,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 32,
+          "font": "Inter",
+          "fps": 30,
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 8,
+            "y": 8,
+            "w": 320,
+            "group": "g1",
+            "finish": "surface",
+            "h": 312
+          },
+          {
+            "type": "radar",
+            "x": 14,
+            "y": 12,
+            "w": 308,
+            "group": "g1",
+            "metrics": [
+              {
+                "metric": "cpu.usage",
+                "label": "CPU"
+              },
+              {
+                "metric": "gpu.usage",
+                "label": "GPU"
+              },
+              {
+                "metric": "ram.pct",
+                "label": "RAM"
+              },
+              {
+                "metric": "gpu.mem_pct",
+                "label": "VRAM"
+              },
+              {
+                "metric": "cpu.temp",
+                "label": "CPU °C"
+              },
+              {
+                "metric": "gpu.temp",
+                "label": "GPU °C"
+              }
+            ],
+            "levels": 5,
+            "h": 304
+          }
+        ],
+        "groups": {
+          "g1": "六轴雷达"
+        }
+      }
+    },
+    {
+      "id": "studio-north",
+      "name": "温度观测站",
+      "desc": "双温热力格与区间统计，附带处理器散热转速及功耗。",
+      "series": "Ocean",
+      "scene": "硬件评测",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 856,
+          "h": 380,
+          "mode": "free",
+          "theme": "onedark",
+          "radius": 16,
+          "font": "Inter",
+          "fps": 30
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 12,
+            "w": 410,
+            "group": "g1",
+            "finish": "surface",
+            "h": 232
+          },
+          {
+            "type": "text",
+            "x": 31,
+            "y": 34,
+            "w": 232,
+            "group": "g1",
+            "text": "CPU   /   60 s",
+            "size": 18
+          },
+          {
+            "type": "stat",
+            "x": 276,
+            "y": 28,
+            "w": 139,
+            "group": "g1",
+            "size": 28,
+            "rules": [
+              {
+                "metric": "cpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "matrix",
+            "x": 32,
+            "y": 78,
+            "w": 370,
+            "group": "g1",
+            "mode": "heat",
+            "shape": "blocks",
+            "samples": 60,
+            "ceiling": 100,
+            "h": 89,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "range",
+            "x": 32,
+            "y": 182,
+            "w": 370,
+            "group": "g1",
+            "size": 16,
+            "samples": 60,
+            "metric": "cpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 434,
+            "y": 12,
+            "w": 410,
+            "group": "g2",
+            "finish": "surface",
+            "h": 232
+          },
+          {
+            "type": "text",
+            "x": 453,
+            "y": 34,
+            "w": 232,
+            "group": "g2",
+            "text": "GPU   /   60 s",
+            "size": 18
+          },
+          {
+            "type": "stat",
+            "x": 698,
+            "y": 28,
+            "w": 139,
+            "group": "g2",
+            "size": 28,
+            "rules": [
+              {
+                "metric": "gpu.temp",
+                "op": ">=",
+                "value": 85,
+                "effect": "pulse",
+                "color": "#e06c75"
+              }
+            ],
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "matrix",
+            "x": 454,
+            "y": 78,
+            "w": 370,
+            "group": "g2",
+            "mode": "heat",
+            "shape": "blocks",
+            "samples": 60,
+            "ceiling": 100,
+            "h": 89,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "range",
+            "x": 454,
+            "y": 182,
+            "w": 370,
+            "group": "g2",
+            "size": 16,
+            "samples": 60,
+            "metric": "gpu.temp"
+          },
+          {
+            "type": "panel",
+            "x": 12,
+            "y": 256,
+            "w": 260,
+            "group": "g3",
+            "finish": "surface",
+            "h": 112
+          },
+          {
+            "type": "fan",
+            "x": 23,
+            "y": 268,
+            "w": 87,
+            "group": "g3",
+            "caption": "",
+            "readout": false,
+            "ceiling": 3000,
+            "h": 87,
+            "metric": "cpu.fan_rpm"
+          },
+          {
+            "type": "text",
+            "x": 118,
+            "y": 279,
+            "w": 140,
+            "group": "g3",
+            "text": "FAN",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 118,
+            "y": 305,
+            "w": 146,
+            "group": "g3",
+            "size": 24,
+            "metric": "cpu.fan_rpm"
+          },
+          {
+            "type": "panel",
+            "x": 284,
+            "y": 256,
+            "w": 560,
+            "group": "g4",
+            "finish": "surface",
+            "h": 112
+          },
+          {
+            "type": "meter",
+            "x": 305,
+            "y": 276,
+            "w": 518,
+            "group": "g4",
+            "label": "CPU",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 180,
+            "h": 24,
+            "metric": "cpu.power_w"
+          },
+          {
+            "type": "meter",
+            "x": 305,
+            "y": 319,
+            "w": 518,
+            "group": "g4",
+            "label": "GPU",
+            "size": 15,
+            "thickness": 7,
+            "count": 1,
+            "ceiling": 350,
+            "h": 24,
+            "metric": "gpu.power_w"
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "风扇",
+          "g4": "功耗"
+        }
+      }
+    },
+    {
+      "id": "terminal",
+      "name": "石墨终端 · 系统全景",
+      "desc": "镜像点阵记录双芯负载，分区查看温度、功耗、内存与双向网络。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1200,
+          "h": 566,
+          "mode": "free",
+          "theme": "graphite"
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 14,
+            "y": 12,
+            "w": 1172,
+            "group": "g1",
+            "h": 171,
+            "title": "CPU  /  PROCESSOR",
+            "index": "01",
+            "tag": "60 s",
+            "size": 17
+          },
+          {
+            "type": "matrix",
+            "x": 30,
+            "y": 42,
+            "w": 736,
+            "group": "g1",
+            "h": 124,
+            "metric": "cpu.usage",
+            "mode": "mirror",
+            "shape": "dots",
+            "pitch": 5,
+            "samples": 60
+          },
+          {
+            "type": "meter",
+            "x": 790,
+            "y": 41,
+            "w": 377,
+            "group": "g1",
+            "h": 26,
+            "metric": "cpu.usage",
+            "label": "LOAD",
+            "count": 1,
+            "ceiling": 100,
+            "size": 16,
+            "thickness": 11
+          },
+          {
+            "type": "meter",
+            "x": 790,
+            "y": 73,
+            "w": 377,
+            "group": "g1",
+            "h": 26,
+            "metric": "cpu.temp",
+            "label": "TEMP",
+            "count": 1,
+            "ceiling": 100,
+            "size": 16,
+            "thickness": 11
+          },
+          {
+            "type": "meter",
+            "x": 790,
+            "y": 105,
+            "w": 377,
+            "group": "g1",
+            "h": 26,
+            "metric": "cpu.power_w",
+            "label": "PWR ",
+            "count": 1,
+            "ceiling": 180,
+            "size": 16,
+            "thickness": 11
+          },
+          {
+            "type": "text",
+            "x": 790,
+            "y": 142,
+            "w": 370,
+            "group": "g1",
+            "text": "CLOCK  {cpu.clock_mhz}",
+            "size": 16
+          },
+          {
+            "type": "frame",
+            "x": 14,
+            "y": 193,
+            "w": 1172,
+            "group": "g2",
+            "h": 171,
+            "title": "GPU  /  GRAPHICS",
+            "index": "02",
+            "tag": "60 s",
+            "size": 17
+          },
+          {
+            "type": "matrix",
+            "x": 30,
+            "y": 223,
+            "w": 736,
+            "group": "g2",
+            "h": 124,
+            "metric": "gpu.usage",
+            "mode": "mirror",
+            "shape": "dots",
+            "pitch": 5,
+            "samples": 60
+          },
+          {
+            "type": "meter",
+            "x": 790,
+            "y": 222,
+            "w": 377,
+            "group": "g2",
+            "h": 26,
+            "metric": "gpu.usage",
+            "label": "LOAD",
+            "count": 1,
+            "ceiling": 100,
+            "size": 16,
+            "thickness": 11
+          },
+          {
+            "type": "meter",
+            "x": 790,
+            "y": 254,
+            "w": 377,
+            "group": "g2",
+            "h": 26,
+            "metric": "gpu.temp",
+            "label": "TEMP",
+            "count": 1,
+            "ceiling": 100,
+            "size": 16,
+            "thickness": 11
+          },
+          {
+            "type": "meter",
+            "x": 790,
+            "y": 286,
+            "w": 377,
+            "group": "g2",
+            "h": 26,
+            "metric": "gpu.power_w",
+            "label": "PWR ",
+            "count": 1,
+            "ceiling": 350,
+            "size": 16,
+            "thickness": 11
+          },
+          {
+            "type": "text",
+            "x": 790,
+            "y": 323,
+            "w": 370,
+            "group": "g2",
+            "text": "CLOCK  {gpu.clock_mhz}",
+            "size": 16
+          },
+          {
+            "type": "frame",
+            "x": 14,
+            "y": 374,
+            "w": 448,
+            "group": "g3",
+            "h": 178,
+            "title": "MEMORY",
+            "index": "03",
+            "tag": "RAM  /  VRAM"
+          },
+          {
+            "type": "meter",
+            "x": 30,
+            "y": 402,
+            "w": 416,
+            "group": "g3",
+            "h": 26,
+            "metric": "ram.pct",
+            "label": "RAM",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 30,
+            "y": 431,
+            "w": 416,
+            "group": "g3",
+            "h": 34,
+            "metric": "ram.pct",
+            "mode": "rise",
+            "shape": "blocks",
+            "pitch": 5,
+            "samples": 60
+          },
+          {
+            "type": "meter",
+            "x": 30,
+            "y": 474,
+            "w": 416,
+            "group": "g3",
+            "h": 26,
+            "metric": "gpu.mem_pct",
+            "label": "VRAM",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 30,
+            "y": 503,
+            "w": 416,
+            "group": "g3",
+            "h": 34,
+            "metric": "gpu.mem_pct",
+            "mode": "rise",
+            "shape": "blocks",
+            "pitch": 5,
+            "samples": 60
+          },
+          {
+            "type": "frame",
+            "x": 476,
+            "y": 374,
+            "w": 710,
+            "group": "g4",
+            "h": 178,
+            "title": "NETWORK",
+            "index": "04",
+            "tag": "Mbps"
+          },
+          {
+            "type": "matrix",
+            "x": 492,
+            "y": 404,
+            "w": 460,
+            "group": "g4",
+            "h": 64,
+            "metric": "net.down_mbps",
+            "mode": "rise",
+            "shape": "dots",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "text",
+            "x": 975,
+            "y": 403,
+            "w": 180,
+            "group": "g4",
+            "text": "↓ RX",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 975,
+            "y": 425,
+            "w": 197,
+            "group": "g4",
+            "metric": "net.down_mbps",
+            "size": 21
+          },
+          {
+            "type": "matrix",
+            "x": 492,
+            "y": 472,
+            "w": 460,
+            "group": "g4",
+            "h": 64,
+            "metric": "net.up_mbps",
+            "mode": "fall",
+            "shape": "dots",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "text",
+            "x": 975,
+            "y": 471,
+            "w": 180,
+            "group": "g4",
+            "text": "↑ TX",
+            "size": 14
+          },
+          {
+            "type": "stat",
+            "x": 975,
+            "y": 493,
+            "w": 197,
+            "group": "g4",
+            "metric": "net.up_mbps",
+            "size": 21
+          }
+        ],
+        "groups": {
+          "g1": "CPU  /  PROCESSOR",
+          "g2": "GPU  /  GRAPHICS",
+          "g3": "MEMORY",
+          "g4": "NETWORK"
+        }
+      },
+      "scene": "硬件评测"
+    },
+    {
+      "id": "ribbon",
+      "name": "深海终端 · 直播横幅",
+      "desc": "四路分段标尺搭配上下交错的负载波形，适合宽屏底栏。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1440,
+          "h": 152,
+          "mode": "free",
+          "theme": "lagoon"
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 10,
+            "y": 8,
+            "w": 349,
+            "group": "g1",
+            "h": 135,
+            "title": "CPU",
+            "index": "01",
+            "tag": "60 s"
+          },
+          {
+            "type": "meter",
+            "x": 24,
+            "y": 39,
+            "w": 321,
+            "group": "g1",
+            "h": 26,
+            "metric": "cpu.usage",
+            "label": "",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 24,
+            "y": 72,
+            "w": 321,
+            "group": "g1",
+            "h": 58,
+            "metric": "cpu.usage",
+            "mode": "mirror",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "frame",
+            "x": 367,
+            "y": 8,
+            "w": 349,
+            "group": "g2",
+            "h": 135,
+            "title": "GPU",
+            "index": "02",
+            "tag": "60 s"
+          },
+          {
+            "type": "meter",
+            "x": 381,
+            "y": 39,
+            "w": 321,
+            "group": "g2",
+            "h": 26,
+            "metric": "gpu.usage",
+            "label": "",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 381,
+            "y": 72,
+            "w": 321,
+            "group": "g2",
+            "h": 58,
+            "metric": "gpu.usage",
+            "mode": "rise",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "frame",
+            "x": 724,
+            "y": 8,
+            "w": 349,
+            "group": "g3",
+            "h": 135,
+            "title": "MEMORY",
+            "index": "03",
+            "tag": "60 s"
+          },
+          {
+            "type": "meter",
+            "x": 738,
+            "y": 39,
+            "w": 321,
+            "group": "g3",
+            "h": 26,
+            "metric": "ram.pct",
+            "label": "",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 738,
+            "y": 72,
+            "w": 321,
+            "group": "g3",
+            "h": 58,
+            "metric": "ram.pct",
+            "mode": "mirror",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "frame",
+            "x": 1081,
+            "y": 8,
+            "w": 349,
+            "group": "g4",
+            "h": 135,
+            "title": "DOWNLOAD",
+            "index": "04",
+            "tag": "60 s"
+          },
+          {
+            "type": "meter",
+            "x": 1095,
+            "y": 39,
+            "w": 321,
+            "group": "g4",
+            "h": 26,
+            "metric": "net.down_mbps",
+            "label": "",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 1095,
+            "y": 72,
+            "w": 321,
+            "group": "g4",
+            "h": 58,
+            "metric": "net.down_mbps",
+            "mode": "rise",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 60
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "MEMORY",
+          "g4": "DOWNLOAD"
+        }
+      },
+      "scene": "游戏直播"
+    },
+    {
+      "id": "amber-stack",
+      "name": "琥珀终端 · 竖屏塔",
+      "desc": "复古单色侧栏，温度、频率与实时网络吞吐分组显示。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 346,
+          "h": 660,
+          "mode": "free",
+          "theme": "amber"
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 12,
+            "y": 10,
+            "w": 322,
+            "group": "g1",
+            "h": 210,
+            "title": "CPU",
+            "index": "01",
+            "tag": "LOAD",
+            "radius": 0
+          },
+          {
+            "type": "stat",
+            "x": 28,
+            "y": 35,
+            "w": 290,
+            "group": "g1",
+            "metric": "cpu.usage",
+            "size": 32
+          },
+          {
+            "type": "matrix",
+            "x": 28,
+            "y": 84,
+            "w": 290,
+            "group": "g1",
+            "h": 57,
+            "metric": "cpu.usage",
+            "mode": "rise",
+            "shape": "dots",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "meter",
+            "x": 28,
+            "y": 149,
+            "w": 290,
+            "group": "g1",
+            "h": 26,
+            "metric": "cpu.temp",
+            "label": "TEMP",
+            "count": 1
+          },
+          {
+            "type": "text",
+            "x": 28,
+            "y": 181,
+            "w": 290,
+            "group": "g1",
+            "text": "FREQ  {cpu.clock_mhz}",
+            "size": 16
+          },
+          {
+            "type": "frame",
+            "x": 12,
+            "y": 231,
+            "w": 322,
+            "group": "g2",
+            "h": 210,
+            "title": "GPU",
+            "index": "02",
+            "tag": "LOAD",
+            "radius": 0
+          },
+          {
+            "type": "stat",
+            "x": 28,
+            "y": 256,
+            "w": 290,
+            "group": "g2",
+            "metric": "gpu.usage",
+            "size": 32
+          },
+          {
+            "type": "matrix",
+            "x": 28,
+            "y": 305,
+            "w": 290,
+            "group": "g2",
+            "h": 57,
+            "metric": "gpu.usage",
+            "mode": "rise",
+            "shape": "dots",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "meter",
+            "x": 28,
+            "y": 370,
+            "w": 290,
+            "group": "g2",
+            "h": 26,
+            "metric": "gpu.temp",
+            "label": "TEMP",
+            "count": 1
+          },
+          {
+            "type": "text",
+            "x": 28,
+            "y": 402,
+            "w": 290,
+            "group": "g2",
+            "text": "FREQ  {gpu.clock_mhz}",
+            "size": 16
+          },
+          {
+            "type": "frame",
+            "x": 12,
+            "y": 452,
+            "w": 322,
+            "group": "g3",
+            "h": 196,
+            "title": "I/O",
+            "index": "03",
+            "tag": "NETWORK",
+            "radius": 0
+          },
+          {
+            "type": "meter",
+            "x": 28,
+            "y": 482,
+            "w": 290,
+            "group": "g3",
+            "h": 26,
+            "metric": "net.down_mbps",
+            "label": "↓",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 28,
+            "y": 513,
+            "w": 290,
+            "group": "g3",
+            "h": 40,
+            "metric": "net.down_mbps",
+            "mode": "mirror",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "meter",
+            "x": 28,
+            "y": 562,
+            "w": 290,
+            "group": "g3",
+            "h": 26,
+            "metric": "net.up_mbps",
+            "label": "↑",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 28,
+            "y": 593,
+            "w": 290,
+            "group": "g3",
+            "h": 40,
+            "metric": "net.up_mbps",
+            "mode": "mirror",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 60
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "I/O"
+        }
+      },
+      "scene": "竖屏直播"
+    },
+    {
+      "id": "thermal-print",
+      "name": "雾白终端 · 温度日历",
+      "desc": "每格一秒，从左到右记录两分钟温度，搭配即时读数与区间统计。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 790,
+          "h": 258,
+          "mode": "free",
+          "theme": "paper"
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 12,
+            "y": 10,
+            "w": 378,
+            "group": "g1",
+            "h": 235,
+            "title": "CPU  /  THERMAL",
+            "index": "01",
+            "tag": "120 s"
+          },
+          {
+            "type": "stat",
+            "x": 28,
+            "y": 38,
+            "w": 340,
+            "group": "g1",
+            "metric": "cpu.temp",
+            "size": 30
+          },
+          {
+            "type": "matrix",
+            "x": 28,
+            "y": 87,
+            "w": 346,
+            "group": "g1",
+            "h": 81,
+            "metric": "cpu.temp",
+            "mode": "heat",
+            "shape": "blocks",
+            "pitch": 5,
+            "samples": 120,
+            "ceiling": 100
+          },
+          {
+            "type": "range",
+            "x": 28,
+            "y": 181,
+            "w": 346,
+            "group": "g1",
+            "metric": "cpu.temp",
+            "size": 17,
+            "samples": 120
+          },
+          {
+            "type": "frame",
+            "x": 400,
+            "y": 10,
+            "w": 378,
+            "group": "g2",
+            "h": 235,
+            "title": "GPU  /  THERMAL",
+            "index": "02",
+            "tag": "120 s"
+          },
+          {
+            "type": "stat",
+            "x": 416,
+            "y": 38,
+            "w": 340,
+            "group": "g2",
+            "metric": "gpu.temp",
+            "size": 30
+          },
+          {
+            "type": "matrix",
+            "x": 416,
+            "y": 87,
+            "w": 346,
+            "group": "g2",
+            "h": 81,
+            "metric": "gpu.temp",
+            "mode": "heat",
+            "shape": "blocks",
+            "pitch": 5,
+            "samples": 120,
+            "ceiling": 100
+          },
+          {
+            "type": "range",
+            "x": 416,
+            "y": 181,
+            "w": 346,
+            "group": "g2",
+            "metric": "gpu.temp",
+            "size": 17,
+            "samples": 120
+          }
+        ],
+        "groups": {
+          "g1": "CPU  /  THERMAL",
+          "g2": "GPU  /  THERMAL"
+        }
+      },
+      "scene": "硬件评测"
+    },
+    {
+      "id": "ghost-net",
+      "name": "透明终端 · 双向流量",
+      "desc": "下载向上、上传向下，透明背景可叠放在游戏画面边缘。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 628,
+          "h": 146,
+          "mode": "free",
+          "theme": "graphite",
+          "transparent": true
+        },
+        "widgets": [
+          {
+            "type": "frame",
+            "x": 6,
+            "y": 4,
+            "w": 616,
+            "group": "g1",
+            "h": 137,
+            "title": "NET",
+            "index": "01",
+            "tag": "RX  /  TX",
+            "style": {
+              "dim": "#95aac7",
+              "bg": {
+                "color": "#101928",
+                "alpha": 78,
+                "radius": 8
+              }
+            }
+          },
+          {
+            "type": "matrix",
+            "x": 22,
+            "y": 33,
+            "w": 391,
+            "group": "g1",
+            "h": 45,
+            "metric": "net.down_mbps",
+            "mode": "rise",
+            "shape": "dots",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "meter",
+            "x": 428,
+            "y": 42,
+            "w": 178,
+            "group": "g1",
+            "h": 26,
+            "metric": "net.down_mbps",
+            "label": "↓",
+            "count": 1,
+            "thickness": 5
+          },
+          {
+            "type": "matrix",
+            "x": 22,
+            "y": 81,
+            "w": 391,
+            "group": "g1",
+            "h": 45,
+            "metric": "net.up_mbps",
+            "mode": "fall",
+            "shape": "dots",
+            "pitch": 4,
+            "samples": 60
+          },
+          {
+            "type": "meter",
+            "x": 428,
+            "y": 90,
+            "w": 178,
+            "group": "g1",
+            "h": 26,
+            "metric": "net.up_mbps",
+            "label": "↑",
+            "count": 1,
+            "thickness": 5
+          }
+        ],
+        "groups": {
+          "g1": "NET"
+        }
+      },
+      "scene": "游戏直播"
+    },
+    {
+      "id": "scanline",
+      "name": "终端扫描线 · 极简底栏",
+      "desc": "单行 CPU、GPU 和内存，留出更多直播画面。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1080,
+          "h": 58,
+          "mode": "free",
+          "theme": "graphite"
+        },
+        "widgets": [
+          {
+            "type": "meter",
+            "x": 16,
+            "y": 16,
+            "w": 197,
+            "group": "g1",
+            "h": 26,
+            "metric": "cpu.usage",
+            "label": "CPU",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 227,
+            "y": 11,
+            "w": 116,
+            "group": "g1",
+            "h": 36,
+            "metric": "cpu.usage",
+            "mode": "mirror",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 30
+          },
+          {
+            "type": "meter",
+            "x": 372,
+            "y": 16,
+            "w": 197,
+            "group": "g2",
+            "h": 26,
+            "metric": "gpu.usage",
+            "label": "GPU",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 583,
+            "y": 11,
+            "w": 116,
+            "group": "g2",
+            "h": 36,
+            "metric": "gpu.usage",
+            "mode": "mirror",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 30
+          },
+          {
+            "type": "meter",
+            "x": 728,
+            "y": 16,
+            "w": 197,
+            "group": "g3",
+            "h": 26,
+            "metric": "ram.pct",
+            "label": "RAM",
+            "count": 1
+          },
+          {
+            "type": "matrix",
+            "x": 939,
+            "y": 11,
+            "w": 116,
+            "group": "g3",
+            "h": 36,
+            "metric": "ram.pct",
+            "mode": "mirror",
+            "shape": "blocks",
+            "pitch": 4,
+            "samples": 30
+          }
+        ],
+        "groups": {
+          "g1": "CPU",
+          "g2": "GPU",
+          "g3": "RAM"
+        }
+      },
+      "scene": "游戏直播"
+    },
+    {
       "id": "strip",
       "name": "实况底栏",
       "desc": "处理器、显卡、内存和下载速率，附最近 30 秒曲线。",
@@ -142,7 +6857,8 @@
           "g3": "RAM",
           "g4": "网络下载"
         }
-      }
+      },
+      "scene": "游戏直播"
     },
     {
       "id": "sidebar",
@@ -254,7 +6970,8 @@
           "g3": "RAM",
           "g4": "网络下载"
         }
-      }
+      },
+      "scene": "竖屏直播"
     },
     {
       "id": "rings",
@@ -307,7 +7024,8 @@
             }
           }
         ]
-      }
+      },
+      "scene": "日常监控"
     },
     {
       "id": "horizon",
@@ -337,7 +7055,7 @@
             "size": 35,
             "w": 196,
             "style": {
-              "label": "#85b7ff"
+              "dim": "#85b7ff"
             }
           },
           {
@@ -401,7 +7119,8 @@
             }
           }
         ]
-      }
+      },
+      "scene": "日常监控"
     },
     {
       "id": "duplex",
@@ -465,7 +7184,8 @@
             }
           }
         ]
-      }
+      },
+      "scene": "日常监控"
     },
     {
       "id": "thermal",
@@ -597,7 +7317,8 @@
           "heat0": "CPU 温度",
           "heat1": "GPU 温度"
         }
-      }
+      },
+      "scene": "硬件评测"
     },
     {
       "id": "glass",
@@ -753,7 +7474,8 @@
           "pill1": "GPU",
           "pill2": "RAM"
         }
-      }
+      },
+      "scene": "游戏直播"
     },
     {
       "id": "daylight",
@@ -854,7 +7576,993 @@
             }
           }
         ]
-      }
+      },
+      "scene": "竖屏直播"
+    },
+    {
+      "id": "hud-slim",
+      "name": "极简游戏顶条",
+      "desc": "52px 透明磨砂细条，低遮挡叠在游戏画面顶端，含 LIVE 计时、核心负载与告警指示。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1240,
+          "h": 52,
+          "mode": "free",
+          "transparent": true,
+          "theme": {
+            "bg": "#0c1018",
+            "text": "#f1f5f9",
+            "label": "#94a3b8",
+            "dim": "#cbd5e1",
+            "bar_bg": "#1e293b",
+            "bar_fill": "#34d399",
+            "high": "#fb7185",
+            "prompt_symbol": "#60a5fa"
+          }
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 5,
+            "w": 1228,
+            "h": 42,
+            "style": {
+              "bg": {
+                "color": "#0c1018",
+                "alpha": 88,
+                "radius": 14,
+                "border": 1,
+                "border_color": "#263244"
+              }
+            }
+          },
+          {
+            "type": "timer",
+            "x": 20,
+            "y": 16,
+            "mode": "uptime",
+            "prefix": "LIVE",
+            "size": 14,
+            "show_seconds": true
+          },
+          {
+            "type": "divider",
+            "x": 164,
+            "y": 16,
+            "h": 20,
+            "vertical": true,
+            "thickness": 1,
+            "style": {
+              "dim": "#2b384d"
+            }
+          },
+          {
+            "type": "icon",
+            "x": 178,
+            "y": 17,
+            "name": "cpu",
+            "size": 17,
+            "style": {
+              "color": "#34d399"
+            }
+          },
+          {
+            "type": "value",
+            "x": 202,
+            "y": 17,
+            "w": 176,
+            "size": 14,
+            "metrics": {
+              "sep": " · ",
+              "unit_policy": "all",
+              "metrics": [
+                {
+                  "metric": "cpu.usage",
+                  "label": "CPU"
+                },
+                {
+                  "metric": "cpu.temp"
+                }
+              ]
+            }
+          },
+          {
+            "type": "divider",
+            "x": 386,
+            "y": 16,
+            "h": 20,
+            "vertical": true,
+            "thickness": 1,
+            "style": {
+              "dim": "#2b384d"
+            }
+          },
+          {
+            "type": "icon",
+            "x": 400,
+            "y": 17,
+            "name": "gpu",
+            "size": 17,
+            "style": {
+              "color": "#60a5fa"
+            }
+          },
+          {
+            "type": "value",
+            "x": 424,
+            "y": 17,
+            "w": 176,
+            "size": 14,
+            "metrics": {
+              "sep": " · ",
+              "unit_policy": "all",
+              "metrics": [
+                {
+                  "metric": "gpu.usage",
+                  "label": "GPU"
+                },
+                {
+                  "metric": "gpu.temp"
+                }
+              ]
+            }
+          },
+          {
+            "type": "divider",
+            "x": 608,
+            "y": 16,
+            "h": 20,
+            "vertical": true,
+            "thickness": 1,
+            "style": {
+              "dim": "#2b384d"
+            }
+          },
+          {
+            "type": "icon",
+            "x": 622,
+            "y": 17,
+            "name": "ram",
+            "size": 17,
+            "style": {
+              "color": "#f59e0b"
+            }
+          },
+          {
+            "type": "value",
+            "x": 646,
+            "y": 17,
+            "w": 108,
+            "size": 14,
+            "metrics": {
+              "sep": " ",
+              "unit_policy": "all",
+              "metrics": [
+                {
+                  "metric": "ram.pct",
+                  "label": "RAM"
+                }
+              ]
+            }
+          },
+          {
+            "type": "divider",
+            "x": 762,
+            "y": 16,
+            "h": 20,
+            "vertical": true,
+            "thickness": 1,
+            "style": {
+              "dim": "#2b384d"
+            }
+          },
+          {
+            "type": "icon",
+            "x": 776,
+            "y": 17,
+            "name": "net",
+            "size": 17,
+            "style": {
+              "color": "#a78bfa"
+            }
+          },
+          {
+            "type": "value",
+            "x": 800,
+            "y": 17,
+            "w": 244,
+            "size": 14,
+            "metrics": {
+              "sep": " / ",
+              "unit_policy": "last",
+              "metrics": [
+                {
+                  "metric": "net.up_mbps",
+                  "label": "↑"
+                },
+                {
+                  "metric": "net.down_mbps",
+                  "label": "↓"
+                }
+              ]
+            }
+          },
+          {
+            "type": "divider",
+            "x": 1052,
+            "y": 16,
+            "h": 20,
+            "vertical": true,
+            "thickness": 1,
+            "style": {
+              "dim": "#2b384d"
+            }
+          },
+          {
+            "type": "alertbar",
+            "x": 1064,
+            "y": 12,
+            "w": 158,
+            "size": 12,
+            "ok_text": "SYSTEMS OK",
+            "hide_ok": false,
+            "language": "en"
+          }
+        ]
+      },
+      "scene": "游戏直播"
+    },
+    {
+      "id": "vertical-live",
+      "name": "竖屏直播顶栏",
+      "desc": "专为 1080 宽竖屏直播设计：大字号双核心状态卡 + LIVE 计时与上下行镜像波形。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 1080,
+          "h": 196,
+          "mode": "free",
+          "transparent": true,
+          "theme": {
+            "bg": "#0e1420",
+            "text": "#f8fafc",
+            "label": "#93c5fd",
+            "dim": "#cbd5e1",
+            "bar_bg": "#1e293b",
+            "bar_fill": "#38bdf8",
+            "high": "#fb7185",
+            "prompt_symbol": "#a78bfa"
+          }
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 16,
+            "y": 12,
+            "w": 336,
+            "h": 172,
+            "group": "v1",
+            "style": {
+              "bg": {
+                "color": "#0e1420",
+                "alpha": 90,
+                "radius": 16,
+                "border": 1,
+                "border_color": "#26354d"
+              }
+            }
+          },
+          {
+            "type": "icon",
+            "x": 34,
+            "y": 28,
+            "name": "cpu",
+            "size": 20,
+            "group": "v1",
+            "style": {
+              "color": "#38bdf8"
+            }
+          },
+          {
+            "type": "text",
+            "x": 62,
+            "y": 28,
+            "w": 120,
+            "size": 16,
+            "text": "CPU",
+            "group": "v1",
+            "style": {
+              "color": "#93c5fd"
+            }
+          },
+          {
+            "type": "stat",
+            "x": 34,
+            "y": 58,
+            "w": 150,
+            "metric": "cpu.usage",
+            "size": 30,
+            "group": "v1"
+          },
+          {
+            "type": "stat",
+            "x": 208,
+            "y": 64,
+            "w": 126,
+            "metric": "cpu.temp",
+            "size": 22,
+            "group": "v1",
+            "style": {
+              "color": "#cbd5e1"
+            }
+          },
+          {
+            "type": "segments",
+            "x": 34,
+            "y": 102,
+            "w": 300,
+            "h": 14,
+            "count": 20,
+            "gap": 3,
+            "metric": "cpu.usage",
+            "group": "v1",
+            "style": {
+              "accent": "#38bdf8"
+            }
+          },
+          {
+            "type": "range",
+            "x": 34,
+            "y": 128,
+            "w": 300,
+            "size": 15,
+            "samples": 60,
+            "metric": "cpu.usage",
+            "group": "v1"
+          },
+          {
+            "type": "panel",
+            "x": 372,
+            "y": 12,
+            "w": 336,
+            "h": 172,
+            "group": "v2",
+            "style": {
+              "bg": {
+                "color": "#0e1420",
+                "alpha": 90,
+                "radius": 16,
+                "border": 1,
+                "border_color": "#26354d"
+              }
+            }
+          },
+          {
+            "type": "icon",
+            "x": 390,
+            "y": 28,
+            "name": "gpu",
+            "size": 20,
+            "group": "v2",
+            "style": {
+              "color": "#a78bfa"
+            }
+          },
+          {
+            "type": "text",
+            "x": 418,
+            "y": 28,
+            "w": 120,
+            "size": 16,
+            "text": "GPU",
+            "group": "v2",
+            "style": {
+              "color": "#c4b5fd"
+            }
+          },
+          {
+            "type": "stat",
+            "x": 390,
+            "y": 58,
+            "w": 150,
+            "metric": "gpu.usage",
+            "size": 30,
+            "group": "v2"
+          },
+          {
+            "type": "stat",
+            "x": 564,
+            "y": 64,
+            "w": 126,
+            "metric": "gpu.temp",
+            "size": 22,
+            "group": "v2",
+            "style": {
+              "color": "#cbd5e1"
+            }
+          },
+          {
+            "type": "segments",
+            "x": 390,
+            "y": 102,
+            "w": 300,
+            "h": 14,
+            "count": 20,
+            "gap": 3,
+            "metric": "gpu.usage",
+            "group": "v2",
+            "style": {
+              "accent": "#a78bfa"
+            }
+          },
+          {
+            "type": "range",
+            "x": 390,
+            "y": 128,
+            "w": 300,
+            "size": 15,
+            "samples": 60,
+            "metric": "gpu.usage",
+            "group": "v2"
+          },
+          {
+            "type": "panel",
+            "x": 728,
+            "y": 12,
+            "w": 336,
+            "h": 172,
+            "group": "v3",
+            "style": {
+              "bg": {
+                "color": "#0e1420",
+                "alpha": 90,
+                "radius": 16,
+                "border": 1,
+                "border_color": "#26354d"
+              }
+            }
+          },
+          {
+            "type": "timer",
+            "x": 746,
+            "y": 26,
+            "mode": "uptime",
+            "prefix": "LIVE",
+            "size": 17,
+            "show_seconds": true,
+            "group": "v3"
+          },
+          {
+            "type": "multispark",
+            "x": 746,
+            "y": 58,
+            "w": 300,
+            "h": 76,
+            "samples": 45,
+            "mode": "mirror",
+            "metrics": {
+              "metrics": [
+                {
+                  "metric": "net.up_mbps",
+                  "label": "↑ UP"
+                },
+                {
+                  "metric": "net.down_mbps",
+                  "label": "↓ DN"
+                }
+              ]
+            },
+            "group": "v3"
+          },
+          {
+            "type": "alertbar",
+            "x": 746,
+            "y": 144,
+            "w": 300,
+            "size": 12,
+            "ok_text": "STREAM HEALTHY",
+            "hide_ok": false,
+            "language": "en",
+            "group": "v3"
+          }
+        ]
+      },
+      "scene": "日常监控"
+    },
+    {
+      "id": "matcha-deck",
+      "name": "抹茶桌搭竖台",
+      "desc": "抹茶暗绿主题竖排监控台：CPU/GPU 叠层对比曲线、核心对齐表、双向网速波形与告警状态条。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 284,
+          "h": 590,
+          "mode": "free",
+          "transparent": true,
+          "theme": "matcha"
+        },
+        "widgets": [
+          {
+            "type": "panel",
+            "x": 6,
+            "y": 6,
+            "w": 272,
+            "h": 578,
+            "style": {
+              "bg": {
+                "color": "#141a14",
+                "alpha": 92,
+                "radius": 18,
+                "border": 1,
+                "border_color": "#2b382b"
+              }
+            }
+          },
+          {
+            "type": "timer",
+            "x": 20,
+            "y": 22,
+            "mode": "uptime",
+            "prefix": "LIVE",
+            "size": 16,
+            "show_seconds": true
+          },
+          {
+            "type": "divider",
+            "x": 20,
+            "y": 52,
+            "w": 244,
+            "thickness": 1,
+            "style": {
+              "dim": "#2b382b"
+            }
+          },
+          {
+            "type": "multispark",
+            "x": 20,
+            "y": 66,
+            "w": 244,
+            "h": 116,
+            "samples": 50,
+            "mode": "overlay",
+            "metrics": {
+              "metrics": [
+                {
+                  "metric": "cpu.usage",
+                  "label": "CPU"
+                },
+                {
+                  "metric": "gpu.usage",
+                  "label": "GPU"
+                }
+              ]
+            },
+            "style": {
+              "bg": {
+                "color": "#1c251c",
+                "alpha": 90,
+                "radius": 12,
+                "padding": 10
+              }
+            }
+          },
+          {
+            "type": "table",
+            "x": 20,
+            "y": 196,
+            "w": 244,
+            "row_h": 34,
+            "head": false,
+            "cols": [
+              "label",
+              "value",
+              "bar",
+              "light"
+            ],
+            "items": [
+              {
+                "key": "cpu",
+                "label": "CPU",
+                "metric": "cpu.temp",
+                "bar": "cpu.usage",
+                "value": {
+                  "metrics": [
+                    "cpu.temp"
+                  ]
+                }
+              },
+              {
+                "key": "gpu",
+                "label": "GPU",
+                "metric": "gpu.temp",
+                "bar": "gpu.usage",
+                "value": {
+                  "metrics": [
+                    "gpu.temp"
+                  ]
+                }
+              },
+              {
+                "key": "ram",
+                "label": "RAM",
+                "metric": "ram.pct",
+                "bar": "ram.pct",
+                "value": {
+                  "metrics": [
+                    "ram.pct"
+                  ]
+                }
+              },
+              {
+                "key": "vram",
+                "label": "VRAM",
+                "metric": "gpu.mem_pct",
+                "bar": "gpu.mem_pct",
+                "value": {
+                  "metrics": [
+                    "gpu.mem_pct"
+                  ]
+                }
+              }
+            ],
+            "style": {
+              "bg": {
+                "color": "#1c251c",
+                "alpha": 90,
+                "radius": 12,
+                "padding": 10
+              }
+            }
+          },
+          {
+            "type": "multispark",
+            "x": 20,
+            "y": 366,
+            "w": 244,
+            "h": 116,
+            "samples": 50,
+            "mode": "mirror",
+            "metrics": {
+              "metrics": [
+                {
+                  "metric": "net.up_mbps",
+                  "label": "↑"
+                },
+                {
+                  "metric": "net.down_mbps",
+                  "label": "↓"
+                }
+              ]
+            },
+            "style": {
+              "bg": {
+                "color": "#1c251c",
+                "alpha": 90,
+                "radius": 12,
+                "padding": 10
+              }
+            }
+          },
+          {
+            "type": "clock",
+            "x": 20,
+            "y": 496,
+            "w": 120,
+            "size": 18,
+            "date": false,
+            "seconds": true
+          },
+          {
+            "type": "alertbar",
+            "x": 20,
+            "y": 534,
+            "w": 244,
+            "size": 12,
+            "ok_text": "SYSTEMS NOMINAL",
+            "hide_ok": false,
+            "language": "en"
+          }
+        ]
+      },
+      "scene": "竖屏直播"
+    },
+    {
+      "id": "bench-pro",
+      "name": "烤机评测全景",
+      "desc": "面向超频与游戏实测：CPU/GPU 对比波形、温度极值统计、硬件对齐表与实时磁盘面板。",
+      "config": {
+        "version": 2,
+        "name": "monitor",
+        "canvas": {
+          "w": 520,
+          "h": 560,
+          "mode": "free",
+          "theme": {
+            "bg": "#111318",
+            "text": "#f4f6fa",
+            "label": "#f59e0b",
+            "dim": "#cbd5e1",
+            "subtext": "#475569",
+            "bar_bg": "#1f2430",
+            "bar_fill": "#38bdf8",
+            "high": "#ef4444",
+            "prompt_symbol": "#f59e0b"
+          }
+        },
+        "widgets": [
+          {
+            "type": "icon",
+            "x": 18,
+            "y": 16,
+            "name": "flame",
+            "size": 20,
+            "style": {
+              "color": "#f59e0b"
+            }
+          },
+          {
+            "type": "text",
+            "x": 46,
+            "y": 16,
+            "w": 220,
+            "size": 16,
+            "text": "BENCHMARK TELEMETRY"
+          },
+          {
+            "type": "timer",
+            "x": 344,
+            "y": 16,
+            "mode": "uptime",
+            "prefix": "RUN",
+            "size": 15,
+            "show_seconds": true
+          },
+          {
+            "type": "multispark",
+            "x": 16,
+            "y": 48,
+            "w": 488,
+            "h": 112,
+            "samples": 60,
+            "mode": "overlay",
+            "metrics": {
+              "metrics": [
+                {
+                  "metric": "cpu.usage",
+                  "label": "CPU"
+                },
+                {
+                  "metric": "gpu.usage",
+                  "label": "GPU"
+                }
+              ]
+            },
+            "style": {
+              "bg": {
+                "color": "#181c24",
+                "alpha": 100,
+                "radius": 12,
+                "padding": 10,
+                "border": 1,
+                "border_color": "#262d3d"
+              }
+            }
+          },
+          {
+            "type": "panel",
+            "x": 16,
+            "y": 172,
+            "w": 238,
+            "h": 92,
+            "group": "b1",
+            "style": {
+              "bg": {
+                "color": "#181c24",
+                "alpha": 100,
+                "radius": 12,
+                "border": 1,
+                "border_color": "#262d3d"
+              }
+            }
+          },
+          {
+            "type": "value",
+            "x": 28,
+            "y": 182,
+            "w": 214,
+            "size": 14,
+            "group": "b1",
+            "metrics": {
+              "sep": " · ",
+              "unit_policy": "all",
+              "metrics": [
+                {
+                  "metric": "cpu.power_w",
+                  "label": "CPU"
+                },
+                {
+                  "metric": "cpu.clock_mhz"
+                }
+              ]
+            }
+          },
+          {
+            "type": "range",
+            "x": 28,
+            "y": 210,
+            "w": 214,
+            "size": 15,
+            "samples": 60,
+            "metric": "cpu.temp",
+            "group": "b1"
+          },
+          {
+            "type": "panel",
+            "x": 266,
+            "y": 172,
+            "w": 238,
+            "h": 92,
+            "group": "b2",
+            "style": {
+              "bg": {
+                "color": "#181c24",
+                "alpha": 100,
+                "radius": 12,
+                "border": 1,
+                "border_color": "#262d3d"
+              }
+            }
+          },
+          {
+            "type": "value",
+            "x": 278,
+            "y": 182,
+            "w": 214,
+            "size": 14,
+            "group": "b2",
+            "metrics": {
+              "sep": " · ",
+              "unit_policy": "all",
+              "metrics": [
+                {
+                  "metric": "gpu.power_w",
+                  "label": "GPU"
+                },
+                {
+                  "metric": "gpu.clock_mhz"
+                }
+              ]
+            }
+          },
+          {
+            "type": "range",
+            "x": 278,
+            "y": 210,
+            "w": 214,
+            "size": 15,
+            "samples": 60,
+            "metric": "gpu.temp",
+            "group": "b2"
+          },
+          {
+            "type": "table",
+            "x": 16,
+            "y": 276,
+            "w": 488,
+            "row_h": 28,
+            "head": true,
+            "cols": [
+              "label",
+              "value",
+              "bar",
+              "light"
+            ],
+            "items": [
+              {
+                "key": "cpu",
+                "label": "CPU",
+                "metric": "cpu.temp",
+                "bar": "cpu.usage",
+                "value": {
+                  "sep": " · ",
+                  "unit_policy": "all",
+                  "metrics": [
+                    "cpu.usage",
+                    "cpu.temp"
+                  ]
+                }
+              },
+              {
+                "key": "gpu",
+                "label": "GPU",
+                "metric": "gpu.temp",
+                "bar": "gpu.usage",
+                "value": {
+                  "sep": " · ",
+                  "unit_policy": "all",
+                  "metrics": [
+                    "gpu.usage",
+                    "gpu.temp"
+                  ]
+                }
+              },
+              {
+                "key": "vram",
+                "label": "VRAM",
+                "metric": "gpu.mem_pct",
+                "bar": "gpu.mem_pct",
+                "value": {
+                  "metrics": [
+                    "gpu.mem_pct"
+                  ]
+                }
+              },
+              {
+                "key": "ram",
+                "label": "RAM",
+                "metric": "ram.pct",
+                "bar": "ram.pct",
+                "value": {
+                  "sep": " / ",
+                  "unit_policy": "last",
+                  "metrics": [
+                    "ram.used",
+                    "ram.total"
+                  ]
+                }
+              }
+            ],
+            "style": {
+              "bg": {
+                "color": "#181c24",
+                "alpha": 100,
+                "radius": 12,
+                "padding": 10,
+                "border": 1,
+                "border_color": "#262d3d"
+              }
+            }
+          },
+          {
+            "type": "disks",
+            "x": 16,
+            "y": 438,
+            "w": 488,
+            "row_h": 26,
+            "max_rows": 2,
+            "show_temp": true,
+            "show_rate": true,
+            "style": {
+              "zebra": true,
+              "bg": {
+                "color": "#181c24",
+                "alpha": 100,
+                "radius": 12,
+                "padding": 8,
+                "border": 1,
+                "border_color": "#262d3d"
+              }
+            }
+          },
+          {
+            "type": "alertbar",
+            "x": 16,
+            "y": 514,
+            "w": 488,
+            "size": 13,
+            "ok_text": "THERMAL & POWER NOMINAL",
+            "hide_ok": false,
+            "language": "en"
+          }
+        ]
+      },
+      "scene": "竖屏直播"
     }
   ]
 }

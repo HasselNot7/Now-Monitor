@@ -1,8 +1,10 @@
 import { Frame } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type React from "react";
-import type { FreePos, NodeBase, OverlayConfig, WidgetsMeta } from "../types";
+import type { CurveWidget, FreePos, NodeBase, OverlayConfig, StyledWidget, WidgetsMeta } from "../types";
 import { useAccent } from "../components/AccentPicker";
+import { CurveEditOverlay, CurvePenDrawOverlay } from "./CurveOverlay";
+import type { CurveCommitGeom } from "./CurveOverlay";
 import { Panorama } from "./Panorama";
 import { HANDLES } from "./geometry";
 import type { Rect } from "./geometry";
@@ -13,8 +15,9 @@ const BACKEND = (import.meta.env.VITE_BACKEND as string | undefined) || "";
 export function CanvasStage({
   children, preview, focus, zoom, hover, onHover, addFree,
   draft, meta, pvKey, pvScale, spaceDown, rects, promptRect, multi, selPrompt,
+  drawing, onCancelDraw, onFinishCurve, onCurveBeginEdit, onCurveMutate,
   wrapRef, canvasBoxRef, frameRef, boxRefs, promptBoxRef, multiBoxRef,
-  vgRef, hgRef, dimRef, bandRef,
+  vgRef, hgRef, spaceGuideRef, dimRef, bandRef,
   pushPreview, onBgMouseDown, onDown, onPromptDown, onGroupResizeDown,
   enterGroupAt, openCtx,
 }: {
@@ -34,6 +37,11 @@ export function CanvasStage({
   promptRect: Rect | null;
   multi: number[];
   selPrompt: boolean;
+  drawing: boolean;
+  onCancelDraw: () => void;
+  onFinishCurve: (geom: CurveCommitGeom) => void;
+  onCurveBeginEdit: () => void;
+  onCurveMutate: () => void;
   wrapRef: React.RefObject<HTMLDivElement | null>;
   canvasBoxRef: React.RefObject<HTMLDivElement | null>;
   frameRef: React.RefObject<HTMLIFrameElement | null>;
@@ -42,6 +50,7 @@ export function CanvasStage({
   multiBoxRef: React.RefObject<HTMLDivElement | null>;
   vgRef: React.RefObject<HTMLDivElement | null>;
   hgRef: React.RefObject<HTMLDivElement | null>;
+  spaceGuideRef?: React.RefObject<HTMLDivElement | null>;
   dimRef: React.RefObject<HTMLDivElement | null>;
   bandRef: React.RefObject<HTMLDivElement | null>;
   pushPreview: () => void;
@@ -52,6 +61,8 @@ export function CanvasStage({
   enterGroupAt: (i: number) => void;
   openCtx: (e: React.MouseEvent, kind: "widget" | "prompt", i: number) => void;
 }) {
+  const [hudHost, setHudHost] = useState<HTMLDivElement | null>(null);
+
   return (
     <div className="stage-column">
       {!preview && !focus && draft.canvas.w >= draft.canvas.h*4 && (
@@ -60,6 +71,12 @@ export function CanvasStage({
       )}
     <div className="canvas-stage relative min-w-0 flex-1 overflow-hidden">
       {!preview && <Rulers view={wrapRef} box={canvasBoxRef} scale={pvScale}/>}
+      {!preview && (
+        <div
+          ref={setHudHost}
+          className="pointer-events-none absolute inset-x-0 top-8 z-50 flex justify-center px-4"
+        />
+      )}
       {children}
       <div ref={wrapRef} className="stage-view" data-hand={spaceDown}
         onMouseDown={onBgMouseDown}>
@@ -99,14 +116,24 @@ export function CanvasStage({
             {/* G2：网格由预览文档内部（body.grid-on::before）在所有部件之下渲染，不在此叠加 div。 */}
             <div ref={vgRef} className="pointer-events-none absolute inset-y-0 z-40 hidden w-px bg-primary" />
             <div ref={hgRef} className="pointer-events-none absolute inset-x-0 z-40 hidden h-px bg-primary" />
+            <div ref={spaceGuideRef} className="pointer-events-none absolute inset-0 z-40" />
             <div ref={dimRef} className="pointer-events-none absolute z-40 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-primary px-1.5 py-0.5 text-[11px] font-medium leading-4 text-primary-foreground" />
             <div ref={bandRef} className="pointer-events-none fixed z-50 hidden border border-primary bg-primary/10" />
 
             {!preview && draft.widgets.map((w, i) => {
-              const r = rects[i];
-              if (!r || w.visible === false) return null;
+              const rawR = rects[i];
+              if (!rawR || w.visible === false) return null;
+              const fp = w as FreePos;
+              const r: Rect = w.type === "curve"
+                ? {
+                  x: fp.x ?? rawR.x,
+                  y: fp.y ?? rawR.y,
+                  w: Math.max(20, fp.w ?? rawR.w),
+                  h: Math.max(20, fp.h ?? rawR.h),
+                }
+                : rawR;
               const isSel = multi.includes(i);
-              const stretch = stretchable(w.type, meta) && (w as FreePos).w === undefined;
+              const stretch = stretchable(w.type, meta) && fp.w === undefined;
               const rot = (w as NodeBase).rotation;
               return (
                 <div key={i}
@@ -142,15 +169,42 @@ export function CanvasStage({
                         style={{ ...pos, cursor: csr }}
                         onMouseDown={e => onDown(e, i, "resize", h)} />
                     ))}
-                  {isSel && !spaceDown && multi.length <= 1 && !(w as NodeBase).locked && (
+                  {isSel && !spaceDown && !drawing && multi.length <= 1 && !(w as NodeBase).locked && (
                     <span title="拖动旋转（Shift = 15° 一档）"
                       className="absolute z-10 size-3 -translate-x-1/2 rounded-full border border-primary bg-white shadow-sm"
                       style={{ left: "50%", top: -26, cursor: "grab" }}
                       onMouseDown={e => onDown(e, i, "rotate")} />
                   )}
+                  {isSel && !spaceDown && !drawing && multi.length <= 1 && !(w as NodeBase).locked && w.type === "curve" && (
+                    <CurveEditOverlay
+                      widgetIndex={i}
+                      widget={w as CurveWidget & NodeBase & StyledWidget}
+                      rect={r}
+                      canvasW={draft.canvas.w}
+                      canvasH={draft.canvas.h}
+                      pvScale={pvScale}
+                      canvasBoxRef={canvasBoxRef}
+                      frameRef={frameRef}
+                      boxRef={boxRefs.current.get(i)}
+                      hudHost={hudHost}
+                      onBeginEdit={onCurveBeginEdit}
+                      onCommit={onCurveMutate}
+                    />
+                  )}
                 </div>
               );
             })}
+
+            {!preview && drawing && !spaceDown && (
+              <CurvePenDrawOverlay
+                canvasW={draft.canvas.w}
+                canvasH={draft.canvas.h}
+                pvScale={pvScale}
+                hudHost={hudHost}
+                onCancel={onCancelDraw}
+                onFinish={onFinishCurve}
+              />
+            )}
 
             {!preview && multi.length > 1 && (() => {
               const rs = multi.map(j => rects[j]).filter(Boolean) as Rect[];

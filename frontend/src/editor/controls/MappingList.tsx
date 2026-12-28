@@ -6,8 +6,10 @@ import { TF } from "./FieldPrimitives";
 
 /** 内置图标的中文注：纯装饰，查不到就退回名字本身；图标清单 SSOT 在后端 ICON_NAMES。 */
 const ICON_CN: Record<string, string> = {
-  cpu: "CPU", temp: "温度", power: "电源", gauge: "仪表", pulse: "心跳", wifi: "WiFi",
-  disk: "磁盘", ram: "内存", clock: "时钟", alert: "告警", screen: "屏幕", liquid: "水冷",
+  cpu: "CPU", gpu: "显卡", temp: "温度", flame: "火焰", power: "电源", bolt: "闪电",
+  fan: "风扇", gauge: "仪表", pulse: "心跳", wifi: "WiFi", net: "网络",
+  upload: "上传", download: "下载", disk: "磁盘", ram: "内存", clock: "时钟",
+  alert: "告警", shield: "安全", screen: "屏幕", liquid: "水冷",
 };
 
 export const iconLabel = (n: string) => (ICON_CN[n] ? `${n} · ${ICON_CN[n]}` : n);

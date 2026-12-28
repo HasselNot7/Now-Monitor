@@ -7,11 +7,16 @@ export function makePanel(w) {
   const host = el('div', 'free-panel');
   const bg = (w.style && w.style.bg) || {};
   host.style.backgroundColor =
-    typeof bg.color === 'string' && bg.color ? withAlpha(bg.color, bg.alpha) : 'rgba(27,29,36,0.85)';
-  host.style.borderRadius = (Number.isFinite(bg.radius) ? Math.max(0, bg.radius) : 12) + 'px';
+    typeof bg.color === 'string' && bg.color ? withAlpha(bg.color, bg.alpha) : withAlpha('#1b1d24', bg.alpha);
+  host.style.borderRadius = Number.isFinite(bg.radius) ? Math.max(0, bg.radius)+'px' : 'var(--surface-radius,12px)';
   if (Number.isFinite(bg.border) && bg.border > 0) {
     host.style.border = bg.border + 'px solid ' +
       (typeof bg.border_color === 'string' && bg.border_color ? bg.border_color : 'rgba(255,255,255,0.10)');
+  }
+  if(w.finish && w.finish !== 'plain') {
+    host.classList.add('finish-'+w.finish);
+    if(!bg.color) host.style.backgroundColor = w.finish==='stripe' ? 'var(--bar-fill)' :
+      'var(--surface-color, color-mix(in srgb, var(--text-color) 7%, var(--bg-color)))';
   }
   document.body.appendChild(host);
   return { host, update() {} };

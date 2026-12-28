@@ -44,6 +44,9 @@ export default function StatusPage({ shared }: { shared: Shared }) {
             AIDA64 <span className={readable && hw.exported ? "healthy" : "attention"}>
               <i className="dot"/>{source}<ChevronRight size={14}/></span>
           </button>
+          {!!hw?.active_sources?.length && (
+            <div className="info-row">活跃数据源<b>{hw.active_sources.join(" · ")}</b></div>
+          )}
           <div className="info-row">导出传感器<b>{hw?.exported ?? "—"} 个</b></div>
           <div className="info-row">已注册指标<b>{shared.metrics?.length ?? "—"} 个</b></div>
           <details>
