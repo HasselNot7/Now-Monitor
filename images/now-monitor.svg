@@ -1,70 +1,145 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="336" viewBox="0 0 1280 336" fill="none">
-  <title>Now Monitor · Hardware overlays for OBS Studio</title>
-  <desc>Waveform N logo and three sample instruments for CPU, GPU and RAM.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" fill="none">
+  <title>Now Monitor · Real-time hardware telemetry overlays for OBS Studio</title>
+  <desc>One Dark flat hero banner with Waveform N mark and live-style CPU, GPU, and RAM telemetry cards.</desc>
   <defs>
-    <linearGradient id="base" x2="1" y2=".3">
-      <stop stop-color="#0b101b"/><stop offset="1" stop-color="#101d38"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#161920"/>
+      <stop offset="100%" stop-color="#1d212a"/>
     </linearGradient>
-    <radialGradient id="light">
-      <stop stop-color="#2453a6" stop-opacity=".65"/><stop offset="1" stop-color="#2453a6" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="tile" x2="0" y2="1">
-      <stop stop-color="#192943"/><stop offset="1" stop-color="#101b2e"/>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4d94ff"/>
+      <stop offset="100%" stop-color="#2563eb"/>
     </linearGradient>
-    <linearGradient id="brand" x2=".6" y2="1">
-      <stop stop-color="#499aff"/><stop offset="1" stop-color="#2365f5"/>
+    <linearGradient id="cpuArea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#98c379" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#98c379" stop-opacity="0.01"/>
     </linearGradient>
-    <linearGradient id="area" x2="0" y2="1">
-      <stop stop-color="#53acff" stop-opacity=".50"/><stop offset="1" stop-color="#3884ff" stop-opacity=".03"/>
+    <linearGradient id="ramBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#98c379"/>
+      <stop offset="55%" stop-color="#61afef"/>
+      <stop offset="100%" stop-color="#e5c07b"/>
     </linearGradient>
-    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.1" fill="#b1ccff" opacity=".18"/>
+    <linearGradient id="gpuRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#61afef"/>
+      <stop offset="100%" stop-color="#c678dd"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#ffffff" stroke-opacity="0.025" stroke-width="1"/>
     </pattern>
-    <clipPath id="frame"><rect width="1280" height="336" rx="24"/></clipPath>
+    <clipPath id="outer">
+      <rect width="1280" height="320" rx="20"/>
+    </clipPath>
     <style>
-      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill:#f4f8ff }
-      .mono {font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace}
-      .name {font-size:18px;letter-spacing:2px;font-weight:600;fill:#b4c8e6}
-      .value {font-size:32px;font-weight:700;letter-spacing:-1px}
+      .sans { font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", monospace; }
     </style>
   </defs>
-  <g clip-path="url(#frame)">
-    <rect width="1280" height="336" fill="url(#base)"/>
-    <ellipse cx="935" cy="206" rx="495" ry="300" fill="url(#light)"/>
-    <path d="M0 0h1280v336H0z" fill="url(#dots)"/>
-    <g transform="translate(65 73)">
-      <svg width="56" height="56" viewBox="0 0 96 96">
-        <rect width="96" height="96" rx="25" fill="url(#brand)"/>
-        <path d="M16 61h7q2 0 3-3l8-30q1-4 3-1l22 42q2 3 3-1l8-30q1-3 3-3h7" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <text x="77" y="35" class="mono" style="font-size:18px;letter-spacing:3px;fill:#92bfff">OBS STUDIO × AIDA64</text>
-      <text y="143" x="-4" font-weight="700" font-size="80" letter-spacing="-4">Now Monitor</text>
-      <text y="193" font-size="25" style="fill:#acbdd7">Real-time hardware overlays for your stream</text>
-    </g>
-    <g transform="translate(665 58)">
-      <rect x="-12" y="-12" width="566" height="244" rx="5" stroke="#6eabff" stroke-opacity=".75" stroke-dasharray="5 5"/>
-      <g fill="#e1efff" stroke="#3884ff" stroke-width="2">
-        <rect x="-18" y="-18" width="12" height="12" rx="3"/><rect x="548" y="-18" width="12" height="12" rx="3"/>
-        <rect x="-18" y="226" width="12" height="12" rx="3"/><rect x="548" y="226" width="12" height="12" rx="3"/>
+
+  <g clip-path="url(#outer)">
+    <!-- Matte One Dark background + subtle engineering grid -->
+    <rect width="1280" height="320" fill="url(#bg)"/>
+    <rect width="1280" height="320" fill="url(#grid)"/>
+
+    <!-- Subtle top hairline highlight -->
+    <line x1="0" y1="1" x2="1280" y2="1" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+
+    <!-- Left Brand & Copy Block -->
+    <g transform="translate(64, 54)">
+      <!-- Brand icon + eyebrow pill -->
+      <g>
+        <rect width="50" height="50" rx="14" fill="url(#brand)"/>
+        <path d="M8.5 31.8h3.6q1 0 1.6-1.6l4.2-15.6q.5-2 1.6-.5l11.5 21.8q1 1.6 1.6-.5l4.2-15.6q.5-1.6 1.6-1.6h3.6"
+              stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+        <rect x="66" y="10" width="296" height="30" rx="15" fill="#232833" stroke="#323948" stroke-width="1"/>
+        <circle cx="84" cy="25" r="4" fill="#98c379"/>
+        <text x="97" y="29.5" class="mono" font-size="12.5" font-weight="600" letter-spacing="0.8" fill="#abb2bf">OBS · AIDA64 · HWiNFO64 · NVML</text>
       </g>
-      <g stroke="#385376" fill="url(#tile)">
-        <rect width="344" height="125" rx="16"/><rect y="137" width="344" height="83" rx="16"/>
-        <rect x="356" width="186" height="220" rx="16"/>
+
+      <!-- Title -->
+      <text x="-2" y="126" class="sans" font-size="68" font-weight="800" letter-spacing="-2.6" fill="#f3f6fb">Now Monitor</text>
+
+      <!-- Subtitle -->
+      <text x="2" y="164" class="sans" font-size="20" font-weight="400" fill="#8b95a7">Real-time hardware telemetry overlays for OBS Studio</text>
+
+      <!-- Capability chips -->
+      <g transform="translate(0, 188)">
+        <rect x="0" y="0" width="102" height="28" rx="8" fill="#212631" stroke="#303746"/>
+        <text x="51" y="18.5" text-anchor="middle" class="mono" font-size="12" font-weight="500" fill="#98c379">41 Widgets</text>
+
+        <rect x="112" y="0" width="118" height="28" rx="8" fill="#212631" stroke="#303746"/>
+        <text x="171" y="18.5" text-anchor="middle" class="mono" font-size="12" font-weight="500" fill="#61afef">53 Templates</text>
+
+        <rect x="240" y="0" width="136" height="28" rx="8" fill="#212631" stroke="#303746"/>
+        <text x="308" y="18.5" text-anchor="middle" class="mono" font-size="12" font-weight="500" fill="#e5c07b">Formula Engine</text>
+
+        <rect x="386" y="0" width="106" height="28" rx="8" fill="#212631" stroke="#303746"/>
+        <text x="439" y="18.5" text-anchor="middle" class="mono" font-size="12" font-weight="500" fill="#c678dd">SSE Stream</text>
       </g>
-      <text x="21" y="39" class="name mono">CPU</text>
-      <text x="322" y="42" text-anchor="end" class="value mono">36%</text>
-      <path d="M22 66H322M22 87H322M22 108H322" stroke="#354969" stroke-dasharray="3 5"/>
-      <path d="M22 98L42 93 62 96 82 83 102 90 122 80 142 85 162 62 182 74 202 71 222 89 242 82 262 87 282 69 302 74 322 63V109H22Z" fill="url(#area)"/>
-      <path d="M22 98L42 93 62 96 82 83 102 90 122 80 142 85 162 62 182 74 202 71 222 89 242 82 262 87 282 69 302 74 322 63" stroke="#65b9ff" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="322" cy="63" r="8" fill="#5eaeff" opacity=".24"/><circle cx="322" cy="63" r="4" fill="#a3daff"/>
-      <text x="21" y="171" class="name mono">RAM</text>
-      <text x="322" y="174" text-anchor="end" class="value mono">52%</text>
-      <path d="M22 196H322" stroke="#2b4059" stroke-width="13" stroke-dasharray="9 3"/>
-      <path d="M22 196H178" stroke="#5be0c1" stroke-width="13" stroke-dasharray="9 3"/>
-      <text x="449" y="40" class="name mono" text-anchor="middle">GPU</text>
-      <circle cx="449" cy="125" r="59" stroke="#2b4059" stroke-width="13"/>
-      <circle cx="449" cy="125" r="59" stroke="#ae96ff" stroke-width="13" stroke-dasharray="252 371" stroke-linecap="round" transform="rotate(-90 449 125)"/>
-      <text x="449" y="136" class="value mono" text-anchor="middle">68%</text>
     </g>
+
+    <!-- Right Live-Style One Dark Overlay Showcase -->
+    <g transform="translate(658, 42)">
+      <!-- Subtle canvas selection frame -->
+      <rect x="-10" y="-10" width="576" height="256" rx="18" fill="#13161c" stroke="#2c3340" stroke-width="1"/>
+
+      <!-- Canvas header bar -->
+      <circle cx="10" cy="8" r="4" fill="#e06c75" opacity="0.85"/>
+      <circle cx="24" cy="8" r="4" fill="#e5c07b" opacity="0.85"/>
+      <circle cx="38" cy="8" r="4" fill="#98c379" opacity="0.85"/>
+      <text x="546" y="12" text-anchor="end" class="mono" font-size="11" fill="#5c6370">127.0.0.1:8765 · 60 FPS · SSE</text>
+
+      <!-- Card 1: CPU Load + Sparkline -->
+      <g transform="translate(4, 24)">
+        <rect width="346" height="122" rx="12" fill="#1f242d" stroke="#2e3543" stroke-width="1"/>
+        <text x="18" y="28" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#7f8899">CPU · RYZEN 9 / CORE I9</text>
+        <text x="328" y="32" text-anchor="end" class="mono" font-size="24" font-weight="700" fill="#edf2f7">36<tspan font-size="14" fill="#7f8899">%</tspan></text>
+        <text x="18" y="48" class="mono" font-size="11.5" fill="#98c379">54 °C · 4.85 GHz · 68 W</text>
+
+        <!-- Reference baselines -->
+        <line x1="18" y1="72" x2="328" y2="72" stroke="#2c3340" stroke-dasharray="3 4"/>
+        <line x1="18" y1="92" x2="328" y2="92" stroke="#2c3340" stroke-dasharray="3 4"/>
+
+        <!-- Smooth telemetry curve -->
+        <path d="M18 102 C36 96, 48 92, 64 95 C80 98, 92 78, 110 82 C128 86, 142 74, 158 66 C174 58, 188 76, 206 72 C224 68, 240 84, 258 76 C276 68, 294 62, 328 58 L328 110 L18 110 Z"
+              fill="url(#cpuArea)"/>
+        <path d="M18 102 C36 96, 48 92, 64 95 C80 98, 92 78, 110 82 C128 86, 142 74, 158 66 C174 58, 188 76, 206 72 C224 68, 240 84, 258 76 C276 68, 294 62, 328 58"
+              stroke="#98c379" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <circle cx="328" cy="58" r="3.5" fill="#98c379"/>
+      </g>
+
+      <!-- Card 2: Memory Continuous Rounded Bar -->
+      <g transform="translate(4, 156)">
+        <rect width="346" height="76" rx="12" fill="#1f242d" stroke="#2e3543" stroke-width="1"/>
+        <text x="18" y="29" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#7f8899">MEMORY</text>
+        <text x="90" y="29" class="mono" font-size="11.5" fill="#5c6370">16.8 / 32.0 GB</text>
+        <text x="328" y="31" text-anchor="end" class="mono" font-size="22" font-weight="700" fill="#edf2f7">52<tspan font-size="13" fill="#7f8899">%</tspan></text>
+        <rect x="18" y="47" width="310" height="10" rx="5" fill="#2a313d"/>
+        <rect x="18" y="47" width="166" height="10" rx="5" fill="url(#ramBar)"/>
+      </g>
+
+      <!-- Card 3: GPU Ring Gauge -->
+      <g transform="translate(362, 24)">
+        <rect width="190" height="208" rx="12" fill="#1f242d" stroke="#2e3543" stroke-width="1"/>
+        <text x="95" y="28" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.2" fill="#7f8899">GPU · NVML</text>
+
+        <!-- Ring track & progress -->
+        <circle cx="95" cy="108" r="54" stroke="#2a313d" stroke-width="10" fill="none"/>
+        <circle cx="95" cy="108" r="54" stroke="url(#gpuRing)" stroke-width="10"
+                stroke-dasharray="230 340" stroke-linecap="round"
+                transform="rotate(-90 95 108)" fill="none"/>
+
+        <text x="95" y="114" text-anchor="middle" class="mono" font-size="28" font-weight="700" fill="#edf2f7">68<tspan font-size="14" fill="#7f8899">%</tspan></text>
+        <text x="95" y="133" text-anchor="middle" class="mono" font-size="11" fill="#61afef">LOAD</text>
+
+        <!-- Bottom telemetry strip -->
+        <line x1="20" y1="176" x2="170" y2="176" stroke="#2c3340"/>
+        <text x="22" y="195" class="mono" font-size="11.5" fill="#e5c07b">63 °C</text>
+        <text x="168" y="195" text-anchor="end" class="mono" font-size="11.5" fill="#abb2bf">185 W</text>
+      </g>
+    </g>
+
+    <!-- Crisp outer border -->
+    <rect x="0.5" y="0.5" width="1279" height="319" rx="19.5" stroke="#2e3544" stroke-width="1" fill="none"/>
   </g>
 </svg>
