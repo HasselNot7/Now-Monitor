@@ -1437,7 +1437,7 @@ WIDGETS = {
         "label": "动态风扇", "icon": "fan", "category": "studio",
         "summary": "按转速比例旋转，零转速停转",
         "geom": _geom("box", show_w=True, show_h=True),
-        "defaults": {"w": 158, "h": 158, "blades": 7, "speed": 2, "min": 0, "ceiling": 3000, "readout": True},
+        "defaults": {"w": 158, "h": 158, "blades": 4, "speed": 2, "min": 0, "ceiling": 3000, "readout": True},
         "style_schema": _build_style([
             ("color", "读数颜色"),
             ("accent", "扇叶与外环色"),
@@ -1448,7 +1448,7 @@ WIDGETS = {
         "props_schema": [
             SERIES_PROPS[0],
             {"key": "caption", "type": "text", "label": "标题"},
-            {"key": "blades", "label": "扇叶数量", "type": "int", "min": 3, "max": 14, "default": 7},
+            {"key": "blades", "label": "扇叶数量", "type": "int", "min": 3, "max": 14, "default": 4},
             {"key": "speed", "label": "满载每秒圈数", "type": "int", "min": 1, "max": 6, "default": 2},
             {"key": "min", "label": "量程下限（0 默认）", "type": "int", "min": -1000, "max": 1000000, "default": 0},
             {"key": "ceiling", "label": "量程上限（0 自动）", "type": "int", "min": 0, "max": 1000000, "default": 3000},

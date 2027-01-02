@@ -2865,7 +2865,7 @@
             "group": "g1",
             "caption": "COOLING",
             "ceiling": 3000,
-            "blades": 9,
+            "blades": 4,
             "h": 196,
             "metric": "cpu.fan_rpm"
           },
