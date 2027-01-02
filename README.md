@@ -56,7 +56,7 @@
 
 ![转播控制台 · 直播计时、四路实时曲线与底部滚动播报](images/showcase-broadcast.png)
 
-![温度观测站 · 60 秒温度热力块、风扇转速与双芯功耗](images/showcase-thermal.png)
+![温度观测站 · 60 秒温度热力块、风扇转速与双芯功耗](images/showcase-thermal-v2.png)
 
 喜欢浅色桌面或桌搭风格？试试「薄荷工作台」—— 柔和留白的 Bento 卡片搭配三环负载与双向网速曲线，也可随时一键切换任意配色主题。
 

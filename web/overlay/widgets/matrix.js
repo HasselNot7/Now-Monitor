@@ -84,14 +84,46 @@ export function makeMatrix(w) {
       };
       const start = n - values.length;
       if (mode === 'heat') {
-        const dx = width / across, dy = height / Math.ceil(n / across);
-        values.forEach((v, i) => {
-          if (!Number.isFinite(v)) return;
+        const heatRows = Math.max(1, Math.ceil(n / across));
+        const rawPitch = Math.min(width / across, height / heatRows);
+        const gapRatio = shape === 'dots' ? 0.36 : shape === 'blocks' ? 0.18 : 0;
+        const gapPx = gapRatio > 0 ? Math.max(2, Math.round(rawPitch * gapRatio)) : 0;
+        const maxCellW = (width - gapPx * (across - 1)) / across;
+        const maxCellH = (height - gapPx * (heatRows - 1)) / heatRows;
+        const side = Math.max(2, Math.floor(Math.min(maxCellW, maxCellH)));
+        const gridW = across * side + gapPx * (across - 1);
+        const gridH = heatRows * side + gapPx * (heatRows - 1);
+        const ox = Math.floor((width - gridW) / 2);
+        const oy = Math.floor((height - gridH) / 2);
+        const heatRad = w.style?.radius != null
+          ? cellRad
+          : (shape === 'dots' ? side / 2 : shape === 'blocks' ? Math.max(2, Math.min(4, Math.round(side * 0.2))) : 0);
+        const drawTile = (bx, by) => {
+          const r = Math.min(heatRad, side / 2);
+          if (r > 0.3 && ctx.roundRect) {
+            ctx.beginPath();
+            ctx.roundRect(bx, by, side, side, r);
+            ctx.fill();
+          } else {
+            ctx.fillRect(bx, by, side, side);
+          }
+        };
+        const trackColor = getComputedStyle(host).getPropertyValue('--bar-bg').trim() || '#2c313c';
+        for (let idx = 0; idx < n; idx++) {
+          const bx = ox + (idx % across) * (side + gapPx);
+          const by = oy + Math.floor(idx / across) * (side + gapPx);
+          const v = idx >= start ? values[idx - start] : NaN;
+          if (!Number.isFinite(v)) {
+            ctx.fillStyle = trackColor;
+            ctx.globalAlpha = 0.35;
+            drawTile(bx, by);
+            continue;
+          }
           const f = percent(v, range) / 100;
           ctx.fillStyle = ramp ? sampleRamp(ramp, f) : low;
-          ctx.globalAlpha = .16 + .84 * f;
-          cell((i + start) % across * dx, Math.floor((i + start) / across) * dy, dx, dy);
-        });
+          ctx.globalAlpha = .22 + .78 * f;
+          drawTile(bx, by);
+        }
         ctx.globalAlpha = 1;
         return;
       }
