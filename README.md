@@ -1,21 +1,21 @@
 <p align="center">
-  <img src="images/now-monitor.svg" width="100%" alt="Now Monitor · OBS Studio × AIDA64 硬件监控叠加层">
+  <img src="images/hero-v06.svg" width="100%" alt="Now Monitor · OBS Studio 实时硬件监控叠加层">
 </p>
 
 <h3 align="center">为 OBS 直播设计的实时硬件监控叠加层</h3>
 <p align="center">Studio 0.6.0 · 41 种部件 · 53 套模板 · 多源采集 · 运算指标 · 条件动画</p>
 
 <p align="center">
-  <a href="https://github.com/HasselNot7/Now-Monitor/releases/download/v0.6.0/Now-Monitor-0.6.0-win64.zip"><img src="images/download.svg" height="42" alt="下载 Windows x64 整合包 v0.6.0"></a>
+  <a href="https://github.com/HasselNot7/Now-Monitor/releases/download/v0.6.0/Now-Monitor-0.6.0-win64.zip"><img src="images/download-v06.svg" height="42" alt="下载 Windows x64 整合包 v0.6.0"></a>
   &nbsp;
-  <a href="https://github.com/HasselNot7/Now-Monitor/releases/tag/v0.6.0"><img src="images/release.svg" height="42" alt="查看 v0.6.0 更新说明"></a>
+  <a href="https://github.com/HasselNot7/Now-Monitor/releases/tag/v0.6.0"><img src="images/release-v06.svg" height="42" alt="查看 v0.6.0 更新说明"></a>
 </p>
 
 <p align="center">
   <a href="#快速开始">快速开始</a> · <a href="#模板画廊">模板画廊</a> · <a href="#版式编辑器">版式编辑器</a> · <a href="#开发与参考">开发与参考</a>
 </p>
 
-![潮汐控制台 · 环形历史、峰值频谱与液位球，使用示例数据](images/studio-tide.png)
+![终端全景 · 盲文点阵波形、核心矩阵、磁盘与实时网络带宽](images/showcase-panoramic.png)
 
 ## 快速开始
 
@@ -52,32 +52,32 @@
 
 ## 模板画廊
 
-![终端全景 · 盲文点阵波形、核心矩阵与实时网络带宽](images/btop-panoramic.png)
+![终端紧凑底栏 · 三联微线框、点阵双波与渐变标尺](images/showcase-hud.png)
 
-![弯道极限 · 三联指针](images/studio-apex.png)
+![转播控制台 · 直播计时、四路实时曲线与底部滚动播报](images/showcase-broadcast.png)
 
-![虹膜 · 负载雷达与 Windows 逻辑处理器矩阵](images/studio-iris.png)
+![温度观测站 · 60 秒温度热力块、风扇转速与双芯功耗](images/showcase-thermal.png)
 
-游戏画面只留了一个角落？试试「透明角标」。想让观众看到温度波动？「温控面板」会把当前温度、分段仪表和最近一分钟的统计放在一起。
+喜欢浅色桌面或桌搭风格？试试「薄荷工作台」—— 柔和留白的 Bento 卡片搭配三环负载与双向网速曲线，也可随时一键切换任意配色主题。
 
 <p align="center">
-  <img src="images/thermal-en.png" width="76%" alt="温控面板的英文版，显示 CPU 和 GPU 当前温度及最低、平均、最高值">
+  <img src="images/showcase-mint.png" width="76%" alt="薄荷工作台 · 浅色 Bento 卡片、系统负载同心环与双向网速曲线">
 </p>
 
 | 直播场景 | 模板 | 画布尺寸 |
 | :--- | :--- | :--- |
 | 终端全景 | 终端全景 · 终端紧凑底栏 | `1200 × 544` · `1080 × 154` |
-| 横屏底栏 | 实况底栏 · 极光横幅 | `1120 × 132` · `1160 × 148` |
-| 竖屏侧栏 | 终端竖屏侧栏 · 日光侧屏 | `320 × 672` · `320 × 412` |
-| 局部叠加 | 透明角标 · 三环仪表 | `590 × 74` · `480 × 180` |
-| 温度与带宽 | 温控面板 · 双向网速 | `628 × 190` · `380 × 242` |
+| 直播转播 | 转播控制台 · 赛事实况条 | `924 × 262` · `1280 × 138` |
+| 温度功耗 | 温度观测站 · 温控面板 | `856 × 380` · `628 × 190` |
+| 浅色桌搭 | 薄荷工作台 · 日光侧屏 | `760 × 354` · `320 × 412` |
+| 局部叠加 | 透明角标 · 极简游戏顶条 | `590 × 74` · `1240 × 52` |
 
 可按场景、形状和透明背景筛选 53 套内置模板，按部件或尺寸搜索，放大查看动态示例，试用不同配色，也能把自己的版式存为模板，或导入、导出 JSON 文件。载入模板会按需补齐默认指标，只修改草稿，支持撤销。
 
 <details>
 <summary><strong>浏览 Studio 模板库</strong></summary>
 
-![Studio 模板库 · 场景筛选与主题试色](images/studio-library.png)
+![Studio 模板库 · 场景筛选与主题试色](images/ui-library-v06.png)
 
 缩略图使用示例数据，图片和 HTML 显示为占位符。
 
@@ -87,7 +87,7 @@
 
 在左侧部件库挑选 **41 种部件**，拖到画布上定位，右侧调整数据、配色渐变、中英文排版与条件规则。按 `P` 预览，满意后再发布。
 
-![版式编辑器 · 模拟预览、图层分组与折叠式外观面板](images/metric-picker.png)
+![版式编辑器 · 模拟预览、图层分组与折叠式外观面板](images/ui-editor-v06.png)
 
 ## 多源采集与运算指标
 
@@ -185,7 +185,7 @@
 
 `HWOB.get('cpu.usage')` 返回原始值，`HWOB.history('cpu.usage', 60)` 提供最近的采样序列。每个动态部件在独立的同源 iframe 中运行，预览会显示脚本错误。**脚本具有同源访问权限，请只加载可信的代码和模板。**
 
-![自定义 HTML 动态圆环](images/html-ring.png)
+![自定义 HTML 动态圆环](images/ui-html-v06.png)
 
 </details>
 
